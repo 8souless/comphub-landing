@@ -1,0 +1,40 @@
+# OS junk
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Editor junk
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Dependencies and deploy state
+node_modules/
+.vercel/
+
+# Environment files
+.env
+.env*
+
+# Logs
+*.log
+
+# Render intermediates (regenerable frame dumps)
+assets/film/segments/*/frames/
+assets/film/render.log
+
+# Local tool caches
+.impeccable/hook.cache.json
+comp-landing-3d/.impeccable/hook.cache.json
+
+# Backups (git history replaces these; kept on disk)
+site_round1_backup/
+site_round2_backup/
+assets/film/standin_backup.mp4
+
+# Files over 95 MB: git cannot ignore by size. None exist at the time of the
+# initial commit; list any new ones here by path before committing.

@@ -1,0 +1,336 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throwaway. Answers ticket 03 "Does the scroll-scrubbed hero → visor dive → step-switched maps model feel right?"
+  Plan: three variants of the hero + dive technique on one page, switchable via ?variant=A|B|C, sharing the map showcase and the plain sections.
+    A = scroll-scrubbed <video> (all-intra encode; &gop=1 swaps in a normal-GOP encode to feel why all-intra matters)
+    B = layered stills + parallax driven by a scrubbed GSAP timeline (no video at all)
+    C = canvas image sequence (210 WebP frames drawn by scroll position)
+  Extra toggles: &lenis=0 (native scroll), &maps=scrub (scroll-scrubbed map transitions instead of snap steps).
+  Placeholder media uses scraped official imagery + the Operator sheet. Private test only: it must never ship (see ticket 01/06).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll model prototype</title>
+<style>
+  :root { --cyan:#19d3ff; --ink:#05070a; --line:rgba(255,255,255,.14); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html.lenis, html.lenis body { height:auto; }
+  .lenis.lenis-smooth { scroll-behavior:auto !important; }
+  body { background:var(--ink); color:#fff; font:16px/1.5 system-ui, sans-serif; overflow-x:hidden; }
+  .sticky { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; }
+
+  /* glass pill nav (Summit reference) */
+  .pill { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:50; display:flex; gap:18px; align-items:center;
+    padding:8px 10px 8px 16px; border-radius:999px; background:rgba(10,14,20,.45); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line); font-size:13px; white-space:nowrap; }
+  .pill b { letter-spacing:.12em; } .pill b span { color:var(--cyan); }
+  .pill a { color:#cfd8e3; text-decoration:none; } .pill .btn { padding:6px 12px; border-radius:999px; background:#fff; color:#000; font-weight:600; }
+  @media (max-width:640px){ .pill .hide-sm{ display:none; } }
+
+  /* intro */
+  #intro { height:500vh; position:relative; }
+  #vid, #cv { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+  .layers { position:absolute; inset:0; display:none; }
+  .layers .plate { position:absolute; inset:-4%; background:url(media/plate.jpg) center/cover; will-change:transform; }
+  .layers .op { position:absolute; left:50%; bottom:0; height:88%; aspect-ratio:730/780; translate:-50% 0;
+    background:url(media/op.png) center/cover; will-change:transform;
+    -webkit-mask-image:radial-gradient(ellipse 60% 70% at 50% 40%, #000 55%, transparent 80%); mask-image:radial-gradient(ellipse 60% 70% at 50% 40%, #000 55%, transparent 80%);
+    transform-origin:49.3% 16.7%; }
+  .door { position:absolute; top:0; bottom:0; width:50.5%; background:linear-gradient(90deg,#0b1016,#151c25); border:1px solid var(--line); z-index:5; }
+  .door.l { left:0; } .door.r { right:0; }
+  .word { position:absolute; left:0; right:0; top:22%; text-align:center; font-weight:900; font-size:clamp(56px,16vw,260px); letter-spacing:-.04em;
+    line-height:.9; z-index:3; pointer-events:none; mix-blend-mode:normal; }
+  .word span { display:inline-block; overflow:hidden; vertical-align:top; } .word i { display:inline-block; font-style:normal; transform:translateY(110%); }
+  .wash { position:absolute; inset:0; background:radial-gradient(circle at 50% 50%, #7eeaff, var(--cyan) 40%, #0a6f8f); opacity:0; z-index:8; pointer-events:none; }
+  .scrollhint { position:absolute; bottom:28px; left:50%; translate:-50% 0; font-size:12px; letter-spacing:.2em; color:#aab; z-index:6; }
+
+  /* maps: content swaps in place inside the visor (Haldoren reference) */
+  #maps { height:300vh; position:relative; }
+  .mapstage { background:radial-gradient(ellipse at 50% 40%, #0c2733, #05070a 70%); }
+  .visorframe { position:absolute; left:4vw; right:4vw; top:12vh; bottom:22vh; border-radius:28px 28px 120px 120px / 28px 28px 60px 60px;
+    overflow:hidden; border:1px solid rgba(25,211,255,.5); box-shadow:0 0 60px rgba(25,211,255,.25), inset 0 0 80px rgba(25,211,255,.25); }
+  .visorframe img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; }
+  .visorframe::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(25,211,255,.12), transparent 30%, transparent 70%, rgba(5,7,10,.7));
+    pointer-events:none; }
+  .hud { position:absolute; inset:0; pointer-events:none; font:11px/1 ui-monospace,monospace; color:var(--cyan); letter-spacing:.15em; }
+  .hud .c { position:absolute; width:26px; height:26px; border:2px solid var(--cyan); }
+  .hud .tl{left:3vw;top:10vh;border-right:0;border-bottom:0} .hud .tr{right:3vw;top:10vh;border-left:0;border-bottom:0}
+  .hud .bl{left:3vw;bottom:20vh;border-right:0;border-top:0} .hud .br{right:3vw;bottom:20vh;border-left:0;border-top:0}
+  .desc { position:absolute; left:6vw; right:6vw; bottom:4vh; display:grid; grid-template-columns:auto 1fr; gap:6px 28px; align-items:end; }
+  .desc h2 { font-size:clamp(34px,6vw,84px); line-height:.9; letter-spacing:-.03em; grid-row:span 2; }
+  .desc p { color:#b9c6d3; max-width:52ch; font-size:15px; } .desc small { color:var(--cyan); font:12px ui-monospace,monospace; letter-spacing:.2em; }
+  @media (max-width:640px){ .desc { grid-template-columns:1fr; } .desc h2 { grid-row:auto; } .visorframe{ bottom:30vh; } .hud .bl,.hud .br{ bottom:28vh; } }
+  .dots { position:absolute; right:3vw; top:50%; translate:0 -50%; display:flex; flex-direction:column; gap:10px; }
+  .dots i { width:8px; height:8px; border-radius:50%; background:#334; } .dots i.on { background:var(--cyan); box-shadow:0 0 10px var(--cyan); }
+  .boot { position:absolute; inset:0; background:var(--cyan); opacity:0; pointer-events:none; }
+
+  /* plain sections */
+  .plain { min-height:90vh; padding:18vh 8vw; border-top:1px solid var(--line); }
+  .plain h3 { font-size:clamp(28px,4vw,52px); letter-spacing:-.02em; margin-bottom:16px; }
+  .plain p { color:#a9b4c0; max-width:60ch; }
+  .steps4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-top:40px; }
+  .steps4 div { border:1px solid var(--line); border-radius:16px; padding:20px; color:#cbd5df; }
+  .cta { display:flex; gap:20px; flex-wrap:wrap; margin-top:40px; }
+  .cta a { padding:22px 34px; border-radius:18px; font-weight:800; font-size:20px; color:#fff; text-decoration:none;
+    background:linear-gradient(180deg,#2a3340,#10151c); box-shadow:0 8px 0 #000, 0 10px 30px rgba(25,211,255,.2); border:1px solid var(--line); }
+  .cta a.discord { background:linear-gradient(180deg,#6b78ff,#4752c4); } .cta a.twitch { background:linear-gradient(180deg,#a26bff,#6c3bd1); }
+  footer { padding:40px 8vw 120px; color:#667; font-size:12px; border-top:1px solid var(--line); }
+
+  /* prototype chrome: deliberately not part of the design */
+  #stats { position:fixed; top:70px; right:10px; z-index:100; background:#fff; color:#000; font:11px/1.45 ui-monospace,monospace;
+    padding:10px 12px; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,.5); min-width:230px; }
+  #stats a { color:#0645ad; } #stats .t { cursor:pointer; user-select:none; font-weight:700; }
+  #stats.min .body { display:none; }
+  #switcher { position:fixed; bottom:16px; left:50%; translate:-50% 0; z-index:100; display:flex; align-items:center; gap:4px;
+    background:#ffe14d; color:#000; border-radius:999px; padding:4px; font:600 13px system-ui; box-shadow:0 6px 24px rgba(0,0,0,.6); }
+  #switcher button { border:0; background:#000; color:#ffe14d; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer; }
+  #switcher span { padding:0 12px; white-space:nowrap; }
+</style>
+</head>
+<body>
+<nav class="pill"><b><span>CH</span> COMPHUB</b><a class="hide-sm" href="#maps">Maps</a><a class="hide-sm" href="#how">How it works</a><a class="btn" href="#cta">Join</a></nav>
+
+<section id="intro">
+  <div class="sticky">
+    <video id="vid" muted playsinline preload="auto"></video>
+    <canvas id="cv"></canvas>
+    <div class="layers">
+      <div class="plate"></div>
+      <div class="op"></div>
+      <div class="door l"></div><div class="door r"></div>
+    </div>
+    <div class="word" id="word"></div>
+    <div class="scrollhint">SCROLL</div>
+    <div class="wash" id="wash"></div>
+  </div>
+</section>
+
+<section id="maps">
+  <div class="sticky mapstage">
+    <div class="visorframe">
+      <img src="media/map-hajin.jpg" alt=""><img src="media/map-rebirth.jpg" alt=""><img src="media/map-zodiac.jpg" alt="">
+    </div>
+    <div class="hud"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+    <div class="desc"><h2 id="mapname">Hajin</h2><small id="mapidx">MAP 01 / 03</small><p id="maptext"></p></div>
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="boot" id="boot"></div>
+  </div>
+</section>
+
+<section class="plain" id="how">
+  <h3>How it works (placeholder)</h3>
+  <p>Normal scrolling resumes here. This only checks the hand-off from the pinned map showcase to plain sections.</p>
+  <div class="steps4"><div>01 Join the Discord</div><div>02 Sign your team up through the bot</div><div>03 Play</div><div>04 Results and leaderboard</div></div>
+</section>
+<section class="plain"><h3>CompHub × The Last Safe (placeholder)</h3><p>Partner section placeholder.</p></section>
+<section class="plain" id="cta"><h3>Ready? (placeholder)</h3><div class="cta"><a class="discord" href="#">Join the Discord</a><a class="twitch" href="#">Watch on Twitch</a></div></section>
+<footer>PROTOTYPE. Placeholder imagery for a private feel test only; it does not ship. Not affiliated with or endorsed by Activision.</footer>
+
+<div id="stats"><div class="t" id="statsToggle">▾ prototype stats</div><div class="body" id="statsBody"></div></div>
+<div id="switcher"><button id="prev" aria-label="Previous variant">←</button><span id="vlabel"></span><button id="next" aria-label="Next variant">→</button></div>
+
+<script type="module">
+import { gsap } from '/node_modules/gsap/index.js';
+import { ScrollTrigger } from '/node_modules/gsap/ScrollTrigger.js';
+import Lenis from '/node_modules/lenis/dist/lenis.mjs';
+gsap.registerPlugin(ScrollTrigger);
+
+const q = new URLSearchParams(location.search);
+const VARIANTS = { A: 'Scrubbed video', B: 'Layered stills + GSAP', C: 'Canvas frame sequence' };
+const variant = VARIANTS[q.get('variant')] ? q.get('variant') : 'A';
+const useLenis = q.get('lenis') !== '0';
+const mapsMode = q.get('maps') === 'scrub' ? 'scrub' : 'step';
+const gop = q.get('gop') === '1';
+const FRAMES = 210, FPS = 30, HERO_SPLIT = 0.6;           // intro track: 60% hero (4 s of footage), 40% dive (3 s)
+const t0 = performance.now();
+const S = { readyMs: null, introP: 0, seg: 'hero', mediaT: 0, frame: 0, seeks: [], busySkips: 0, loaded: 0, mapIdx: 0, mapsP: 0, fps: 0 };
+
+// ---------- switcher ----------
+const keys = Object.keys(VARIANTS);
+document.getElementById('vlabel').textContent = `${variant} (${VARIANTS[variant]})`;
+function go(dir) { const i = (keys.indexOf(variant) + dir + keys.length) % keys.length; q.set('variant', keys[i]); location.search = q.toString(); }
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,[contenteditable]')) return;
+  if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1);
+});
+
+// ---------- smooth scroll ----------
+let lenis = null;
+if (useLenis) {
+  lenis = new Lenis({ lerp: 0.1 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+const scrollTo = y => lenis ? lenis.scrollTo(y, { duration: 0.6 }) : scrollTo_native(y);
+const scrollTo_native = y => window.scrollTo({ top: y, behavior: 'smooth' });
+
+// ---------- giant word (shared) ----------
+const WORD = 'COMPETE'; // placeholder; the real hero word is decided in ticket 04
+const wordEl = document.getElementById('word');
+wordEl.innerHTML = [...WORD].map(c => `<span><i>${c}</i></span>`).join('');
+const letters = [...wordEl.querySelectorAll('i')];
+function drawWord(p) {
+  letters.forEach((l, i) => {
+    const s = 0.04 + i * 0.03, k = gsap.utils.clamp(0, 1, (p - s) / 0.12);
+    l.style.transform = `translateY(${(1 - gsap.parseEase('power3.out')(k)) * 110}%)`;
+  });
+  wordEl.style.opacity = gsap.utils.clamp(0, 1, 1 - (p - 0.5) / 0.12);
+}
+
+// piecewise: hero scroll → 0..4 s, dive scroll → 4..7 s
+const mediaTime = p => p < HERO_SPLIT ? (p / HERO_SPLIT) * 4 : 4 + ((p - HERO_SPLIT) / (1 - HERO_SPLIT)) * 3;
+
+// ---------- variant A: scrubbed video ----------
+let drawIntro = () => {};
+if (variant === 'A') {
+  const v = document.getElementById('vid'); v.style.display = 'block';
+  v.src = gop ? 'media/scrub-gop.mp4' : 'media/scrub-intra.mp4';
+  let want = 0, seekStart = 0;
+  v.addEventListener('loadeddata', () => { S.readyMs ??= performance.now() - t0; v.pause(); });
+  v.addEventListener('seeked', () => {
+    S.seeks.push(performance.now() - seekStart); if (S.seeks.length > 30) S.seeks.shift();
+    if (Math.abs(v.currentTime - want) > 1 / FPS) { seekStart = performance.now(); v.currentTime = want; }
+  });
+  // iOS needs a user gesture before seeking paints frames
+  addEventListener('touchstart', () => v.play().then(() => v.pause()).catch(() => {}), { once: true });
+  drawIntro = p => {
+    want = Math.min(mediaTime(p), 6.99); S.mediaT = want; S.frame = Math.round(want * FPS);
+    if (v.seeking) { S.busySkips++; return; }
+    if (Math.abs(v.currentTime - want) > 0.5 / FPS) { seekStart = performance.now(); v.currentTime = want; }
+  };
+}
+
+// ---------- variant C: canvas image sequence ----------
+if (variant === 'C') {
+  const cv = document.getElementById('cv'); cv.style.display = 'block';
+  const ctx = cv.getContext('2d');
+  const imgs = Array.from({ length: FRAMES }, (_, i) => {
+    const im = new Image(); im.decoding = 'async';
+    im.src = `media/frames/f${String(i + 1).padStart(3, '0')}.webp`;
+    im.onload = () => { S.loaded++; if (S.loaded === FRAMES) S.readyMs = performance.now() - t0; if (i === 0) paint(0); };
+    return im;
+  });
+  const size = () => { const d = Math.min(devicePixelRatio, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; paint(S.frame); };
+  function paint(f) {
+    let im = imgs[f]; let k = f;
+    while (k > 0 && !(im && im.complete && im.naturalWidth)) im = imgs[--k];   // nearest loaded frame behind
+    if (!im || !im.naturalWidth) return;
+    const r = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight);
+    const w = im.naturalWidth * r, h = im.naturalHeight * r;
+    ctx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+  }
+  addEventListener('resize', size); size();
+  let last = -1;
+  drawIntro = p => {
+    const f = Math.min(FRAMES - 1, Math.round(mediaTime(p) * FPS)); S.frame = f; S.mediaT = f / FPS;
+    if (f !== last) { paint(f); last = f; }
+  };
+}
+
+// ---------- variant B: layered stills + parallax ----------
+if (variant === 'B') {
+  document.querySelector('.layers').style.display = 'block';
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+  tl.to('.door.l', { xPercent: -100, ease: 'power2.in', duration: 0.12 }, 0)
+    .to('.door.r', { xPercent: 100, ease: 'power2.in', duration: 0.12 }, 0)
+    .fromTo('.plate', { scale: 1.45, yPercent: -8, rotateX: 0 }, { scale: 1.05, yPercent: 0, duration: 0.6 }, 0)
+    .fromTo('.op', { yPercent: 70, scale: 0.9 }, { yPercent: 0, scale: 1, ease: 'power2.out', duration: 0.42 }, 0.13)
+    .to('.op', { scale: 22, ease: 'power2.in', duration: 0.4 }, 0.6)
+    .to('.plate', { scale: 1.6, opacity: 0.2, ease: 'power2.in', duration: 0.4 }, 0.6);
+  Promise.all(['media/plate.jpg', 'media/op.png'].map(src => { const im = new Image(); im.src = src; return im.decode(); }))
+    .then(() => S.readyMs = performance.now() - t0);
+  drawIntro = p => { tl.progress(p); S.mediaT = p; S.frame = '-'; };
+}
+
+// ---------- intro scroll ----------
+const wash = document.getElementById('wash');
+const hint = document.querySelector('.scrollhint');
+ScrollTrigger.create({
+  trigger: '#intro', start: 'top top', end: 'bottom bottom',
+  onUpdate: s => {
+    const p = s.progress; S.introP = p; S.seg = p < HERO_SPLIT ? 'hero (scrub)' : 'dive (scrub)';
+    drawIntro(p); drawWord(p);
+    wash.style.opacity = gsap.utils.clamp(0, 1, (p - 0.88) / 0.12);
+    hint.style.opacity = p < 0.02 ? 1 : 0;
+  },
+});
+drawIntro(0); drawWord(0);
+
+// ---------- maps (shared) ----------
+const MAPS = [
+  ['Hajin', 'South Korean city battle royale: a skyscraper core, a river through the middle, farmland, an airbase, a stadium and mountains on the edge.'],
+  ['Rebirth Island', 'Small coastal prison island: the prison block at the centre, a harbour, tight rotations and constant fights.'],
+  ['Zodiac', 'Industrial drone facility: factory halls, rail lines and rooftops to fight across.'],
+];
+const imgs = [...document.querySelectorAll('.visorframe img')];
+const dots = [...document.querySelectorAll('.dots i')];
+const nameEl = document.getElementById('mapname'), textEl = document.getElementById('maptext'), idxEl = document.getElementById('mapidx');
+function setMapText(i) { nameEl.textContent = MAPS[i][0]; textEl.textContent = MAPS[i][1]; idxEl.textContent = `MAP 0${i + 1} / 03`; dots.forEach((d, k) => d.classList.toggle('on', k === i)); }
+let shown = -1;
+function stepTo(i) {
+  if (i === shown) return; const prev = shown; shown = i; S.mapIdx = i; setMapText(i);
+  imgs.forEach((im, k) => gsap.to(im, { opacity: k === i ? 1 : 0, scale: k === i ? 1 : 1.08, duration: 0.7, ease: 'power2.out', overwrite: true }));
+  gsap.fromTo('.desc', { y: prev < i ? 24 : -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out', overwrite: true });
+}
+const mapsST = ScrollTrigger.create({
+  trigger: '#maps', start: 'top top', end: 'bottom bottom',
+  onEnter: () => gsap.fromTo('#boot', { opacity: 1 }, { opacity: 0, duration: 0.7, ease: 'power2.out' }),
+  onLeave: () => { S.seg = 'plain sections (native)'; },
+  onUpdate: s => {
+    S.mapsP = s.progress; S.seg = `maps (${mapsMode})`;
+    if (mapsMode === 'step') stepTo(Math.round(s.progress * 2));
+    else {
+      const x = s.progress * 2;
+      imgs.forEach((im, k) => { const d = x - k; im.style.opacity = gsap.utils.clamp(0, 1, 1 - Math.abs(d) * 1.6); im.style.transform = `scale(${1 + Math.abs(d) * 0.1}) translateY(${-d * 6}%)`; });
+      const i = Math.round(x); if (i !== shown) { shown = i; S.mapIdx = i; setMapText(i); }
+    }
+  },
+});
+if (mapsMode === 'step') stepTo(0); else { imgs[0].style.opacity = 1; setMapText(0); }
+
+// snap to the nearest map once scrolling settles inside the map track
+let settle;
+const onScrollSettle = () => {
+  clearTimeout(settle);
+  settle = setTimeout(() => {
+    if (mapsMode !== 'step') return;
+    const y = scrollY, a = mapsST.start, b = mapsST.end;
+    if (y <= a + 2 || y >= b - 2) return;
+    const target = a + Math.round(((y - a) / (b - a)) * 2) / 2 * (b - a);
+    if (Math.abs(target - y) > 2) scrollTo(target);
+  }, 140);
+};
+if (lenis) lenis.on('scroll', onScrollSettle); else addEventListener('scroll', onScrollSettle, { passive: true });
+
+// ---------- stats ----------
+let frames = 0, lastT = performance.now();
+(function loop() { frames++; const n = performance.now(); if (n - lastT >= 1000) { S.fps = frames; frames = 0; lastT = n; } requestAnimationFrame(loop); })();
+const body = document.getElementById('statsBody');
+document.getElementById('statsToggle').onclick = () => document.getElementById('stats').classList.toggle('min');
+const link = (k, v, label) => { const p = new URLSearchParams(q); p.set(k, v); return `<a href="?${p}">${label}</a>`; };
+const kb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : (n / 1e3).toFixed(0) + ' kB';
+setInterval(() => {
+  const res = performance.getEntriesByType('resource').filter(r => r.name.includes('/media/'));
+  const bytes = res.reduce((s, r) => s + (r.transferSize || r.encodedBodySize || 0), 0);
+  const avg = S.seeks.length ? (S.seeks.reduce((a, b) => a + b, 0) / S.seeks.length).toFixed(1) : '-';
+  body.innerHTML = `
+    variant: <b>${variant}</b> ${VARIANTS[variant]}<br>
+    segment: <b>${S.seg}</b><br>
+    intro p: ${S.introP.toFixed(3)} · maps p: ${S.mapsP.toFixed(3)} · map: ${S.mapIdx + 1}<br>
+    media t: ${typeof S.mediaT === 'number' ? S.mediaT.toFixed(2) : S.mediaT} · frame: ${S.frame}<br>
+    fps: <b>${S.fps}</b> · viewport: ${innerWidth}×${innerHeight} @${devicePixelRatio}x<br>
+    ${variant === 'A' ? `seek avg: <b>${avg} ms</b> · skipped (busy): ${S.busySkips}<br>encode: ${gop ? 'normal GOP (150)' : 'all-intra'} [${link('gop', gop ? '0' : '1', gop ? 'use all-intra' : 'use normal GOP')}]<br>` : ''}
+    ${variant === 'C' ? `frames loaded: <b>${S.loaded}/${FRAMES}</b><br>` : ''}
+    ready: <b>${S.readyMs ? (S.readyMs / 1000).toFixed(2) + ' s' : 'loading…'}</b> · media fetched: ${kb(bytes)}<br>
+    scroll: ${useLenis ? 'Lenis' : 'native'} [${link('lenis', useLenis ? '0' : '1', useLenis ? 'native' : 'Lenis')}]<br>
+    maps: ${mapsMode} [${link('maps', mapsMode === 'step' ? 'scrub' : 'step', mapsMode === 'step' ? 'scrub' : 'step')}]<br>
+    <span style="color:#666">sizes: A intra 6.6 MB · A GOP 0.9 MB · C frames 9.8 MB · B stills 0.8 MB (all 720p, 7 s)</span>`;
+}, 250);
+</script>
+</body>
+</html>

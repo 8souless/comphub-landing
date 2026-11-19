@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CompHub · Competitive Warzone tournaments</title>
+  <meta name="description" content="CompHub organises free competitive Call of Duty: Warzone tournaments, hosted with The Last Safe and streamed live on Twitch.">
+  <meta name="theme-color" content="#05080b">
+  <meta property="og:title" content="CompHub · Competitive Warzone tournaments">
+  <meta property="og:description" content="Free competitive Warzone tournaments, hosted with The Last Safe and streamed live on Twitch.">
+  <meta property="og:image" content="media/og-logo.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="media/mark-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="media/poster.jpg" as="image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- The film: one pre-rendered 30 fps scroll film, scrubbed by scroll. Text layers ride on top. -->
+  <div id="stage" aria-hidden="true">
+    <video id="film" muted playsinline preload="auto" poster="media/poster.jpg" disablepictureinpicture></video>
+    <div class="shade"></div>
+  </div>
+
+  <div id="loader" role="status" aria-live="polite">
+    <div class="bar"><i></i></div>
+    <span data-i18n="loading">Loading the drop</span> <b id="pct">0%</b>
+  </div>
+
+  <!-- 1. Top island: transparent glass pill (Summit reference). The brand flies into the slot from the hero. -->
+  <header id="dock">
+    <nav class="island" aria-label="Primary">
+      <a class="dock-slot" id="dockSlot" href="#top" aria-label="CompHub"></a>
+      <div class="island-links">
+        <a class="pill-link tw" data-link="twitch" href="#" target="_blank" rel="noopener"><span class="dot" aria-hidden="true"></span><span class="lbl" data-i18n="watch">Watch on Twitch</span></a>
+        <a class="pill-link strong" data-link="discord" href="#" target="_blank" rel="noopener"><span class="lbl-long" data-i18n="join">Join the Discord</span><span class="lbl-short">Discord</span></a>
+        <label class="lang"><span class="sr" data-i18n="lang">Language</span>
+          <select id="langSel">
+            <option value="en">EN</option><option value="it">IT</option><option value="fr">FR</option><option value="es">ES</option><option value="de">DE</option>
+          </select>
+        </label>
+      </div>
+    </nav>
+  </header>
+
+  <!-- CH split riding the doors -->
+  <div id="split" aria-hidden="true">
+    <img class="half c" src="media/ch-c.png" alt="">
+    <img class="half h" src="media/ch-h.png" alt="">
+  </div>
+
+  <!-- Brand: hero lockup that docks into the island -->
+  <a id="brand" href="#top" aria-label="CompHub home">
+    <span class="mark"><img src="media/ch-c.png" alt=""><img src="media/ch-h.png" alt=""></span>
+    <span class="word"><img src="media/wordmark.png" alt="CompHub"></span>
+  </a>
+
+  <main id="top">
+    <h1 class="sr">CompHub: free competitive Call of Duty: Warzone tournaments</h1>
+
+    <!-- 2. Hero and film: text layers only (data-in / data-out are scroll positions in vh, see KP in app.js) -->
+    <div class="layer hint" data-in="0" data-out="35"><span data-i18n="scroll">Scroll to drop in</span><i class="chev"></i></div>
+    <p class="layer tag" data-in="75" data-out="150" data-i18n="heroTag">Competitive Call of Duty: Warzone tournaments</p>
+    <p class="layer intro" data-in="190" data-out="265" data-i18n="intro"></p>
+
+    <!-- Maps: a band of point-of-interest images per map over the film. Images and names live in CONFIG.maps (app.js). -->
+    <section class="layer map" data-map="hajin" data-in="270" data-out="362" aria-labelledby="m1">
+      <div class="wrap"><span class="kicker" data-i18n="mapBR"></span><h2 id="m1" data-i18n="hajin">Hajin</h2><ul class="poi-strip"></ul></div>
+    </section>
+    <section class="layer map" data-map="rebirth" data-in="366" data-out="450" aria-labelledby="m2">
+      <div class="wrap"><span class="kicker" data-i18n="mapRes"></span><h2 id="m2" data-i18n="rebirth">Rebirth Island</h2><ul class="poi-strip"></ul></div>
+    </section>
+    <section class="layer map" data-map="zodiac" data-in="454" data-out="522" aria-labelledby="m3">
+      <div class="wrap"><span class="kicker" data-i18n="mapRes"></span><h2 id="m3" data-i18n="zodiac">Zodiac</h2><ul class="poi-strip"></ul></div>
+    </section>
+
+    <p class="layer route" data-in="526" data-out="590" data-i18n="routeDone"></p>
+
+    <!-- 3a. Twitch: live player inside the film's laptop screen. Nothing covers the player. -->
+    <section class="layer live" id="live" data-in="598" data-out="758" aria-labelledby="liveT">
+      <div class="live-head" id="liveHead">
+        <h2 id="liveT" data-i18n="liveTitle">Live on Twitch</h2>
+        <div class="ch-switch" id="chSwitch" role="group" aria-label="Channel"></div>
+        <p class="now-playing" id="nowPlaying" hidden><b>Last broadcast</b> <span></span></p>
+      </div>
+      <div id="screen"></div>
+      <a id="bezel" data-link="twitch" href="#" target="_blank" rel="noopener"><span data-i18n="openTwitch">Open on Twitch</span> ↗</a>
+      <!-- 3b + 3d: status line and the call to action, beside the player -->
+      <div class="live-bar" id="liveBar">
+        <p class="status" id="liveStatus" data-state="unknown"><i aria-hidden="true"></i><span data-i18n="statusUnknown">Live status: see the player</span></p>
+        <a class="btn-twitch" data-link="twitch" href="#" target="_blank" rel="noopener"><span data-i18n="watch">Watch on Twitch</span></a>
+      </div>
+    </section>
+  </main>
+
+  <div id="track" aria-hidden="true"></div>
+
+  <!-- Everything after the film: normal sections on one ground and gutter -->
+  <div id="after">
+    <!-- 3c. Twitch: last broadcast. Full data will come from the future /api/live endpoint (see DEPLOY.md). -->
+    <section class="sec twitch" id="twitch" aria-labelledby="twT">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="twT" data-i18n="twTitle">Missed it? Catch the last broadcast</h2>
+        </header>
+        <div class="tw-grid">
+          <article class="vod" id="vod" data-source="/api/live">
+            <div class="vod-thumb" id="vodThumb"><span class="vod-badge" data-i18n="lastTitle">Last broadcast</span></div>
+            <div class="vod-body">
+              <h3 id="vodTitle" data-i18n="lastPendingTitle">The latest VOD appears here</h3>
+              <p id="vodMeta" data-i18n="lastPending">Coming soon: the last broadcast will load from the channel automatically.</p>
+              <a class="link-arrow" id="vodLink" data-link="videos" href="#" target="_blank" rel="noopener"><span data-i18n="allVideos">All videos on Twitch</span> ↗</a>
+            </div>
+          </article>
+          <div class="tw-side">
+            <h3 data-i18n="twWhenT">When to watch</h3>
+            <p data-i18n="twWhenB">Tournaments stream live on The Last Safe’s channel. Follow the channel on Twitch to get a notification when a match goes live.</p>
+            <a class="link-arrow" data-link="twitch" href="#" target="_blank" rel="noopener">twitch.tv/thelastsafe ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Tournaments: real WZLabs data from /api/live. Without it, placeholder cards are clearly marked and never real events. -->
+    <section class="sec tourneys" id="tournaments" aria-labelledby="tT">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="tT" data-i18n="tTitle">Tournaments</h2>
+          <p data-i18n="tBody"></p>
+        </header>
+        <div class="empty" id="tEmpty">
+          <h3 data-i18n="tEmptyTitle">No tournaments posted yet</h3>
+          <p data-i18n="tEmptyBody"></p>
+          <a class="link-arrow" data-link="discord" href="#" target="_blank" rel="noopener"><span data-i18n="join">Join the Discord</span> ↗</a>
+        </div>
+        <p class="example-note" id="tNote"><b data-i18n="tExample">Example layout</b> <span data-i18n="tExampleNote"></span></p>
+        <ul class="t-grid" id="tGrid" aria-describedby="tNote"></ul>
+        <div id="tLive"></div>
+        <p class="t-source" id="tSource" hidden><span data-i18n="tSource">Schedule and standings from WZLabs.</span></p>
+      </div>
+    </section>
+
+    <!-- 5. How it works / partner -->
+    <section class="sec how" id="how" aria-labelledby="hT">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="hT" data-i18n="partnerTitle">Hosted by The Last Safe</h2>
+          <span class="how-free" data-i18n="freeLine">Free entry</span>
+          <p data-i18n="partnerBody"></p>
+        </header>
+        <ul class="roles">
+          <li><b>CompHub</b><span data-i18n="r1"></span></li>
+          <li><b>The Last Safe</b><span data-i18n="r2"></span></li>
+          <li><b>WZLabs</b><span data-i18n="r3"></span></li>
+          <li><b>Twitch</b><span data-i18n="r4"></span></li>
+        </ul>
+        <div class="how-grid">
+          <div class="free">
+            <span class="free-tag" data-i18n="freeTag">Free entry</span>
+            <p data-i18n="freeBody"></p>
+          </div>
+          <ol class="steps">
+            <li><b>01</b><h3 data-i18n="step1t"></h3><p data-i18n="step1b"></p></li>
+            <li><b>02</b><h3 data-i18n="step2t"></h3><p data-i18n="step2b"></p></li>
+            <li><b>03</b><h3 data-i18n="step3t"></h3><p data-i18n="step3b"></p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Join / CTA -->
+    <section class="sec cta" id="join" aria-labelledby="cT">
+      <div class="wrap">
+        <h2 id="cT" data-i18n="ctaTitle">Drop in.</h2>
+        <p data-i18n="ctaBody"></p>
+        <div class="btns">
+          <a class="btn3d discord" data-link="discord" href="#" target="_blank" rel="noopener"><span class="face" data-i18n="join">Join the Discord</span></a>
+          <a class="btn3d twitch" data-link="twitch" href="#" target="_blank" rel="noopener"><span class="face" data-i18n="watch">Watch on Twitch</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Footer -->
+    <footer class="foot">
+      <div class="wrap">
+        <p data-i18n="disclaimer"></p>
+        <p>© <span id="yr">2026</span> CompHub</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

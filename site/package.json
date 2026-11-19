@@ -1,0 +1,7 @@
+{
+  "name": "comphub-landing",
+  "private": true,
+  "type": "module",
+  "description": "CompHub landing page: static files plus one Vercel function (api/live.js). No dependencies, no build step.",
+  "engines": { "node": ">=20" }
+}
