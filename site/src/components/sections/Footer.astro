@@ -1,11 +1,42 @@
 ---
-// Footer: disclaimer and copyright (the year is updated by script).
+// Footer: brand, outbound links, the Activision disclaimer and copyright (#yr is refreshed by src/scripts/main.ts).
 const year = new Date().getFullYear();
 ---
 
 <footer class="foot">
-  <div class="wrap">
-    <p data-i18n="disclaimer"></p>
+  <div class="wrap foot-top">
+    <a class="foot-brand" href="#top">
+      <img src="/media/brand/lockup.webp" width="720" height="174" alt="CompHub" loading="lazy" decoding="async" />
+    </a>
+    <nav aria-labelledby="footNav">
+      <span class="sr" id="footNav" data-i18n="secFootNav">
+        Footer links
+      </span>
+      <ul class="foot-links">
+        <li>
+          <a data-link="discord" href="#" target="_blank" rel="noopener">
+            Discord
+          </a>
+        </li>
+        <li>
+          <a data-link="twitch" href="#" target="_blank" rel="noopener">
+            Twitch
+          </a>
+        </li>
+        <li>
+          <a href="#top" data-i18n="secTop">
+            Back to top
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap foot-legal">
+    <p data-i18n="disclaimer">
+      CompHub is an independent tournament organiser and is not affiliated with, sponsored or endorsed by Activision
+      Publishing, Inc. Call of Duty and Warzone are trademarks of Activision Publishing, Inc. All artwork on this page
+      is original.
+    </p>
     <p>
       © <span id="yr">{year}</span> CompHub
     </p>
@@ -14,13 +45,75 @@ const year = new Date().getFullYear();
 
 <style>
   .foot {
-    padding: 40px 0 56px;
-    font-size: 13px;
+    padding: clamp(40px, 5vw, 64px) 0 clamp(40px, 5vw, 56px);
+    background: var(--bg);
+    border-top: 1px solid var(--hair);
     color: var(--mute);
+  }
+  .foot-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .foot-brand {
+    display: block;
+    border-radius: 4px;
+  }
+  .foot-brand img {
+    width: auto;
+    height: 30px;
+  }
+  .foot-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-inline-end: -12px; /* link text, not its padding, sits on the right content edge */
+  }
+  .foot-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    color: var(--ink);
+    text-decoration: none;
+    font: 600 14px/1 var(--head);
+    letter-spacing: 0.06em;
+    background: linear-gradient(var(--cyan), var(--cyan)) no-repeat 12px calc(100% - 10px) / 0 1px;
+    transition:
+      background-size 0.25s ease,
+      color 0.2s;
+  }
+  .foot-links a:hover {
+    color: var(--cyan);
+    background-size: calc(100% - 24px) 1px;
+  }
+  .foot-links a.disabled {
+    color: var(--mute);
+  }
+  .foot-legal {
+    padding-top: 24px;
+    font-size: 13px;
     line-height: 1.6;
   }
-  .foot p {
-    margin: 6px 0;
+  .foot-legal p {
+    margin: 0 0 8px;
     max-width: 80ch;
+  }
+  @media (max-width: 520px) {
+    .foot-links {
+      margin-inline: -12px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .foot-links a {
+      transition: none;
+    }
   }
 </style>
