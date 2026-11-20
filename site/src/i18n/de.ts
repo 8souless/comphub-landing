@@ -1,86 +1,79 @@
 import type { Dict } from './en';
 
 export const de: Dict = {
+  // Loader and hero film
   loading: 'Absprung wird geladen',
   scroll: 'Scrollen zum Absprung',
   heroTag: 'Kompetitive Call of Duty: Warzone Turniere',
-  intro: 'CompHub organisiert kompetitive Warzone-Turniere, ausgerichtet mit The Last Safe und live übertragen.',
+  intro:
+    'CompHub organisiert kompetitive Warzone-Turniere, ausgerichtet im Discord von The Last Safe und gestreamt auf Twitch.',
   mapBR: 'Battle-Royale-Karte',
   mapRes: 'Resurgence-Karte',
   hajin: 'Hajin',
   rebirth: 'Rebirth Island',
   zodiac: 'Zodiac',
-  poi1: 'Küstenviertel',
-  poi2: 'Radarstation',
-  poi3: 'Gefängnishof',
-  poi4: 'Chemiewerk',
-  poi5: 'Talanlage',
-  poi6: 'Schmelzhalle',
   routeDone: 'Route erkundet. Das Match geht live.',
-  liveKicker: 'Zuschauen',
+
+  // Live layer at the end of the film
   liveTitle: 'Live auf Twitch',
-  liveBody: 'Jedes Turnier läuft auf dem Kanal von The Last Safe. Wenn sie offline sind, zeigt Twitch die Kanalseite.',
-  openTwitch: 'Auf Twitch öffnen',
-  join: 'Discord beitreten',
-  watch: 'Auf Twitch ansehen',
-  soon: 'Discord-Link folgt in Kürze',
-  disclaimer:
-    'CompHub ist ein unabhängiger Turnierveranstalter und steht in keiner Verbindung zu Activision Publishing, Inc., wird von ihr weder gesponsert noch unterstützt. Call of Duty und Warzone sind Marken von Activision Publishing, Inc. Alle Bilder auf dieser Seite sind Originale.',
   statusLive: 'Jetzt live',
   statusOff: 'Offline',
   statusUnknown: 'Live-Status: siehe Player',
-  twTitle: 'Verpasst? Sieh dir die letzte Übertragung an',
+  chSwitch: 'Kanal',
   lastTitle: 'Letzte Übertragung',
-  allVideos: 'Alle Videos auf Twitch',
+  openTwitch: 'Auf Twitch öffnen',
+
+  // Shared links and the dock
+  watch: 'Auf Twitch ansehen',
+  join: 'Discord beitreten',
+  soon: 'Discord-Link folgt in Kürze',
+  lang: 'Sprache',
+
+  // Last broadcast (Twitch section)
+  twTitle: 'Verpasst? Sieh dir die letzte Übertragung an',
   twWhenB:
     'Turniere laufen live auf dem Kanal von The Last Safe. Folge dem Kanal auf Twitch, um benachrichtigt zu werden, wenn ein Match live geht.',
-  tKicker: 'Turniere',
+  twLiveNow: 'The Last Safe ist gerade live.',
+  twLiveGo: 'Im Player weiter oben ansehen',
+  twPlayer: 'Twitch-Player',
+  twPlay: 'Hier abspielen',
+  twReplay: 'Wiederholung',
+  twReplayTitle: 'Eine Wiederholung vom Kanal von The Last Safe',
+  twNoneTitle: 'Gerade keine Übertragung zum Anzeigen',
+  twNoneBody:
+    'Die letzte Übertragung erscheint hier, sobald die Kanaldaten geladen sind. Alle früheren Streams findest du auf der Videoseite von The Last Safe auf Twitch.',
+  twDateL: 'Gestreamt',
+  twLengthL: 'Länge',
+  twChannelL: 'Kanal',
+  allVideos: 'Alle Videos auf Twitch',
+
+  // Tournaments
+  tTitle: 'Turniere',
   tBody:
     'Turniere werden über den WZLabs-Bot im Discord von The Last Safe angekündigt. Sie erscheinen hier, sobald sie veröffentlicht sind.',
   tEmptyTitle: 'Noch keine Turniere veröffentlicht',
   tEmptyBody: 'Tritt dem Discord bei, um als Erstes vom nächsten zu erfahren.',
   tExample: 'Beispiel',
-  tExampleNote:
-    'Diese Platzhalterkarten zeigen nur, wie kommende Turniere aussehen werden. Es sind keine echten Events.',
-  stSignup: 'Anmelden',
-  stCheckin: 'Check-in',
-  stLive: 'Live',
-  stDone: 'Beendet',
+  tExampleNote: 'Platzhalterkarten, die zeigen, wie ein Turnier hier aussehen wird. Keine davon ist ein echtes Event.',
   tName: 'Turniername',
-  tWhenL: 'Datum',
-  tRegionL: 'Region',
-  tModeL: 'Format',
-  tResults: 'Ergebnisse',
-  chSwitch: 'Kanal',
-  stUpcoming: 'Demnächst',
   tUpcomingH: 'Demnächst',
   tPastH: 'Letzte Ergebnisse',
   tNoUpcoming: 'Gerade sind keine Turniere angesetzt. Tritt dem Discord bei, um als Erstes vom nächsten zu erfahren.',
+  stUpcoming: 'Demnächst',
+  stLive: 'Live',
+  stDone: 'Beendet',
+  tWhenL: 'Datum',
   tHostL: 'Veranstalter',
   tWinnerL: 'Sieger',
   tTopL: 'Top-Teams',
-  tDetails: 'Details auf WZLabs',
   tPts: 'Pkt.',
+  tResults: 'Ergebnisse',
+  tDetails: 'Details auf WZLabs',
   tSource: 'Zeitplan und Wertungen von WZLabs.',
-  tTitle: 'Turniere',
-  lang: 'Sprache',
-  // --- twitch ---
-  twLiveNow: 'The Last Safe ist gerade live.',
-  twLiveGo: 'Im Player weiter oben ansehen',
-  twPlay: 'Hier abspielen',
-  twNoneTitle: 'Gerade keine Übertragung zum Anzeigen',
-  twNoneBody:
-    'Die letzte Übertragung erscheint hier, sobald die Kanaldaten geladen sind. Alle früheren Streams findest du auf der Videoseite von The Last Safe auf Twitch.',
-  twReplay: 'Wiederholung',
-  twReplayTitle: 'Eine Wiederholung vom Kanal von The Last Safe',
-  twDateL: 'Gestreamt',
-  twLengthL: 'Länge',
-  twChannelL: 'Kanal',
-  twPlayer: 'Twitch-Player',
-  // --- sections ---
+
+  // How it works
   secHowTitle: 'Vom Discord bis zur Rangliste',
-  secHowBody:
-    'Jedes Turnier läuft über den Discord-Server von The Last Safe. Das ist der Weg deines Teams, vom Anfang bis zum Ende.',
+  secHowBody: 'Jedes Turnier läuft über den Discord-Server von The Last Safe, von der Anmeldung bis zur Endwertung.',
   secStep1T: 'Tritt dem Discord bei',
   secStep1B: 'Tritt dem Server von The Last Safe bei. Neue Turniere werden dort zuerst angekündigt.',
   secStep2T: 'Melde dein Team an',
@@ -90,20 +83,28 @@ export const de: Dict = {
   secStep3B: 'Die Lobby-Codes kommen vor jedem Match in euer Team-Ticket. Einloggen und spielen.',
   secStep4T: 'Ergebnisse und Rangliste',
   secStep4B: 'Die Ergebnisse werden über den Bot eingereicht, die Tabelle erscheint auf der WZLabs-Rangliste.',
+
+  // Partnership
   secPartnerTitle: 'CompHub × The Last Safe',
   secPartnerBody:
-    'CompHub organisiert kompetitive Warzone-Turniere. The Last Safe richtet sie auf seinem Discord-Server aus und streamt sie auf seinem Twitch-Kanal.',
+    'CompHub organisiert die Turniere. The Last Safe richtet sie auf seinem Discord-Server aus und streamt sie auf seinem Twitch-Kanal.',
   secRoomAlt: 'Der CompHub-Operator im Kommandoraum, hinter der Glasfront die Hafenstadt in der Abenddämmerung',
   secRoleCompHub: 'Organisiert die Turniere',
   secRoleTls: 'Richtet sie auf Discord aus und streamt jedes Match',
-  secRoleWzl: 'Betreibt den Bot für Anmeldung und Wertung sowie die Rangliste',
-  secCtaTitle: 'Spiel beim nächsten mit oder schau live zu',
+  secRoleWzl: 'Sein Bot nimmt Anmeldungen und Ergebnisse an, seine Website zeigt die Rangliste',
+
+  // Call to action and player hub
+  secCtaTitle: 'Spiel beim nächsten Turnier mit oder schau live zu',
   secCtaBody: 'Tritt dem Discord bei, um dein Team anzumelden, oder verfolge die Matches auf Twitch.',
   secJoinSub: 'Der Server von The Last Safe',
   secWatchSub: 'Der Kanal von The Last Safe',
   secHubTitle: 'Spieler-Hub',
   secHubTag: 'Demnächst',
-  secHubLine: 'Deine eigenen Statistiken und deine Match-Historie an einem Ort.',
-  secTop: 'Nach oben',
+  secHubLine: 'Eine Seite mit deinen Statistiken und deiner Match-Historie.',
+
+  // Footer
   secFootNav: 'Footer-Links',
+  secTop: 'Nach oben',
+  disclaimer:
+    'CompHub ist ein unabhängiger Turnierveranstalter und steht in keiner Verbindung zu Activision Publishing, Inc., wird von ihr weder gesponsert noch unterstützt. Call of Duty und Warzone sind Marken von Activision Publishing, Inc. Alle Bilder auf dieser Seite sind Originale.',
 };
