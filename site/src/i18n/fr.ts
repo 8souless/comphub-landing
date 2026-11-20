@@ -44,14 +44,9 @@ export const fr: Dict = {
   statusLive: 'En direct',
   statusOff: 'Hors ligne',
   statusUnknown: 'Statut : voir le lecteur',
-  twKicker: 'Twitch',
   twTitle: 'Vous l’avez manqué ? Revoyez le dernier live',
   lastTitle: 'Dernier live',
-  lastPendingTitle: 'Le dernier live apparaîtra ici',
-  lastPending:
-    'Bientôt : le dernier live se chargera automatiquement depuis la chaîne. En attendant, tous les lives passés sont sur la page vidéos de la chaîne.',
   allVideos: 'Toutes les vidéos sur Twitch',
-  twWhenT: 'Quand regarder',
   twWhenB:
     'Les tournois sont diffusés en direct sur la chaîne de The Last Safe. Suivez la chaîne sur Twitch pour être averti quand un match commence.',
   tKicker: 'Tournois',
@@ -92,8 +87,20 @@ export const fr: Dict = {
   tSplitL: 'Répartition des prix',
   tDetails: 'Détails sur WZLabs',
   tPts: 'pts',
-  vodWatch: 'Revoir le dernier live',
   tSource: 'Calendrier et classements fournis par WZLabs.',
   tTitle: 'Tournois',
   lang: 'Langue',
+  // --- twitch ---
+  twLiveNow: 'The Last Safe est en live en ce moment.',
+  twLiveGo: 'Regarder dans le lecteur ci-dessus',
+  twPlay: 'Lire ici',
+  twNoneTitle: 'Aucun live à afficher pour le moment',
+  twNoneBody:
+    'Le dernier live s’affiche ici dès que les données de la chaîne sont chargées. Tous les lives passés sont sur la page vidéos de The Last Safe sur Twitch.',
+  twReplay: 'Rediffusion',
+  twReplayTitle: 'Une rediffusion de la chaîne The Last Safe',
+  twDateL: 'Diffusé le',
+  twLengthL: 'Durée',
+  twChannelL: 'Chaîne',
+  twPlayer: 'Lecteur Twitch',
 };

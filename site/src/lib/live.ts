@@ -16,6 +16,10 @@ const PAST_LIMIT = 6; // most recent finished tournaments returned
 const UPCOMING_LIMIT = 6;
 const MAX_CHANNELS = 10;
 const TOKEN_MARGIN_MS = 60_000;
+const VOD_LOOKBACK = 2; // the newest archive may be the broadcast still running; the one before it is the last finished one
+const IN_PROGRESS_SLACK_MS = 10 * 60_000; // an archive created this close to (or after) the stream start belongs to it
+const THUMB_W = 1280;
+const THUMB_H = 720;
 
 // ---- Upstream shapes (only the fields we read; everything is treated as untrusted) -------------
 interface RawPrize {
@@ -98,11 +102,49 @@ interface HelixStream {
   type: string;
   title?: unknown;
   viewer_count?: unknown;
+  started_at?: unknown;
 }
 interface HelixVideo {
   id: string;
   title?: unknown;
   created_at?: unknown;
+  duration?: unknown;
+  thumbnail_url?: unknown;
+}
+
+/** Twitch video duration ("3h2m1s", "45m", "12s") in seconds; null for anything else. */
+export function parseDuration(v: unknown): number | null {
+  if (typeof v !== 'string') return null;
+  const m = /^(?:(\d{1,4})h)?(?:(\d{1,2})m)?(?:(\d{1,2})s)?$/.exec(v.trim());
+  if (!m) return null;
+  const sec = Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0);
+  return sec > 0 ? sec : null;
+}
+
+/** Twitch VOD thumbnail template -> a sized https URL on Twitch's CDN; null when missing, processing or off-CDN. */
+export function vodThumbnail(v: unknown): string | null {
+  if (typeof v !== 'string' || !v.trim()) return null;
+  const sized = v
+    .trim()
+    .replace(/%\{width\}/g, String(THUMB_W))
+    .replace(/%\{height\}/g, String(THUMB_H));
+  let u: URL;
+  try {
+    u = new URL(sized);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== 'https:' || !/(^|\.)jtvnw\.net$/.test(u.hostname)) return null;
+  if (/_404|404_processing|%7B/i.test(u.pathname)) return null;
+  return u.href;
+}
+
+/** The last finished archive: skips one that belongs to the broadcast running now (created at or after its start). */
+export function pickLastVod(videos: readonly HelixVideo[], liveStartedAt: unknown): HelixVideo | null {
+  const start = typeof liveStartedAt === 'string' ? Date.parse(liveStartedAt) : NaN;
+  const finished = (v: HelixVideo) =>
+    !Number.isFinite(start) || !(Date.parse(String(v.created_at)) >= start - IN_PROGRESS_SLACK_MS);
+  return videos.find((v) => v && /^\d+$/.test(String(v.id)) && finished(v)) || null;
 }
 
 async function twitch(env: Env): Promise<ChannelStatus[]> {
@@ -127,10 +169,10 @@ async function twitch(env: Env): Promise<ChannelStatus[]> {
         !userId.has(n)
           ? null
           : get<{ data?: HelixVideo[] }>(
-              `https://api.twitch.tv/helix/videos?user_id=${userId.get(n)}&type=archive&first=1`,
+              `https://api.twitch.tv/helix/videos?user_id=${userId.get(n)}&type=archive&first=${VOD_LOOKBACK}`,
               { headers },
             )
-              .then((v) => (v.data && v.data[0]) || null)
+              .then((v) => pickLastVod(Array.isArray(v.data) ? v.data : [], live.get(n)?.started_at))
               .catch(() => null),
       ),
     );
@@ -142,7 +184,15 @@ async function twitch(env: Env): Promise<ChannelStatus[]> {
         live: userId.has(name) ? !!s : null,
         title: s ? str(s.title, 200) : null,
         viewers: s ? num(s.viewer_count) : null,
-        lastVod: v && /^\d+$/.test(v.id) ? { id: v.id, title: str(v.title, 200), date: str(v.created_at, 40) } : null,
+        lastVod: v
+          ? {
+              id: String(v.id),
+              title: str(v.title, 200),
+              date: str(v.created_at, 40),
+              duration: parseDuration(v.duration),
+              thumbnail: vodThumbnail(v.thumbnail_url),
+            }
+          : null,
       };
     });
   } catch {

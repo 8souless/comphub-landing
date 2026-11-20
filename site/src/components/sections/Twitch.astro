@@ -1,113 +1,504 @@
 ---
-// Twitch: last broadcast. Data comes from /api/live (src/scripts/live.ts); see DEPLOY.md.
+// Twitch, after the film: built around The Last Safe's last broadcast (VOD).
+// src/scripts/last-broadcast.ts fills it from /api/live, or from CONFIG.fallbackVod; see DEPLOY.md.
+// No Twitch iframe loads until the viewer presses Play. The static markup below is the honest "no data" state.
+const STILL = '/media/stills/command-room-960.webp';
+const STILL_SET = '/media/stills/command-room-960.webp 960w, /media/stills/command-room-1920.webp 1920w';
 ---
 
-<section class="sec twitch" id="twitch" aria-labelledby="twT">
+<section class="sec twitch" id="twitch" aria-labelledby="twT" data-state="none">
   <div class="wrap">
     <header class="sec-head">
       <h2 id="twT" data-i18n="twTitle">
         Missed it? Catch the last broadcast
       </h2>
+      <p data-i18n="twWhenB">
+        Tournaments stream live on The Last Safe’s channel. Follow the channel on Twitch to get a notification when a
+        match goes live.
+      </p>
     </header>
-    <div class="tw-grid">
-      <article class="vod" id="vod" data-source="/api/live">
-        <div class="vod-thumb" id="vodThumb">
-          <span class="vod-badge" data-i18n="lastTitle">
-            Last broadcast
+
+    <div class="tw-live" id="twLive" hidden>
+      <p role="status">
+        <i aria-hidden="true"></i>
+        <span data-i18n="twLiveNow">The Last Safe is live right now.</span>
+      </p>
+      <button type="button" class="tw-live-go" id="twLiveGo">
+        <span data-i18n="twLiveGo">Watch in the player above</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"></path>
+        </svg>
+      </button>
+    </div>
+
+    <article class="vod" aria-labelledby="vodTitle">
+      <div class="vod-frame" id="vodFrame">
+        <img
+          class="vod-poster"
+          id="vodPoster"
+          src={STILL}
+          srcset={STILL_SET}
+          sizes="(max-width: 900px) 100vw, 760px"
+          data-still={STILL}
+          data-still-set={STILL_SET}
+          width="1920"
+          height="1080"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="vod-channel" aria-hidden="true">
+          twitch.tv/thelastsafe
+        </span>
+        <span class="vod-badge">
+          <i aria-hidden="true"></i>
+          <span id="vodBadge">Last broadcast</span>
+        </span>
+        <button class="vod-play" id="vodPlay" type="button" aria-describedby="vodTitle" hidden>
+          <span class="vod-disk" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M8.5 5.8v12.4a.6.6 0 0 0 .9.5l9.7-6.2a.6.6 0 0 0 0-1L9.4 5.3a.6.6 0 0 0-.9.5Z"></path>
+            </svg>
           </span>
-        </div>
-        <div class="vod-body">
-          <h3 id="vodTitle" data-i18n="lastPendingTitle">
-            The latest VOD appears here
-          </h3>
-          <p id="vodMeta" data-i18n="lastPending">
-            Coming soon: the last broadcast will load from the channel automatically.
-          </p>
-          <a class="link-arrow" id="vodLink" data-link="videos" href="#" target="_blank" rel="noopener">
-            <span data-i18n="allVideos">All videos on Twitch</span> ↗
+          <span class="vod-play-lbl" data-i18n="twPlay">
+            Play here
+          </span>
+        </button>
+        <div class="vod-player" id="vodPlayer"></div>
+      </div>
+
+      <div class="vod-info">
+        <h3 id="vodTitle">No broadcast to show here right now</h3>
+        <p class="vod-note" id="vodNote" data-i18n="twNoneBody">
+          The last broadcast appears here once the channel data loads. Every past stream is on The Last Safe’s videos
+          page on Twitch.
+        </p>
+        <dl class="vod-meta">
+          <div id="vodDateRow" hidden>
+            <dt data-i18n="twDateL">Streamed</dt>
+            <dd>
+              <time></time>
+            </dd>
+          </div>
+          <div id="vodLenRow" hidden>
+            <dt data-i18n="twLengthL">Length</dt>
+            <dd>
+              <time></time>
+            </dd>
+          </div>
+          <div>
+            <dt data-i18n="twChannelL">Channel</dt>
+            <dd>
+              <a data-link="twitch" href="#" target="_blank" rel="noopener">
+                twitch.tv/thelastsafe
+              </a>
+            </dd>
+          </div>
+        </dl>
+        <div class="vod-actions">
+          <a class="vod-btn" id="vodOpen" href="#" target="_blank" rel="noopener" hidden>
+            <span data-i18n="openTwitch">Open on Twitch</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 3h7v7M13 3 4 12"></path>
+            </svg>
+          </a>
+          <a class="vod-more" data-link="videos" href="#" target="_blank" rel="noopener">
+            <span data-i18n="allVideos">All videos on Twitch</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 3h7v7M13 3 4 12"></path>
+            </svg>
           </a>
         </div>
-      </article>
-      <div class="tw-side">
-        <h3 data-i18n="twWhenT">When to watch</h3>
-        <p data-i18n="twWhenB">
-          Tournaments stream live on The Last Safe’s channel. Follow the channel on Twitch to get a notification when a
-          match goes live.
-        </p>
-        <a class="link-arrow" data-link="twitch" href="#" target="_blank" rel="noopener">
-          twitch.tv/thelastsafe ↗
-        </a>
       </div>
-    </div>
+    </article>
   </div>
 </section>
 
 <style>
-  .tw-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: clamp(20px, 3vw, 40px);
-    align-items: start;
+  .twitch {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --pearl: var(--ink);
   }
+  .twitch svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .twitch button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+  }
+
+  /* ---- Live notice: the channel is on air, so point back up to the film's player ---- */
+  .tw-live {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    margin-bottom: clamp(20px, 2.4vw, 28px);
+    padding: 12px 12px 12px 18px;
+    border: 1px solid rgba(255, 59, 92, 0.4);
+    border-radius: 12px;
+    background: rgba(255, 59, 92, 0.07);
+  }
+  .tw-live p {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font: 600 16px/1.3 var(--head);
+  }
+  .tw-live i {
+    width: 10px;
+    height: 10px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 0 rgba(255, 59, 92, 0.6);
+    animation: tw-pulse 2s var(--ease-out) infinite;
+  }
+  @keyframes tw-pulse {
+    to {
+      box-shadow: 0 0 0 10px rgba(255, 59, 92, 0);
+    }
+  }
+  .tw-live-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--cyan);
+    cursor: pointer;
+    font: 600 13px/1 var(--head);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background 0.2s;
+  }
+  .tw-live-go:hover {
+    background: rgba(25, 211, 255, 0.1);
+  }
+
+  /* ---- The feature: a big 16:9 frame beside the broadcast's facts ---- */
   .vod {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    border: 1px solid var(--hair);
-    border-radius: 14px;
-    overflow: hidden;
-    background: var(--ground-2);
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: clamp(24px, 3.4vw, 48px);
+    align-items: stretch;
   }
-  .vod-thumb {
+  .vod-frame {
     position: relative;
     aspect-ratio: 16 / 9;
-    background: #0d0a16 center / cover no-repeat;
-    background-image: radial-gradient(70% 90% at 30% 40%, rgba(169, 112, 255, 0.28), transparent 70%);
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+    background: #020406;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+    isolation: isolate;
+  }
+  .vod-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.85) brightness(0.62);
+    transition:
+      transform 0.7s var(--ease-out),
+      filter 0.4s;
+  }
+  .vod-poster.is-thumb {
+    filter: none;
+  }
+  /* Bottom scrim keeps the label and badge readable on any thumbnail */
+  .vod-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(to top, rgba(2, 4, 6, 0.78), transparent 46%),
+      linear-gradient(to bottom, rgba(2, 4, 6, 0.5), transparent 28%);
   }
   .vod-badge {
     position: absolute;
-    left: 12px;
-    top: 12px;
-    padding: 6px 10px;
+    z-index: 2;
+    left: 14px;
+    top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 6px;
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(5, 8, 11, 0.72);
     font: 600 11px/1 var(--head);
     letter-spacing: 0.16em;
     text-transform: uppercase;
   }
-  .vod-body {
-    padding: clamp(18px, 2.4vw, 28px);
+  .vod-badge i {
+    width: 6px;
+    height: 6px;
+    background: var(--cyan);
+  }
+  /* No-data state: the brand still, dimmed further, carrying only the channel name. No badge, no play. */
+  .vod-channel {
+    position: absolute;
+    z-index: 2;
+    left: clamp(14px, 2vw, 24px);
+    bottom: clamp(12px, 2vw, 22px);
+    display: none;
+    color: rgba(238, 246, 250, 0.78);
+    font: 600 clamp(14px, 1.6vw, 18px) / 1.2 var(--head);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .twitch[data-state='none'] .vod-channel {
+    display: block;
+  }
+  .twitch[data-state='none'] .vod-badge {
+    display: none;
+  }
+  .twitch[data-state='none'] .vod-poster {
+    filter: saturate(0.5) brightness(0.36);
+  }
+
+  .vod-play {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--pearl);
+    cursor: pointer;
   }
-  .vod-body h3 {
-    font-size: 20px;
-    line-height: 1.2;
+  .twitch .vod-play:focus-visible {
+    outline: 3px solid var(--cyan);
+    outline-offset: -6px;
+    border-radius: 12px;
   }
-  .vod-body p {
-    margin: 0 0 6px;
+  .vod-disk {
+    display: grid;
+    place-items: center;
+    width: clamp(60px, 7vw, 84px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--cyan);
+    color: #031018;
+    box-shadow: 0 12px 30px -8px rgba(25, 211, 255, 0.55);
+    transition:
+      transform 0.35s var(--ease-out),
+      box-shadow 0.35s var(--ease-out);
+  }
+  .vod-disk svg {
+    width: 42%;
+    height: 42%;
+    margin-left: 6%;
+    fill: currentColor;
+    stroke: none;
+  }
+  .vod-play-lbl {
+    font: 600 13px/1 var(--head);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  }
+  .vod-play:hover .vod-disk,
+  .vod-play:focus-visible .vod-disk {
+    transform: scale(1.07);
+    box-shadow: 0 16px 36px -8px rgba(25, 211, 255, 0.7);
+  }
+  .vod-play:active .vod-disk {
+    transform: scale(0.97);
+  }
+  .vod-frame:has(.vod-play:hover) .vod-poster {
+    transform: scale(1.03);
+  }
+
+  .vod-player {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    display: none;
+  }
+  .vod-frame[data-playing] .vod-player {
+    display: block;
+  }
+  .vod-frame[data-playing] .vod-play,
+  .vod-frame[data-playing] .vod-badge,
+  .vod-frame[data-playing]::after {
+    display: none;
+  }
+  .vod-player :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* ---- Facts beside the frame ---- */
+  .vod-info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    padding-top: 4px;
+  }
+  .vod-info h3 {
+    font-size: clamp(24px, 2.4vw, 34px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+  }
+  .vod-note {
+    margin: -6px 0 0;
     color: var(--mute);
     font-size: 15px;
+    max-width: 46ch;
   }
-  .tw-side {
-    padding-top: 6px;
+  .vod-meta {
+    margin: 0;
+    border-top: 1px solid var(--hair);
   }
-  .tw-side h3 {
-    font-size: 18px;
+  .vod-meta div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hair);
   }
-  .tw-side p {
+  .vod-meta dt {
     color: var(--mute);
-    margin: 10px 0 16px;
-    font-size: 15px;
+    font: 600 11px/1.2 var(--head);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
   }
+  .vod-meta dd {
+    margin: 0;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .vod-meta a {
+    text-decoration: none;
+    color: var(--pearl);
+  }
+  .vod-meta a:hover {
+    color: var(--cyan);
+  }
+  .vod-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 22px;
+    margin-top: auto;
+  }
+  .vod-btn,
+  .vod-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    text-decoration: none;
+    font: 600 13px/1 var(--head);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .vod-btn {
+    padding: 0 20px;
+    border: 1px solid var(--cyan);
+    border-radius: 999px;
+    color: var(--cyan);
+    transition:
+      background 0.2s,
+      color 0.2s,
+      transform 0.2s var(--ease-out);
+  }
+  .vod-btn:hover {
+    background: var(--cyan);
+    color: #031018;
+    transform: translateY(-1px);
+  }
+  .vod-btn:active {
+    transform: translateY(0);
+  }
+  .vod-more {
+    color: var(--pearl);
+  }
+  .vod-more span {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    padding-bottom: 3px;
+    transition: background-size 0.3s var(--ease-out);
+  }
+  .vod-more:hover {
+    color: var(--cyan);
+  }
+  .vod-more:hover span {
+    background-size: 100% 1px;
+  }
+  .twitch[data-state='none'] .vod-more {
+    padding: 0 20px;
+    border: 1px solid var(--cyan);
+    border-radius: 999px;
+    color: var(--cyan);
+  }
+
   @media (max-width: 900px) {
-    .tw-grid {
+    .vod {
       grid-template-columns: 1fr;
     }
   }
-  @media (max-width: 760px) {
-    .vod {
-      grid-template-columns: 1fr;
+  @media (max-width: 480px) {
+    .vod-badge {
+      left: 10px;
+      top: 10px;
+    }
+    .tw-live {
+      padding: 12px 8px 8px 14px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tw-live i {
+      animation: none;
+    }
+    .vod-poster,
+    .vod-disk,
+    .vod-btn,
+    .vod-more span {
+      transition: none;
+    }
+    .vod-frame:has(.vod-play:hover) .vod-poster,
+    .vod-play:hover .vod-disk,
+    .vod-play:focus-visible .vod-disk,
+    .vod-btn:hover {
+      transform: none;
     }
   }
 </style>
