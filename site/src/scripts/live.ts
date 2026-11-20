@@ -1,9 +1,11 @@
-// Live status + last broadcast (from /api/live): channel switcher, status line, "now playing" and the "Missed it?" card.
+// Live status + last broadcast (from /api/live): channel switcher, status line, "now playing" and the after-film
+// "Last broadcast" section (src/scripts/last-broadcast.ts).
 import type { ChannelStatus, LiveResponse } from '../lib/live-types';
-import { CONFIG, LOGIN, channels, isVodId, mainChannel, twitchUrl, vodUrl } from './config';
+import { CONFIG, LOGIN, channels, isVodId, mainChannel, twitchUrl } from './config';
 import { $, $$, el } from './dom';
 import { fmtDate } from './format';
 import { T } from './i18n';
+import { renderLastBroadcast } from './last-broadcast';
 import { takeTournaments } from './tournaments';
 
 export interface Playback {
@@ -67,23 +69,6 @@ function renderSwitcher(): void {
   );
 }
 
-function renderVodCard(): void {
-  const t = T();
-  const main = chData(mainChannel);
-  const v =
-    main && main.lastVod && isVodId(main.lastVod.id)
-      ? main.lastVod
-      : isVodId(CONFIG.fallbackVod)
-        ? { id: CONFIG.fallbackVod, title: null, date: null }
-        : null;
-  if (!v) return;
-  $('#vodTitle').textContent = v.title || t.lastTitle;
-  $('#vodMeta').textContent = v.date ? fmtDate(v.date) : '';
-  const a = $<HTMLAnchorElement>('#vodLink');
-  a.href = vodUrl(v.id);
-  $('span', a).textContent = t.vodWatch;
-}
-
 export function renderLive(): void {
   const t = T(),
     c = chData(channel),
@@ -99,8 +84,8 @@ export function renderLive(): void {
     $('b', np).textContent = t.lastTitle;
     $('span', np).textContent = [nowVod.title, nowVod.date && fmtDate(nowVod.date)].filter(Boolean).join(' · ');
   } else np.hidden = true;
-  // "Missed it?" card: the default channel's last broadcast
-  renderVodCard();
+  // After-film section: the default channel's last broadcast
+  renderLastBroadcast(chData(mainChannel));
 }
 
 function takeLive(d: unknown): void {

@@ -44,14 +44,9 @@ export const es: Dict = {
   statusLive: 'En directo',
   statusOff: 'Desconectado',
   statusUnknown: 'Estado: mira el reproductor',
-  twKicker: 'Twitch',
   twTitle: '¿Te lo perdiste? Mira la última emisión',
   lastTitle: 'Última emisión',
-  lastPendingTitle: 'Aquí aparecerá la última emisión',
-  lastPending:
-    'Próximamente: la última emisión se cargará automáticamente desde el canal. Mientras tanto, todas las emisiones pasadas están en la página de vídeos del canal.',
   allVideos: 'Todos los vídeos en Twitch',
-  twWhenT: 'Cuándo verlo',
   twWhenB:
     'Los torneos se emiten en directo en el canal de The Last Safe. Sigue el canal en Twitch para recibir un aviso cuando empiece una partida.',
   tKicker: 'Torneos',
@@ -91,8 +86,20 @@ export const es: Dict = {
   tSplitL: 'Reparto de premios',
   tDetails: 'Detalles en WZLabs',
   tPts: 'pts',
-  vodWatch: 'Ver la última emisión',
   tSource: 'Calendario y clasificaciones de WZLabs.',
   tTitle: 'Torneos',
   lang: 'Idioma',
+  // --- twitch ---
+  twLiveNow: 'The Last Safe está en directo ahora mismo.',
+  twLiveGo: 'Míralo en el reproductor de arriba',
+  twPlay: 'Reproducir aquí',
+  twNoneTitle: 'No hay ninguna emisión que mostrar ahora',
+  twNoneBody:
+    'La última emisión aparece aquí en cuanto se cargan los datos del canal. Todas las emisiones pasadas están en la página de vídeos de The Last Safe en Twitch.',
+  twReplay: 'Repetición',
+  twReplayTitle: 'Una repetición del canal de The Last Safe',
+  twDateL: 'Emitida',
+  twLengthL: 'Duración',
+  twChannelL: 'Canal',
+  twPlayer: 'Reproductor de Twitch',
 };

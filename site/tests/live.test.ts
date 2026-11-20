@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildLive, channelList, mapTournament, resetTokenCache } from '../src/lib/live';
+import {
+  buildLive,
+  channelList,
+  mapTournament,
+  parseDuration,
+  pickLastVod,
+  resetTokenCache,
+  vodThumbnail,
+} from '../src/lib/live';
 import { GET } from '../src/pages/api/live';
 
 const NOW = Date.parse('2026-11-20T12:00:00Z');
@@ -135,6 +143,62 @@ describe('mapTournament', () => {
   });
 });
 
+describe('parseDuration', () => {
+  it('reads Twitch duration strings into seconds', () => {
+    expect(parseDuration('3h2m1s')).toBe(10921);
+    expect(parseDuration('45m')).toBe(2700);
+    expect(parseDuration(' 12s ')).toBe(12);
+    expect(parseDuration('1h')).toBe(3600);
+  });
+
+  it('returns null for empty, zero or malformed values', () => {
+    for (const v of ['', '0s', 'abc', '1h2x', '-5m', 3600, null, undefined])
+      expect(parseDuration(v), String(v)).toBeNull();
+  });
+});
+
+describe('vodThumbnail', () => {
+  const tpl = 'https://static-cdn.jtvnw.net/cf_vods/abc/123/thumb/thumb0-%{width}x%{height}.jpg';
+
+  it('fills the size template on the Twitch CDN', () => {
+    expect(vodThumbnail(tpl)).toBe('https://static-cdn.jtvnw.net/cf_vods/abc/123/thumb/thumb0-1280x720.jpg');
+  });
+
+  it('rejects processing placeholders, other hosts, plain http and junk', () => {
+    expect(vodThumbnail('https://vod-secure.twitch.tv/_404/404_processing_%{width}x%{height}.png')).toBeNull();
+    expect(vodThumbnail('https://static-cdn.jtvnw.net/_404/404_processing_%{width}x%{height}.png')).toBeNull();
+    expect(vodThumbnail('https://evil.example/thumb-%{width}x%{height}.jpg')).toBeNull();
+    expect(vodThumbnail('https://jtvnw.net.evil.example/x.jpg')).toBeNull();
+    expect(vodThumbnail('http://static-cdn.jtvnw.net/x.jpg')).toBeNull();
+    expect(vodThumbnail('javascript:alert(1)')).toBeNull();
+    expect(vodThumbnail('')).toBeNull();
+    expect(vodThumbnail(42)).toBeNull();
+  });
+});
+
+describe('pickLastVod', () => {
+  const running = { id: '200', created_at: '2026-11-20T10:00:05Z' };
+  const previous = { id: '100', created_at: '2026-11-18T19:00:00Z' };
+
+  it('takes the newest archive when the channel is offline', () => {
+    expect(pickLastVod([running, previous], undefined)).toBe(running);
+  });
+
+  it('skips the archive of the broadcast running now', () => {
+    expect(pickLastVod([running, previous], '2026-11-20T10:00:00Z')).toBe(previous);
+  });
+
+  it('keeps an older archive when the live broadcast is not being saved', () => {
+    expect(pickLastVod([previous], '2026-11-20T10:00:00Z')).toBe(previous);
+  });
+
+  it('skips ids that are not digits and returns null when nothing is left', () => {
+    expect(pickLastVod([{ id: 'x' }, previous], undefined)).toBe(previous);
+    expect(pickLastVod([running], '2026-11-20T10:00:00Z')).toBeNull();
+    expect(pickLastVod([], undefined)).toBeNull();
+  });
+});
+
 describe('buildLive', () => {
   it('returns blank channels without Twitch keys and never calls Twitch', async () => {
     const calls = stubFetch({
@@ -181,12 +245,51 @@ describe('buildLive', () => {
         live: true,
         title: 'Finals night',
         viewers: 321,
-        lastVod: { id: '111', title: 'Old', date: '2026-11-01T00:00:00Z' },
+        lastVod: { id: '111', title: 'Old', date: '2026-11-01T00:00:00Z', duration: null, thumbnail: null },
       },
       { name: 'quiet_one', live: false, title: null, viewers: null, lastVod: null },
       { name: 'missing_one', live: null, title: null, viewers: null, lastVod: null },
     ]);
     expect(out.tournaments).toEqual({ upcoming: [], past: [] });
+  });
+
+  it('returns duration and thumbnail of the last finished broadcast, skipping the live one', async () => {
+    const calls = stubFetch({
+      'https://id.twitch.tv/oauth2/token': () => ({ access_token: 'tok', expires_in: 3600 }),
+      'https://api.twitch.tv/helix/users': () => ({ data: [{ id: '1', login: 'thelastsafe' }] }),
+      'https://api.twitch.tv/helix/streams': () => ({
+        data: [{ user_login: 'thelastsafe', type: 'live', title: 'Now', started_at: '2026-11-20T10:00:00Z' }],
+      }),
+      'https://api.twitch.tv/helix/videos': () => ({
+        data: [
+          {
+            id: '222',
+            title: 'Running',
+            created_at: '2026-11-20T10:00:03Z',
+            duration: '2h',
+            thumbnail_url: 'https://vod-secure.twitch.tv/_404/404_processing_%{width}x%{height}.png',
+          },
+          {
+            id: '111',
+            title: 'Cup final',
+            created_at: '2026-11-18T19:00:00Z',
+            duration: '3h12m40s',
+            thumbnail_url: 'https://static-cdn.jtvnw.net/cf_vods/a/b/thumb/thumb0-%{width}x%{height}.jpg',
+          },
+        ],
+      }),
+      'https://wzlabs.it': () => wzList([]),
+    });
+    const out = await buildLive({ TWITCH_CLIENT_ID: 'id', TWITCH_CLIENT_SECRET: 's' }, {});
+    expect(out.channels[0]?.live).toBe(true);
+    expect(out.channels[0]?.lastVod).toEqual({
+      id: '111',
+      title: 'Cup final',
+      date: '2026-11-18T19:00:00Z',
+      duration: 11560,
+      thumbnail: 'https://static-cdn.jtvnw.net/cf_vods/a/b/thumb/thumb0-1280x720.jpg',
+    });
+    expect(calls.find((u) => u.includes('/helix/videos'))).toContain('first=2');
   });
 
   it('falls back to blank channels when Twitch fails', async () => {

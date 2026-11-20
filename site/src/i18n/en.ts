@@ -44,14 +44,9 @@ export const en = {
   statusLive: 'Live now',
   statusOff: 'Offline',
   statusUnknown: 'Live status: see the player',
-  twKicker: 'Twitch',
   twTitle: 'Missed it? Catch the last broadcast',
   lastTitle: 'Last broadcast',
-  lastPendingTitle: 'The latest broadcast appears here',
-  lastPending:
-    'Coming soon: the last broadcast will load from the channel automatically. Until then, every past stream is on the channel’s videos page.',
   allVideos: 'All videos on Twitch',
-  twWhenT: 'When to watch',
   twWhenB:
     'Tournaments stream live on The Last Safe’s channel. Follow the channel on Twitch to get a notification when a match goes live.',
   tKicker: 'Tournaments',
@@ -91,10 +86,22 @@ export const en = {
   tSplitL: 'Prize split',
   tDetails: 'Details on WZLabs',
   tPts: 'pts',
-  vodWatch: 'Watch the last broadcast',
   tSource: 'Schedule and standings from WZLabs.',
   tTitle: 'Tournaments',
   lang: 'Language',
+  // --- twitch ---
+  twLiveNow: 'The Last Safe is live right now.',
+  twLiveGo: 'Watch in the player above',
+  twPlay: 'Play here',
+  twNoneTitle: 'No broadcast to show here right now',
+  twNoneBody:
+    'The last broadcast appears here once the channel data loads. Every past stream is on The Last Safe’s videos page on Twitch.',
+  twReplay: 'Replay',
+  twReplayTitle: 'A replay from The Last Safe’s channel',
+  twDateL: 'Streamed',
+  twLengthL: 'Length',
+  twChannelL: 'Channel',
+  twPlayer: 'Twitch player',
 };
 
 export type Dict = Record<keyof typeof en, string>;

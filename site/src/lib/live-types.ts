@@ -4,6 +4,10 @@ export interface LastVod {
   id: string;
   title: string | null;
   date: string | null;
+  /** Length in whole seconds, or null when Twitch gives none. */
+  duration: number | null;
+  /** 1280×720 https thumbnail on Twitch's CDN, or null (none yet, still processing, or unexpected host). */
+  thumbnail: string | null;
 }
 
 export interface ChannelStatus {

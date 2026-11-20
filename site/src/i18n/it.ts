@@ -44,14 +44,9 @@ export const it: Dict = {
   statusLive: 'In diretta ora',
   statusOff: 'Offline',
   statusUnknown: 'Stato live: guarda il player',
-  twKicker: 'Twitch',
   twTitle: 'Te la sei persa? Guarda l’ultima diretta',
   lastTitle: 'Ultima diretta',
-  lastPendingTitle: 'Qui comparirà l’ultima diretta',
-  lastPending:
-    'In arrivo: l’ultima diretta verrà caricata dal canale in automatico. Nel frattempo trovi tutte le dirette passate nella pagina video del canale.',
   allVideos: 'Tutti i video su Twitch',
-  twWhenT: 'Quando guardare',
   twWhenB:
     'I tornei sono in diretta sul canale di The Last Safe. Segui il canale su Twitch per ricevere una notifica quando una partita va in diretta.',
   tKicker: 'Tornei',
@@ -91,8 +86,20 @@ export const it: Dict = {
   tSplitL: 'Ripartizione premi',
   tDetails: 'Dettagli su WZLabs',
   tPts: 'pt',
-  vodWatch: 'Guarda l’ultima diretta',
   tSource: 'Calendario e classifiche da WZLabs.',
   tTitle: 'Tornei',
   lang: 'Lingua',
+  // --- twitch ---
+  twLiveNow: 'The Last Safe è in diretta adesso.',
+  twLiveGo: 'Guarda nel player qui sopra',
+  twPlay: 'Riproduci qui',
+  twNoneTitle: 'Nessuna diretta da mostrare per ora',
+  twNoneBody:
+    'L’ultima diretta compare qui appena si caricano i dati del canale. Tutte le dirette passate sono nella pagina video di The Last Safe su Twitch.',
+  twReplay: 'Replica',
+  twReplayTitle: 'Una replica dal canale di The Last Safe',
+  twDateL: 'Trasmessa',
+  twLengthL: 'Durata',
+  twChannelL: 'Canale',
+  twPlayer: 'Player di Twitch',
 };
