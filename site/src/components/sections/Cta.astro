@@ -1,111 +1,265 @@
 ---
-// Join / call to action.
+// Call to action: the choice between two 3D buttons, Discord (join) and Twitch (watch), plus the player-hub hint.
+// Hooks kept for src/scripts: [data-link="discord"|"twitch"] set the hrefs; `.face` inside the Discord link is the
+// text swapped for "coming soon" (and `.disabled` added) when CONFIG.discord is empty.
+// Brand glyphs: Discord and Twitch marks (Simple Icons paths), drawn in one colour to keep the page free of purple.
+const discordPath =
+  'M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.1 14.1 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z';
+const twitchPath =
+  'M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z';
 ---
 
 <section class="sec cta" id="join" aria-labelledby="cT">
-  <div class="wrap">
-    <h2 id="cT" data-i18n="ctaTitle">
-      Drop in.
+  <div class="wrap cta-inner">
+    <img
+      class="cta-guide"
+      src="/media/chibi/chibi-jumping.webp"
+      width="289"
+      height="520"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+    <h2 id="cT" data-i18n="secCtaTitle">
+      Play the next one, or watch it live
     </h2>
-    <p data-i18n="ctaBody"></p>
+    <p class="cta-body" data-i18n="secCtaBody">
+      Join the Discord to sign your team up, or follow the matches on Twitch.
+    </p>
+
     <div class="btns">
       <a class="btn3d discord" data-link="discord" href="#" target="_blank" rel="noopener">
-        <span class="face" data-i18n="join">
-          Join the Discord
+        <span class="cap">
+          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+            <path d={discordPath} fill="currentColor"></path>
+          </svg>
+          <span class="txt">
+            <span class="face" data-i18n="join">
+              Join the Discord
+            </span>
+            <span class="sub" data-i18n="secJoinSub">
+              The Last Safe’s server
+            </span>
+          </span>
         </span>
       </a>
       <a class="btn3d twitch" data-link="twitch" href="#" target="_blank" rel="noopener">
-        <span class="face" data-i18n="watch">
-          Watch on Twitch
+        <span class="cap">
+          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+            <path d={twitchPath} fill="currentColor"></path>
+          </svg>
+          <span class="txt">
+            <span class="face" data-i18n="watch">
+              Watch on Twitch
+            </span>
+            <span class="sub" data-i18n="secWatchSub">
+              The Last Safe’s channel
+            </span>
+          </span>
         </span>
       </a>
     </div>
+
+    <aside class="hub" aria-labelledby="hubT">
+      <svg class="lock" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <rect
+          x="4.5"
+          y="10.5"
+          width="15"
+          height="10"
+          rx="2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        ></rect>
+        <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"></path>
+      </svg>
+      <b id="hubT" data-i18n="secHubTitle">
+        Player hub
+      </b>
+      <span class="hub-tag" data-i18n="secHubTag">
+        Coming soon
+      </span>
+      <span class="hub-line" data-i18n="secHubLine">
+        Your own stats and match history, in one place.
+      </span>
+    </aside>
   </div>
 </section>
 
 <style>
   .cta {
+    position: relative;
+    overflow: hidden;
     text-align: center;
-    background: radial-gradient(60% 80% at 50% 100%, rgba(25, 211, 255, 0.1), transparent 70%);
+    padding-block: clamp(72px, 9vw, 128px);
+    background:
+      radial-gradient(50% 60% at 50% 18%, rgba(25, 211, 255, 0.12), transparent 70%),
+      linear-gradient(180deg, var(--ground), var(--bg));
   }
+  .cta-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* The guide hops while a button is hovered or focused; it stays still under reduced motion. */
+  .cta-guide {
+    width: clamp(120px, 12vw, 156px);
+    height: auto;
+    margin-bottom: clamp(18px, 2.4vw, 28px);
+    filter: drop-shadow(0 26px 22px rgba(0, 0, 0, 0.6));
+  }
+  .cta-inner:has(.btn3d:hover, .btn3d:focus-visible) .cta-guide {
+    animation: hop 0.9s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+  }
+  @keyframes hop {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    40% {
+      transform: translateY(-14px);
+    }
+  }
+
   .cta h2 {
-    font-size: clamp(52px, 10vw, 140px);
-    line-height: 0.9;
+    font-size: clamp(36px, 6vw, 80px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
     text-transform: uppercase;
-    letter-spacing: -0.01em;
+    text-wrap: balance;
+    max-width: 16ch;
   }
-  .cta p {
+  .cta-body {
     color: var(--mute);
-    margin: 18px auto 36px;
+    margin: 20px auto 0;
     max-width: 46ch;
     font-size: 17px;
   }
+
   .btns {
-    display: flex;
-    gap: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 300px));
+    gap: 20px;
     justify-content: center;
-    flex-wrap: wrap;
-    perspective: 700px;
+    margin-top: clamp(32px, 4vw, 48px);
+    width: 100%;
   }
+
+  /* 3D key: a darker base under a raised cap; the cap rises on hover and presses down on click. */
   .btn3d {
-    --c: var(--cyan);
-    --d: var(--cyan-deep);
-    position: relative;
-    display: inline-block;
-    text-decoration: none;
-    border-radius: 12px;
-    background: var(--d);
-    padding-bottom: 7px;
-    transform-style: preserve-3d;
-    transition: transform 0.25s ease;
-  }
-  .btn3d .face {
+    --cap: var(--cyan);
+    --base: var(--cyan-deep);
+    --on: #021018;
+    --sub: rgba(2, 16, 24, 0.72);
     display: block;
-    padding: 18px 30px;
-    border-radius: 12px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 96%, white), var(--c));
-    color: #021018;
-    font: 700 15px/1 var(--head);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    transform: translateY(-7px);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-    transition: transform 0.15s ease;
-  }
-  .btn3d:hover {
-    transform: rotateX(10deg) rotateY(-6deg);
-  }
-  .btn3d:active .face {
-    transform: translateY(-2px);
-  }
-  .btn3d.discord {
-    --c: #4752c4;
-    --d: #2f3790;
+    border-radius: 14px;
+    background: var(--base);
+    padding-bottom: 6px;
+    text-decoration: none;
+    box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.7);
   }
   .btn3d.twitch {
-    --c: #772ce8;
-    --d: #4b1a9a;
+    --cap: var(--ink);
+    --base: #8ea4b0;
+    --on: #061019;
+    --sub: rgba(6, 16, 25, 0.7);
   }
-  .btn3d.discord .face,
-  .btn3d.twitch .face {
-    color: #fff;
+  .btn3d .cap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 72px;
+    padding: 14px 22px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cap) 88%, white), var(--cap));
+    color: var(--on);
+    text-align: left;
+    transform: translateY(-6px);
+    transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .btn3d svg {
+    flex: 0 0 auto;
+  }
+  .btn3d .txt {
+    display: grid;
+    gap: 5px;
+  }
+  .btn3d .face {
+    font: 700 16px/1.1 var(--head);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .btn3d .sub {
+    font-size: 13px;
+    line-height: 1.2;
+    color: var(--sub);
+  }
+  .btn3d:hover .cap {
+    transform: translateY(-9px);
+  }
+  .btn3d:active .cap {
+    transform: translateY(-1px);
+    transition-duration: 0.06s;
+  }
+  .btn3d:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
   }
   .btn3d.disabled {
     opacity: 0.55;
     pointer-events: none;
   }
-  @media (max-width: 420px) {
-    .btn3d {
-      width: 100%;
+
+  /* Player hub: a locked hint, not a feature. */
+  .hub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 12px;
+    margin-top: clamp(40px, 5vw, 64px);
+    padding: 12px 20px;
+    border: 1px dashed rgba(25, 211, 255, 0.4);
+    border-radius: 999px;
+    color: var(--mute);
+    font-size: 15px;
+    max-width: 100%;
+  }
+  .hub .lock {
+    color: var(--cyan);
+  }
+  .hub b {
+    font: 700 15px/1 var(--head);
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+  .hub-tag {
+    font: 700 11px/1 var(--head);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: rgba(25, 211, 255, 0.1);
+  }
+
+  @media (max-width: 640px) {
+    .btns {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 360px;
+    }
+    .hub {
+      border-radius: 16px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .btn3d,
-    .btn3d .face {
-      transition: none;
+    .cta-guide {
+      animation: none;
     }
-    .btn3d:hover {
-      transform: none;
+    .btn3d .cap {
+      transition: none;
     }
   }
 </style>
