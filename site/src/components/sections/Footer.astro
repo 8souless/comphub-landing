@@ -45,6 +45,8 @@ const year = new Date().getFullYear();
 
 <style>
   .foot {
+    position: relative;
+    z-index: 35; /* above the fixed film layers, like #after */
     padding: clamp(40px, 5vw, 64px) 0 clamp(40px, 5vw, 56px);
     background: var(--bg);
     border-top: 1px solid var(--hair);

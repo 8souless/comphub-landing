@@ -1,12 +1,12 @@
 // Tournaments (WZLabs data via /api/live).
-// null = no data yet (or the API is unreachable): empty state + clearly marked example cards.
-// { upcoming, past } = real data.
+// null = no data yet (or the API is unreachable), or no tournaments at all: one empty state pointing to the Discord.
+// { upcoming, past } with any entries = real cards. No placeholder or example cards, ever.
 import type { Dict } from '../i18n';
 import type { Tournament, TournamentStatus, Tournaments } from '../lib/live-types';
 import { LOGIN, mainChannel, twitchUrl } from './config';
 import { $, el } from './dom';
 import { fmtDate } from './format';
-import { T } from './i18n';
+import { T, markNewTabs } from './i18n';
 
 const STEPS: readonly TournamentStatus[] = ['upcoming', 'live', 'finished'];
 const statusKey: Record<TournamentStatus, keyof Dict> = { upcoming: 'stUpcoming', live: 'stLive', finished: 'stDone' };
@@ -14,14 +14,7 @@ const WZLABS_URL = /^https:\/\/wzlabs\.it\//;
 
 let tournaments: Tournaments | null = null;
 
-type CardData = Pick<Tournament, 'status' | 'name'> & Partial<Tournament>;
-
-function infoRows(x: CardData, example: boolean, t: Dict): [string, string][] {
-  if (example)
-    return [
-      [t.tWhenL, '—'],
-      [t.tHostL, '—'],
-    ];
+function infoRows(x: Tournament, t: Dict): [string, string][] {
   const rows: (null | [string, string | null | undefined])[] = [
     [t.tWhenL, fmtDate(x.date, x.status !== 'finished')],
     [t.tHostL, x.host],
@@ -39,7 +32,7 @@ function placeList(cls: string, label: string, items: HTMLLIElement[]): HTMLDivE
   return box;
 }
 
-function actionLink(x: CardData, example: boolean, t: Dict): HTMLAnchorElement {
+function actionLink(x: Tournament, t: Dict): HTMLAnchorElement {
   const act = el('a', 't-act', x.status === 'live' ? t.watch : x.status === 'finished' ? t.tResults : t.tDetails);
   const href =
     x.status === 'live'
@@ -47,7 +40,7 @@ function actionLink(x: CardData, example: boolean, t: Dict): HTMLAnchorElement {
       : typeof x.url === 'string' && WZLABS_URL.test(x.url)
         ? x.url
         : '';
-  if (example || !href) {
+  if (!href) {
     act.setAttribute('aria-disabled', 'true');
     act.classList.add('off');
   } else {
@@ -58,14 +51,13 @@ function actionLink(x: CardData, example: boolean, t: Dict): HTMLAnchorElement {
   return act;
 }
 
-function card(x: CardData, example: boolean): HTMLLIElement {
+function card(x: Tournament): HTMLLIElement {
   const t = T(),
     i = STEPS.indexOf(x.status);
-  const li = el('li', 't-card' + (example ? ' example' : ''));
-  if (example) li.dataset.example = t.tExample;
+  const li = el('li', 't-card');
   li.append(el('span', `t-status ${x.status}`, t[statusKey[x.status]]), el('h3', '', x.name));
   const dl = el('dl');
-  infoRows(x, example, t).forEach(([k, v]) => {
+  infoRows(x, t).forEach(([k, v]) => {
     const d = el('div');
     d.append(el('dt', '', k), el('dd', '', v));
     dl.append(d);
@@ -89,7 +81,7 @@ function card(x: CardData, example: boolean): HTMLLIElement {
     r.append(el('i'), el('span', '', t[statusKey[s]]));
     steps.append(r);
   });
-  li.append(steps, actionLink(x, example, t));
+  li.append(steps, actionLink(x, t));
   return li;
 }
 
@@ -98,7 +90,7 @@ function group(title: string, list: Tournament[], none: string): HTMLDivElement 
   wrap.append(el('h3', 't-group-h', title));
   if (list.length) {
     const ul = el('ul', 't-grid');
-    ul.append(...list.map((x) => card(x, false)));
+    ul.append(...list.map(card));
     wrap.append(ul);
   } else wrap.append(el('p', 't-none', none));
   return wrap;
@@ -106,17 +98,16 @@ function group(title: string, list: Tournament[], none: string): HTMLDivElement 
 
 export function renderTournaments(d: Tournaments | null = tournaments): void {
   const t = T(),
-    real = !!d,
     up = d ? d.upcoming : [],
     past = d ? d.past : [],
     any = up.length + past.length > 0;
   $('#tEmpty').hidden = any;
-  $('#tNote').hidden = real;
   $('#tSource').hidden = !any;
-  $('#tGrid').replaceChildren(...(real ? [] : STEPS.map((s) => card({ status: s, name: t.tName }, true))));
-  $('#tLive').replaceChildren(
+  const box = $('#tLive');
+  box.replaceChildren(
     ...(any ? [group(t.tUpcomingH, up, t.tNoUpcoming), ...(past.length ? [group(t.tPastH, past, '')] : [])] : []),
   );
+  markNewTabs(t, box);
 }
 
 /** Takes the tournaments part of an /api/live answer if it has the right shape. */

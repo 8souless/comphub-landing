@@ -4,6 +4,8 @@
 }
 html {
   background: var(--bg);
+  /* The fixed island covers the top of the viewport: keep anchor targets and focused elements below it. */
+  scroll-padding-top: calc(var(--island-h) + 40px);
   overflow-x: clip;
 }
 body {
@@ -98,6 +100,7 @@ h3 {
   font: 600 14px/1 var(--head);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  min-height: 44px;
 }
 .link-arrow:hover {
   text-decoration: underline;

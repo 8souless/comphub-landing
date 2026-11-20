@@ -1,7 +1,7 @@
 // Language: picks the page language, swaps every [data-i18n] text, remembers the choice.
 import { I18N, isLang, type Dict, type Lang } from '../i18n';
 import { CONFIG } from './config';
-import { $, $$ } from './dom';
+import { $, $$, el } from './dom';
 
 const STORAGE_KEY = 'lang';
 
@@ -36,10 +36,33 @@ export function rememberLang(l: Lang): void {
   }
 }
 
-/** Sets <html lang>, fills every [data-i18n] element and the language select. */
+/** Sets a <meta> tag's content, found by name or property. */
+function setMeta(selector: string, content: string): void {
+  document.querySelector<HTMLMetaElement>(`meta[${selector}]`)?.setAttribute('content', content);
+}
+
+/** Title, description and Open Graph tags in the page language. */
+function applyMeta(t: Dict): void {
+  document.title = t.metaTitle;
+  setMeta('name="description"', t.metaDesc);
+  setMeta('property="og:title"', t.metaTitle);
+  setMeta('property="og:description"', t.ogDesc);
+}
+
+/** Gives every link that opens a new tab a hidden "(opens in a new tab)" in the page language. Safe to call again. */
+export function markNewTabs(t: Dict = T(), root: ParentNode = document): void {
+  $$<HTMLAnchorElement>('a[target="_blank"]', root).forEach((a) => {
+    const cue = a.querySelector('.sr[data-newtab]') ?? a.appendChild(el('span', 'sr'));
+    cue.setAttribute('data-newtab', '');
+    cue.textContent = ` ${t.newTab}`;
+  });
+}
+
+/** Sets <html lang>, the meta tags, every [data-i18n] element, the new-tab cues and the language select. */
 export function applyTexts(l: Lang): void {
   const t = I18N[l];
   document.documentElement.lang = l;
+  applyMeta(t);
   $$('[data-i18n]').forEach((node) => {
     const key = node.dataset.i18n;
     if (key && Object.hasOwn(t, key)) node.textContent = t[key as keyof Dict];
@@ -49,5 +72,6 @@ export function applyTexts(l: Lang): void {
       const face = a.querySelector('.face') || a;
       face.textContent = t.soon;
     });
+  markNewTabs(t);
   $<HTMLSelectElement>('#langSel').value = l;
 }

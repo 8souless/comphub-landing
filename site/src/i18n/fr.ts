@@ -39,9 +39,6 @@ export const fr: Dict = {
   twPlay: 'Lire ici',
   twReplay: 'Rediffusion',
   twReplayTitle: 'Une rediffusion de la chaîne The Last Safe',
-  twNoneTitle: 'Aucun live à afficher pour le moment',
-  twNoneBody:
-    'Le dernier live s’affiche ici dès que les données de la chaîne sont chargées. Tous les lives passés sont sur la page vidéos de The Last Safe sur Twitch.',
   twDateL: 'Diffusé le',
   twLengthL: 'Durée',
   twChannelL: 'Chaîne',
@@ -51,11 +48,6 @@ export const fr: Dict = {
   tTitle: 'Tournois',
   tBody:
     'Les tournois sont annoncés via le bot WZLabs sur le Discord de The Last Safe. Ils apparaissent ici dès leur publication.',
-  tEmptyTitle: 'Aucun tournoi publié pour l’instant',
-  tEmptyBody: 'Rejoignez le Discord pour être informé en premier.',
-  tExample: 'Exemple',
-  tExampleNote: 'Des cartes fictives qui montrent l’aspect d’un tournoi ici. Aucune n’est un vrai événement.',
-  tName: 'Nom du tournoi',
   tUpcomingH: 'À venir',
   tPastH: 'Résultats récents',
   tNoUpcoming: 'Aucun tournoi prévu pour le moment. Rejoignez le Discord pour être informé en premier.',
@@ -108,4 +100,17 @@ export const fr: Dict = {
   secTop: 'Haut de page',
   disclaimer:
     'CompHub est un organisateur de tournois indépendant, non affilié, sponsorisé ni approuvé par Activision Publishing, Inc. Call of Duty et Warzone sont des marques d’Activision Publishing, Inc. Toutes les images de cette page sont originales.',
+
+  // --- wave1 ---
+  skipT: 'Aller aux tournois',
+  h1: 'CompHub, tournois compétitifs de Call of Duty: Warzone',
+  metaTitle: 'CompHub · Tournois compétitifs de Warzone',
+  metaDesc:
+    'CompHub organise des tournois compétitifs de Call of Duty: Warzone. The Last Safe les accueille sur son Discord et les diffuse sur Twitch.',
+  ogDesc: 'Des tournois compétitifs de Warzone, accueillis sur le Discord de The Last Safe et diffusés sur Twitch.',
+  newTab: '(s’ouvre dans un nouvel onglet)',
+  tEmptyNews: 'Les nouveaux tournois sont annoncés sur le Discord de The Last Safe',
+  twTitleNone: 'Les matchs passés sur Twitch',
+  twNoneH: 'Tous les lives passés sont sur Twitch',
+  twNoneNote: 'The Last Safe garde ses matchs diffusés sur la page Vidéos de sa chaîne Twitch.',
 };

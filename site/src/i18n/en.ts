@@ -38,9 +38,6 @@ export const en = {
   twPlay: 'Play here',
   twReplay: 'Replay',
   twReplayTitle: 'A replay from The Last Safe’s channel',
-  twNoneTitle: 'No broadcast to show here right now',
-  twNoneBody:
-    'The last broadcast appears here once the channel data loads. Every past stream is on The Last Safe’s videos page on Twitch.',
   twDateL: 'Streamed',
   twLengthL: 'Length',
   twChannelL: 'Channel',
@@ -50,11 +47,6 @@ export const en = {
   tTitle: 'Tournaments',
   tBody:
     'Tournaments are announced through the WZLabs bot in The Last Safe’s Discord. They appear here as soon as they are posted.',
-  tEmptyTitle: 'No tournaments posted yet',
-  tEmptyBody: 'Join the Discord to hear about the next one first.',
-  tExample: 'Example',
-  tExampleNote: 'Placeholder cards that show how a tournament will look here. None of them is a real event.',
-  tName: 'Tournament name',
   tUpcomingH: 'Upcoming',
   tPastH: 'Recent results',
   tNoUpcoming: 'No upcoming tournaments posted right now. Join the Discord to hear about the next one first.',
@@ -106,6 +98,19 @@ export const en = {
   secTop: 'Back to top',
   disclaimer:
     'CompHub is an independent tournament organiser and is not affiliated with, sponsored or endorsed by Activision Publishing, Inc. Call of Duty and Warzone are trademarks of Activision Publishing, Inc. All artwork on this page is original.',
+
+  // --- wave1 ---
+  skipT: 'Skip to tournaments',
+  h1: 'CompHub, competitive Call of Duty: Warzone tournaments',
+  metaTitle: 'CompHub · Competitive Warzone tournaments',
+  metaDesc:
+    'CompHub organises competitive Call of Duty: Warzone tournaments. The Last Safe hosts them in its Discord and streams them on Twitch.',
+  ogDesc: 'Competitive Warzone tournaments, hosted in The Last Safe’s Discord and streamed on Twitch.',
+  newTab: '(opens in a new tab)',
+  tEmptyNews: 'New tournaments are announced in The Last Safe’s Discord',
+  twTitleNone: 'Past matches on Twitch',
+  twNoneH: 'Every past broadcast is on Twitch',
+  twNoneNote: 'The Last Safe keeps its streamed matches on its Twitch videos page.',
 };
 
 export type Dict = Record<keyof typeof en, string>;

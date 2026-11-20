@@ -39,9 +39,6 @@ export const it: Dict = {
   twPlay: 'Riproduci qui',
   twReplay: 'Replica',
   twReplayTitle: 'Una replica dal canale di The Last Safe',
-  twNoneTitle: 'Nessuna diretta da mostrare per ora',
-  twNoneBody:
-    'L’ultima diretta compare qui appena si caricano i dati del canale. Tutte le dirette passate sono nella pagina video di The Last Safe su Twitch.',
   twDateL: 'Trasmessa',
   twLengthL: 'Durata',
   twChannelL: 'Canale',
@@ -51,11 +48,6 @@ export const it: Dict = {
   tTitle: 'Tornei',
   tBody:
     'I tornei vengono annunciati tramite il bot WZLabs nel Discord di The Last Safe. Compaiono qui appena pubblicati.',
-  tEmptyTitle: 'Nessun torneo pubblicato',
-  tEmptyBody: 'Entra nel Discord per sapere per primo del prossimo.',
-  tExample: 'Esempio',
-  tExampleNote: 'Schede segnaposto che mostrano come apparirà un torneo qui. Nessuna è un evento reale.',
-  tName: 'Nome del torneo',
   tUpcomingH: 'In arrivo',
   tPastH: 'Risultati recenti',
   tNoUpcoming: 'Nessun torneo in programma al momento. Entra nel Discord per sapere per primo del prossimo.',
@@ -107,4 +99,17 @@ export const it: Dict = {
   secTop: 'Torna su',
   disclaimer:
     'CompHub è un organizzatore di tornei indipendente e non è affiliato, sponsorizzato o approvato da Activision Publishing, Inc. Call of Duty e Warzone sono marchi di Activision Publishing, Inc. Tutte le immagini di questa pagina sono originali.',
+
+  // --- wave1 ---
+  skipT: 'Vai ai tornei',
+  h1: 'CompHub, tornei competitivi di Call of Duty: Warzone',
+  metaTitle: 'CompHub · Tornei competitivi di Warzone',
+  metaDesc:
+    'CompHub organizza tornei competitivi di Call of Duty: Warzone. The Last Safe li ospita nel suo Discord e li trasmette su Twitch.',
+  ogDesc: 'Tornei competitivi di Warzone, ospitati nel Discord di The Last Safe e trasmessi su Twitch.',
+  newTab: '(si apre in una nuova scheda)',
+  tEmptyNews: 'I nuovi tornei vengono annunciati nel Discord di The Last Safe',
+  twTitleNone: 'Le partite passate su Twitch',
+  twNoneH: 'Tutte le dirette passate sono su Twitch',
+  twNoneNote: 'The Last Safe conserva le partite trasmesse nella pagina dei video del suo canale Twitch.',
 };

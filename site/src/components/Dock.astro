@@ -1,6 +1,6 @@
 ---
 // Top island: transparent glass pill (Summit pattern). The brand lockup flies into #dockSlot from the hero
-// (src/scripts/film-scrub.ts). Hooks kept for scripts: #dock(.on), #dockSlot, #langSel, [data-link], .disabled.
+// (src/scripts/film-scrub.ts). #dockSlot is the one keyboard link home (#brand is pointer-only). Hooks kept for scripts: #dock(.on), #dockSlot, #langSel, [data-link], .disabled.
 import { LANGS } from '../i18n';
 ---
 
@@ -50,17 +50,20 @@ import { LANGS } from '../i18n';
     justify-content: center;
     pointer-events: none;
     opacity: 0;
-    visibility: hidden;
     transform: translateY(-8px);
     transition:
       opacity 0.45s ease,
-      visibility 0.45s,
       transform 0.45s var(--ease-out);
   }
-  #dock.on {
+  /* Before .on the island is invisible but stays in the tab order (no visibility:hidden): keyboard focus inside it
+     shows it at once, so the nav and language picker are reachable from the top of the page. */
+  #dock.on,
+  #dock:focus-within {
     opacity: 1;
-    visibility: visible;
     transform: none;
+  }
+  #dock:not(.on, :focus-within) .island {
+    pointer-events: none;
   }
   /* Top shade: keeps the white type readable over bright sky frames. */
   #dock::before {
@@ -104,6 +107,10 @@ import { LANGS } from '../i18n';
     min-width: 92px;
     height: 30px;
     border-radius: 6px;
+  }
+  /* Focused before the brand has flown in: draw the lockup in the slot so the focused link is not an empty box. */
+  #dock:not(.on) .dock-slot:focus-visible {
+    background: url('/media/brand/lockup.webp') left center / contain no-repeat;
   }
   .island-links {
     display: flex;

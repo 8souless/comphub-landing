@@ -1,7 +1,8 @@
 ---
 // Twitch, after the film: built around The Last Safe's last broadcast (VOD).
 // src/scripts/last-broadcast.ts fills it from /api/live, or from CONFIG.fallbackVod; see DEPLOY.md.
-// No Twitch iframe loads until the viewer presses Play. The static markup below is the honest "no data" state.
+// No Twitch iframe loads until the viewer presses Play. The static markup below is the honest "no data" state:
+// a true headline ("Past matches on Twitch") and a poster that opens the channel's videos page.
 const STILL = '/media/stills/command-room-960.webp';
 const STILL_SET = '/media/stills/command-room-960.webp 960w, /media/stills/command-room-1920.webp 1920w';
 ---
@@ -9,9 +10,7 @@ const STILL_SET = '/media/stills/command-room-960.webp 960w, /media/stills/comma
 <section class="sec twitch" id="twitch" aria-labelledby="twT" data-state="none">
   <div class="wrap">
     <header class="sec-head">
-      <h2 id="twT" data-i18n="twTitle">
-        Missed it? Catch the last broadcast
-      </h2>
+      <h2 id="twT">Past matches on Twitch</h2>
       <p data-i18n="twWhenB">
         Tournaments stream live on The Last Safe’s channel. Follow the channel on Twitch to get a notification when a
         match goes live.
@@ -50,6 +49,16 @@ const STILL_SET = '/media/stills/command-room-960.webp 960w, /media/stills/comma
         <span class="vod-channel" aria-hidden="true">
           twitch.tv/thelastsafe
         </span>
+        <!-- No-data state: the whole poster opens the channel's videos (pointer shortcut; "All videos" is the real link) -->
+        <a
+          class="vod-videos"
+          data-link="videos"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          tabindex="-1"
+          aria-hidden="true"
+        ></a>
         <span class="vod-badge">
           <i aria-hidden="true"></i>
           <span id="vodBadge">Last broadcast</span>
@@ -68,10 +77,9 @@ const STILL_SET = '/media/stills/command-room-960.webp 960w, /media/stills/comma
       </div>
 
       <div class="vod-info">
-        <h3 id="vodTitle">No broadcast to show here right now</h3>
-        <p class="vod-note" id="vodNote" data-i18n="twNoneBody">
-          The last broadcast appears here once the channel data loads. Every past stream is on The Last Safe’s videos
-          page on Twitch.
+        <h3 id="vodTitle">Every past broadcast is on Twitch</h3>
+        <p class="vod-note" id="vodNote" data-i18n="twNoneNote">
+          The Last Safe keeps its streamed matches on its Twitch videos page.
         </p>
         <dl class="vod-meta">
           <div id="vodDateRow" hidden>
@@ -272,6 +280,21 @@ const STILL_SET = '/media/stills/command-room-960.webp 960w, /media/stills/comma
   .twitch[data-state='none'] .vod-poster {
     filter: saturate(0.5) brightness(0.36);
   }
+  .vod-videos {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    display: none;
+  }
+  .twitch[data-state='none'] .vod-videos {
+    display: block;
+  }
+  .twitch[data-state='none'] .vod-frame:has(.vod-videos:hover) .vod-poster {
+    transform: scale(1.03);
+  }
+  .twitch[data-state='none'] .vod-frame:has(.vod-videos:hover) .vod-channel {
+    color: var(--cyan);
+  }
 
   .vod-play {
     position: absolute;
@@ -407,6 +430,9 @@ const STILL_SET = '/media/stills/command-room-960.webp 960w, /media/stills/comma
     overflow-wrap: anywhere;
   }
   .vod-meta a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     text-decoration: none;
     color: var(--pearl);
   }
@@ -495,6 +521,7 @@ const STILL_SET = '/media/stills/command-room-960.webp 960w, /media/stills/comma
       transition: none;
     }
     .vod-frame:has(.vod-play:hover) .vod-poster,
+    .twitch[data-state='none'] .vod-frame:has(.vod-videos:hover) .vod-poster,
     .vod-play:hover .vod-disk,
     .vod-play:focus-visible .vod-disk,
     .vod-btn:hover {

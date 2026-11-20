@@ -39,9 +39,6 @@ export const es: Dict = {
   twPlay: 'Reproducir aquí',
   twReplay: 'Repetición',
   twReplayTitle: 'Una repetición del canal de The Last Safe',
-  twNoneTitle: 'No hay ninguna emisión que mostrar ahora',
-  twNoneBody:
-    'La última emisión aparece aquí en cuanto se cargan los datos del canal. Todas las emisiones pasadas están en la página de vídeos de The Last Safe en Twitch.',
   twDateL: 'Emitida',
   twLengthL: 'Duración',
   twChannelL: 'Canal',
@@ -51,11 +48,6 @@ export const es: Dict = {
   tTitle: 'Torneos',
   tBody:
     'Los torneos se anuncian con el bot de WZLabs en el Discord de The Last Safe. Aparecen aquí en cuanto se publican.',
-  tEmptyTitle: 'Aún no hay torneos publicados',
-  tEmptyBody: 'Únete al Discord para enterarte del próximo antes que nadie.',
-  tExample: 'Ejemplo',
-  tExampleNote: 'Tarjetas de muestra que enseñan cómo se verá un torneo aquí. Ninguna es un evento real.',
-  tName: 'Nombre del torneo',
   tUpcomingH: 'Próximos',
   tPastH: 'Resultados recientes',
   tNoUpcoming: 'No hay torneos programados ahora mismo. Únete al Discord para enterarte del próximo antes que nadie.',
@@ -108,4 +100,17 @@ export const es: Dict = {
   secTop: 'Volver arriba',
   disclaimer:
     'CompHub es un organizador de torneos independiente y no está afiliado, patrocinado ni respaldado por Activision Publishing, Inc. Call of Duty y Warzone son marcas de Activision Publishing, Inc. Todas las imágenes de esta página son originales.',
+
+  // --- wave1 ---
+  skipT: 'Ir a los torneos',
+  h1: 'CompHub, torneos competitivos de Call of Duty: Warzone',
+  metaTitle: 'CompHub · Torneos competitivos de Warzone',
+  metaDesc:
+    'CompHub organiza torneos competitivos de Call of Duty: Warzone. The Last Safe los aloja en su Discord y los retransmite en Twitch.',
+  ogDesc: 'Torneos competitivos de Warzone, alojados en el Discord de The Last Safe y retransmitidos en Twitch.',
+  newTab: '(se abre en una pestaña nueva)',
+  tEmptyNews: 'Los nuevos torneos se anuncian en el Discord de The Last Safe',
+  twTitleNone: 'Partidas anteriores en Twitch',
+  twNoneH: 'Todas las emisiones anteriores están en Twitch',
+  twNoneNote: 'The Last Safe guarda sus partidas retransmitidas en la página de vídeos de su canal de Twitch.',
 };

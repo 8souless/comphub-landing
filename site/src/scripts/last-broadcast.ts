@@ -82,10 +82,11 @@ export function renderLastBroadcast(main: ChannelStatus | null): void {
   const t = T(),
     { kind, vod } = pickBroadcast(main, CONFIG.fallbackVod);
   $('#twitch').dataset.state = kind;
+  $('#twT').textContent = kind === 'none' ? t.twTitleNone : t.twTitle; // never promise a broadcast we cannot show
   $('#twLive').hidden = !(main && main.live === true);
 
   $('#vodBadge').textContent = kind === 'replay' ? t.twReplay : t.lastTitle;
-  $('#vodTitle').textContent = !vod ? t.twNoneTitle : vod.title || (kind === 'replay' ? t.twReplayTitle : t.lastTitle);
+  $('#vodTitle').textContent = !vod ? t.twNoneH : vod.title || (kind === 'replay' ? t.twReplayTitle : t.lastTitle);
   $('#vodNote').hidden = kind !== 'none';
 
   setRow('#vodDateRow', vod && vod.date ? fmtDate(vod.date) : '', vod?.date || '');

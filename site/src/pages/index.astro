@@ -17,6 +17,9 @@ import Twitch from '../components/sections/Twitch.astro';
 ---
 
 <Base>
+  <a class="skip" href="#tournaments" data-i18n="skipT">
+    Skip to tournaments
+  </a>
   <Stage />
   <Loader />
   <Dock />
@@ -24,25 +27,28 @@ import Twitch from '../components/sections/Twitch.astro';
   <Brand />
 
   <main id="top">
-    <h1 class="sr">CompHub, competitive Call of Duty: Warzone tournaments</h1>
+    <h1 class="sr" data-i18n="h1">
+      CompHub, competitive Call of Duty: Warzone tournaments
+    </h1>
     <HeroLayers />
     <MapBand map="hajin" headingId="m1" in={270} out={362} kicker="mapBR" title="Hajin" />
     <MapBand map="rebirth" headingId="m2" in={366} out={450} kicker="mapRes" title="Rebirth Island" />
     <MapBand map="zodiac" headingId="m3" in={454} out={522} kicker="mapRes" title="Zodiac" />
     <RouteLayer />
     <LiveLayer />
+
+    <div id="track" aria-hidden="true"></div>
+
+    <!-- Everything after the film: normal sections on one ground and gutter -->
+    <div id="after">
+      <Twitch />
+      <Tournaments />
+      <How />
+      <Cta />
+    </div>
   </main>
 
-  <div id="track" aria-hidden="true"></div>
-
-  <!-- Everything after the film: normal sections on one ground and gutter -->
-  <div id="after">
-    <Twitch />
-    <Tournaments />
-    <How />
-    <Cta />
-    <Footer />
-  </div>
+  <Footer />
 
   <script>
     import '../scripts/main';
@@ -50,6 +56,28 @@ import Twitch from '../components/sections/Twitch.astro';
 </Base>
 
 <style>
+  /* Skip link: the first Tab stop, past the film to the first section people act on. */
+  .skip {
+    position: fixed;
+    z-index: 60;
+    top: 12px;
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--pearl);
+    color: var(--charcoal);
+    font: 600 14px/1 var(--head);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    transform: translateY(calc(-100% - 16px));
+  }
+  .skip:focus-visible {
+    transform: none;
+    outline-color: var(--cyan);
+  }
   #after {
     position: relative;
     z-index: 35;

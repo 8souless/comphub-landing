@@ -1,9 +1,11 @@
 ---
 // Brand: the real horizontal lockup, flown from the hero into the island slot.
+// Pointer-only: the island's #dockSlot is the one keyboard / screen-reader link home, so this copy stays out of the
+// tab order and the accessibility tree.
 // JS writes translate/scale from its natural box (src/scripts/film-scrub.ts), so the img carries fixed dimensions.
 ---
 
-<a id="brand" href="#top" aria-label="CompHub home">
+<a id="brand" href="#top" tabindex="-1" aria-hidden="true">
   <picture>
     <source srcset="/media/brand/lockup.webp" type="image/webp" />
     <img src="/media/brand/lockup.png" alt="CompHub" width="720" height="174" decoding="async" />

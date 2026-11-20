@@ -39,9 +39,6 @@ export const de: Dict = {
   twPlay: 'Hier abspielen',
   twReplay: 'Wiederholung',
   twReplayTitle: 'Eine Wiederholung vom Kanal von The Last Safe',
-  twNoneTitle: 'Gerade keine Übertragung zum Anzeigen',
-  twNoneBody:
-    'Die letzte Übertragung erscheint hier, sobald die Kanaldaten geladen sind. Alle früheren Streams findest du auf der Videoseite von The Last Safe auf Twitch.',
   twDateL: 'Gestreamt',
   twLengthL: 'Länge',
   twChannelL: 'Kanal',
@@ -51,11 +48,6 @@ export const de: Dict = {
   tTitle: 'Turniere',
   tBody:
     'Turniere werden über den WZLabs-Bot im Discord von The Last Safe angekündigt. Sie erscheinen hier, sobald sie veröffentlicht sind.',
-  tEmptyTitle: 'Noch keine Turniere veröffentlicht',
-  tEmptyBody: 'Tritt dem Discord bei, um als Erstes vom nächsten zu erfahren.',
-  tExample: 'Beispiel',
-  tExampleNote: 'Platzhalterkarten, die zeigen, wie ein Turnier hier aussehen wird. Keine davon ist ein echtes Event.',
-  tName: 'Turniername',
   tUpcomingH: 'Demnächst',
   tPastH: 'Letzte Ergebnisse',
   tNoUpcoming: 'Gerade sind keine Turniere angesetzt. Tritt dem Discord bei, um als Erstes vom nächsten zu erfahren.',
@@ -107,4 +99,17 @@ export const de: Dict = {
   secTop: 'Nach oben',
   disclaimer:
     'CompHub ist ein unabhängiger Turnierveranstalter und steht in keiner Verbindung zu Activision Publishing, Inc., wird von ihr weder gesponsert noch unterstützt. Call of Duty und Warzone sind Marken von Activision Publishing, Inc. Alle Bilder auf dieser Seite sind Originale.',
+
+  // --- wave1 ---
+  skipT: 'Zu den Turnieren springen',
+  h1: 'CompHub, kompetitive Call of Duty: Warzone Turniere',
+  metaTitle: 'CompHub · Kompetitive Warzone-Turniere',
+  metaDesc:
+    'CompHub organisiert kompetitive Call of Duty: Warzone Turniere. The Last Safe richtet sie in seinem Discord aus und streamt sie auf Twitch.',
+  ogDesc: 'Kompetitive Warzone-Turniere, ausgerichtet im Discord von The Last Safe und gestreamt auf Twitch.',
+  newTab: '(öffnet in einem neuen Tab)',
+  tEmptyNews: 'Neue Turniere werden im Discord von The Last Safe angekündigt',
+  twTitleNone: 'Vergangene Matches auf Twitch',
+  twNoneH: 'Alle vergangenen Übertragungen sind auf Twitch',
+  twNoneNote: 'The Last Safe hebt seine gestreamten Matches auf der Videoseite seines Twitch-Kanals auf.',
 };

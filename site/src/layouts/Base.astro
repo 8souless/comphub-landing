@@ -1,6 +1,8 @@
 ---
 import '../styles/tokens.css';
 import '../styles/global.css';
+// English is the server-rendered default; src/scripts/i18n.ts swaps these tags with the language picker.
+import { en } from '../i18n/en';
 
 interface Props {
   title?: string;
@@ -9,12 +11,7 @@ interface Props {
   ogDescription?: string;
 }
 
-const {
-  title = 'CompHub · Competitive Warzone tournaments',
-  description = 'CompHub organises competitive Call of Duty: Warzone tournaments. The Last Safe hosts them in its Discord and streams them on Twitch.',
-  ogTitle = title,
-  ogDescription = 'Competitive Warzone tournaments, hosted in The Last Safe’s Discord and streamed on Twitch.',
-} = Astro.props;
+const { title = en.metaTitle, description = en.metaDesc, ogTitle = title, ogDescription = en.ogDesc } = Astro.props;
 ---
 
 <!doctype html>
