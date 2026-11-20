@@ -210,11 +210,7 @@ const standings = (rows: unknown): { team: string; score: number }[] =>
 
 const round1 = (n: number): number => Math.round(n * 10) / 10;
 
-export function mapTournament(
-  t: RawTournament,
-  recap: RawRecap | null | undefined,
-  now: number,
-): Tournament | null {
+export function mapTournament(t: RawTournament, recap: RawRecap | null | undefined, now: number): Tournament | null {
   const slug = str(t.slug, 120);
   if (!slug || !/^[a-z0-9-]+$/i.test(slug)) return null;
   const start = typeof t.startAtUtc === 'string' ? Date.parse(t.startAtUtc) : NaN;

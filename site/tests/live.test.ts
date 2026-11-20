@@ -120,7 +120,17 @@ describe('mapTournament', () => {
   it('returns tournaments with no prize field', () => {
     const t = mapTournament({ slug: 'cup', winner: 'W', startAtUtc: '2026-01-01T00:00:00Z' }, null, NOW);
     expect(t).not.toBeNull();
-    expect(Object.keys(t ?? {})).toEqual(['slug', 'name', 'date', 'host', 'status', 'winner', 'topTeams', 'stream', 'url']);
+    expect(Object.keys(t ?? {})).toEqual([
+      'slug',
+      'name',
+      'date',
+      'host',
+      'status',
+      'winner',
+      'topTeams',
+      'stream',
+      'url',
+    ]);
     expect(t).not.toHaveProperty('prize');
   });
 });
@@ -301,7 +311,6 @@ describe('buildLive', () => {
     expect(out.tournaments.upcoming.map((t) => t.slug)).toEqual(['live-now', 'up-soon', 'up-late']);
     expect(out.tournaments.past.map((t) => t.slug)).toEqual(['old-0', 'old-1', 'old-2', 'old-3', 'old-4', 'old-5']);
   });
-
 });
 
 describe('GET /api/live', () => {
