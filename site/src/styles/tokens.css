@@ -14,6 +14,27 @@
   --line: rgba(25, 211, 255, 0.35);
   --hair: rgba(255, 255, 255, 0.09);
 
+  /* Identity: charcoal, pearl, electric cyan */
+  --charcoal: #0a0d10;
+  --pearl: #f4f7f9;
+  --cyan-glow: rgba(25, 211, 255, 0.55);
+
+  /* Island (top nav): Summit-pattern glass */
+  --island-h: 56px;
+  --island-pad: 6px;
+  --island-item-h: 44px;
+  --glass-fill: rgba(255, 255, 255, 0.14);
+  --glass-ring: rgba(255, 255, 255, 0.12);
+  --glass-hover: rgba(255, 255, 255, 0.14);
+  --glass-blur: 12px;
+  --glass-fallback: rgba(10, 13, 16, 0.86);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  --nav-text: rgba(255, 255, 255, 0.88);
+  --nav-text-strong: rgba(255, 255, 255, 0.96);
+  --nav-shade: linear-gradient(rgba(5, 8, 11, 0.55), rgba(5, 8, 11, 0.22) 55%, transparent);
+  --nav-shade-h: 132px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
   /* Spacing */
   --gutter: clamp(16px, 4vw, 56px);
   --maxw: 1200px;

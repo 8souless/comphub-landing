@@ -19,17 +19,36 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--glass-fallback);
+    box-shadow: inset 0 0 0 1px var(--glass-ring);
     font: 500 12px/1 var(--head);
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--mute);
+    color: var(--nav-text);
     transition: opacity 0.6s;
     white-space: nowrap;
+    max-width: calc(100vw - 32px);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #loader {
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      backdrop-filter: blur(var(--glass-blur));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #loader {
+      transition: none;
+    }
   }
   #loader .bar {
     width: 120px;
     height: 2px;
-    background: rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+    background: var(--glass-ring);
     overflow: hidden;
   }
   #loader .bar i {
@@ -45,5 +64,16 @@
   #loader.done {
     opacity: 0;
     pointer-events: none;
+  }
+  @media (max-width: 400px) {
+    #loader {
+      gap: 8px;
+      padding: 0 14px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+    }
+    #loader .bar {
+      width: 56px;
+    }
   }
 </style>

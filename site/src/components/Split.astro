@@ -1,34 +1,45 @@
 ---
-// CH split riding the doors: the two halves slide apart over the first 60 vh of scroll.
+// CH split riding the doors: the real CH mark, cut at its seam into two halves that slide apart over the first 60 vh.
+// film-scrub.ts writes `translate(x, -50%)` on #split .c / .h, so horizontal placement lives in left/margin, not transform.
 ---
 
 <div id="split" aria-hidden="true">
-  <img class="half c" src="/media/ch-c.png" alt="" />
-  <img class="half h" src="/media/ch-h.png" alt="" />
+  <picture>
+    <source srcset="/media/brand/mark.webp" type="image/webp" />
+    <img class="half c" src="/media/brand/mark.png" alt="" width="256" height="263" />
+  </picture>
+  <picture>
+    <source srcset="/media/brand/mark.webp" type="image/webp" />
+    <img class="half h" src="/media/brand/mark.png" alt="" width="256" height="263" />
+  </picture>
 </div>
 
 <style>
   #split {
+    --mark-h: min(38vh, 300px);
+    /* mark.png is 256 × 263; the C/H seam sits on its vertical centre line */
+    --mark-w: calc(var(--mark-h) * 256 / 263);
     position: fixed;
     inset: 0;
     z-index: 11;
     pointer-events: none;
-    display: grid;
-    place-items: center;
   }
   #split .half {
     position: absolute;
     top: 50%;
-    height: min(38vh, 300px);
-    width: auto;
-    filter: drop-shadow(0 0 18px rgba(25, 211, 255, 0.55));
-  }
-  #split .c {
-    right: 50%;
+    left: 50%;
+    height: var(--mark-h);
+    width: var(--mark-w);
+    max-width: none;
+    margin-left: calc(var(--mark-w) / -2);
     transform: translateY(-50%);
+    filter: drop-shadow(0 0 18px var(--cyan-glow));
+  }
+  /* Negative insets keep the glow outside the image box; only the seam edge is cut. */
+  #split .c {
+    clip-path: inset(-40px 50% -40px -40px);
   }
   #split .h {
-    left: 50%;
-    transform: translateY(-50%);
+    clip-path: inset(-40px -40px -40px 50%);
   }
 </style>
