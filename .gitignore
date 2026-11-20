@@ -27,6 +27,10 @@ node_modules/
 assets/film/segments/*/frames/
 assets/film/render.log
 
+# Claude Code config (ECC install, local settings). Files already
+# committed under .claude/ stay tracked; this only hides new ones.
+.claude/
+
 # Local tool caches
 .impeccable/hook.cache.json
 comp-landing-3d/.impeccable/hook.cache.json
