@@ -20,7 +20,7 @@ describe('CONFIG', () => {
   });
 
   it('points at files that exist in public/', () => {
-    expect(existsSync(publicFile(CONFIG.film))).toBe(true);
+    for (const src of Object.values(CONFIG.film)) expect(existsSync(publicFile(src)), src).toBe(true);
     for (const list of Object.values(CONFIG.maps))
       for (const poi of list) expect(existsSync(publicFile(poi.img)), poi.img).toBe(true);
   });
@@ -39,7 +39,7 @@ describe('CONFIG', () => {
     expect(times[times.length - 1]).toBeLessThan(CONFIG.duration);
   });
 
-  it('keeps the laptop screen rect inside the 1280×720 frame', () => {
+  it('keeps the in-film screen rect inside the 1280×720 frame', () => {
     const { x, y, w, h } = CONFIG.screen;
     expect(x).toBeGreaterThanOrEqual(0);
     expect(y).toBeGreaterThanOrEqual(0);

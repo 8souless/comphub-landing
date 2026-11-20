@@ -1,9 +1,21 @@
 ---
 // The film: one pre-rendered 30 fps scroll film, scrubbed by scroll (src/scripts/film-scrub.ts). Text layers ride on top.
+// The video gets its src from script (desktop or mobile encode); the poster shows until its first frame is in.
+// Under prefers-reduced-motion the video never loads: #still shows one still per film segment instead.
 ---
 
 <div id="stage" aria-hidden="true">
   <video id="film" muted playsinline preload="auto" poster="/media/poster.jpg" disablepictureinpicture></video>
+  <img
+    id="still"
+    src="/media/stills/seg-doors.webp"
+    alt=""
+    width="1280"
+    height="720"
+    loading="lazy"
+    decoding="async"
+    hidden
+  />
   <div class="shade"></div>
 </div>
 
@@ -12,13 +24,17 @@
     position: fixed;
     inset: 0;
     z-index: 0;
-    background: var(--bg);
+    background: var(--bg) url('/media/poster.jpg') center / cover no-repeat;
   }
-  #film {
+  #film,
+  #still {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+  }
+  #still {
+    max-width: none;
   }
   .shade {
     position: absolute;

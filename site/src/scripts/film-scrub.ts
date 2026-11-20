@@ -1,9 +1,11 @@
 // The film: one pre-rendered video scrubbed by scroll, with text layers, the CH split and the brand riding on top.
 import { CONFIG } from './config';
 import { $, $$, clamp, ease } from './dom';
+import { chooseEncode, segmentAt, stillPath, type Viewing } from './film-media';
+import { primeMaps } from './maps';
 
 // Scroll (in vh) → film time (in seconds). Flat runs are holds for reading.
-// Round 3: about half the old scroll (film ends at 595 vh, laptop holds 100 vh). Layer data-in/out in the markup follow this map.
+// Round 3: about half the old scroll (film ends at 595 vh, the screen shot holds 100 vh). Layer data-in/out in the markup follow this map.
 export const KP: readonly (readonly [number, number])[] = [
   [0, 0],
   [60, 0.9],
@@ -26,7 +28,7 @@ const TOTAL_VH = KP[KP.length - 1]![0];
 const FADE = 16; // vh of fade at each end of a layer's range
 const SMOOTHING = 0.18; // fraction of the gap to the target time covered per frame
 const SEEK_EPSILON = 1 / 90; // s
-const LIVE_RANGE = [575, 790] as const; // vh range in which the laptop screen is placed and filled
+const LIVE_RANGE = [575, 790] as const; // vh range in which the in-film screen is placed and filled
 
 /** Film time (s) for a scroll position (vh), linear between key points. */
 export function timeAt(vh: number): number {
@@ -47,48 +49,80 @@ export function layerAlpha(vh: number, a: number, b: number): number {
 }
 
 export interface FilmHooks {
-  /** Called every frame while the scroll is in the laptop range. */
+  /** Called every frame while the scroll is in the screen shot's range (after the layers' visibility is set). */
   onLiveRange: () => void;
 }
 
+/** Viewing conditions for picking the encode (navigator.connection is Chromium-only, so every field may be missing). */
+function viewing(): Viewing {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return { width: innerWidth, saveData: c?.saveData, effectiveType: c?.effectiveType };
+}
+
 export function startFilm(hooks: FilmHooks): void {
-  const video = $<HTMLVideoElement>('#film');
+  const video = $<HTMLVideoElement>('#film'),
+    still = $<HTMLImageElement>('#still'),
+    loader = $('#loader'),
+    bar = $('#loader i'),
+    pct = $('#pct');
   $('#track').style.height = `${TOTAL_VH + 100}vh`;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let ready = false;
+  let ready = false; // the video can be seeked
+  let stills = false; // showing per-segment stills instead of the video (reduced motion, or the video failed)
+  let stillIdx = -1;
 
-  const loadFilm = async () => {
-    const bar = $('#loader i'),
-      pct = $('#pct');
-    try {
-      const res = await fetch(CONFIG.film);
-      if (!res.body) throw new Error('No response body');
-      const len = +(res.headers.get('content-length') || 0);
-      const reader = res.body.getReader();
-      const parts: Uint8Array<ArrayBuffer>[] = [];
-      let got = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        parts.push(value);
-        got += value.length;
-        if (len) {
-          const p = Math.round((got / len) * 100);
-          bar.style.width = p + '%';
-          pct.textContent = p + '%';
-        }
-      }
-      video.src = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
-    } catch {
-      video.src = CONFIG.film; // streaming download failed: let the browser load it directly
-    }
-    await new Promise<void>((r) =>
-      video.readyState >= 1 ? r() : video.addEventListener('loadedmetadata', () => r(), { once: true }),
-    );
-    ready = true;
-    $('#loader').classList.add('done');
+  const loaderDone = () => loader.classList.add('done');
+
+  /** Stills mode: no video download at all; the still for the segment in view, swapped without a fade. */
+  const useStills = () => {
+    if (stills) return;
+    stills = true;
+    ready = false;
+    video.removeAttribute('src');
+    video.load(); // stop any download in flight
+    video.hidden = true;
+    still.hidden = false;
+    loaderDone();
   };
-  void loadFilm();
+  const showStill = (t: number) => {
+    const i = segmentAt(t, CONFIG.segments);
+    if (i === stillIdx) return;
+    stillIdx = i;
+    still.src = stillPath(CONFIG.segments[i]!.what);
+    // warm the neighbours so the next swap is instant
+    for (const j of [i - 1, i + 1]) {
+      const seg = CONFIG.segments[j];
+      if (seg) new Image().src = stillPath(seg.what);
+    }
+  };
+
+  /** Progressive load: a keyframe-dense, faststart encode seeks as soon as its metadata is in; the poster shows until then. */
+  const loadFilm = () => {
+    const encode = chooseEncode(viewing());
+    video.dataset.encode = encode;
+    const showProgress = () => {
+      const d = video.duration;
+      if (!d || !video.buffered.length) return;
+      const p = Math.min(100, Math.round((video.buffered.end(video.buffered.length - 1) / d) * 100));
+      bar.style.width = p + '%';
+      pct.textContent = p + '%';
+      if (p >= 100) loaderDone();
+    };
+    video.addEventListener('loadedmetadata', () => (ready = true), { once: true });
+    video.addEventListener('progress', showProgress);
+    video.addEventListener('canplaythrough', loaderDone, { once: true });
+    video.addEventListener('error', () => {
+      if (stills) return; // clearing src in useStills can fire one more error
+      // the small encode failed: try the full one once; anything else: stills, so the page still tells its story
+      if (video.dataset.encode === 'mobile') {
+        video.dataset.encode = 'desktop';
+        video.src = CONFIG.film.desktop;
+      } else useStills();
+    });
+    video.src = CONFIG.film[encode];
+  };
+  if (reduce) useStills();
+  else loadFilm();
 
   const vhNow = () => (scrollY / innerHeight) * 100;
   const layers = $$('.layer').map((node) => ({ node, a: +(node.dataset.in ?? 0), b: +(node.dataset.out ?? 0) }));
@@ -141,7 +175,8 @@ export function startFilm(hooks: FilmHooks): void {
     shown = reduce ? target : shown + (target - shown) * SMOOTHING;
     if (Math.abs(target - shown) < 0.001) shown = target;
 
-    if (ready && video.duration) {
+    if (stills) showStill(target);
+    else if (ready && video.duration) {
       const t = Math.min(video.duration - 0.02, CONFIG.duration, shown);
       if (!video.seeking && Math.abs(video.currentTime - t) > SEEK_EPSILON) video.currentTime = t;
     }
@@ -154,6 +189,7 @@ export function startFilm(hooks: FilmHooks): void {
     }
     placeSplit(vh);
     placeBrand(vh);
+    primeMaps(vh);
     if (vh > LIVE_RANGE[0] && vh < LIVE_RANGE[1]) hooks.onLiveRange();
     requestAnimationFrame(tick);
   };
