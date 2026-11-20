@@ -210,6 +210,16 @@ const standings = (rows: unknown): { team: string; score: number }[] =>
 
 const round1 = (n: number): number => Math.round(n * 10) / 10;
 
+const TLS_NAME = 'The Last Safe';
+const TLS_ALIASES = new Set(['tls', 'thelastsafe']);
+
+/** WZLabs hosts are typed by hand: "TLS", "TheLastSafe", "the last safe" all become "The Last Safe". */
+export function normaliseHost(v: unknown): string | null {
+  const host = str(v, 60);
+  if (!host) return null;
+  return TLS_ALIASES.has(host.toLowerCase().replace(/[\s_.-]+/g, '')) ? TLS_NAME : host;
+}
+
 export function mapTournament(t: RawTournament, recap: RawRecap | null | undefined, now: number): Tournament | null {
   const slug = str(t.slug, 120);
   if (!slug || !/^[a-z0-9-]+$/i.test(slug)) return null;
@@ -239,7 +249,7 @@ export function mapTournament(t: RawTournament, recap: RawRecap | null | undefin
     slug,
     name: str(t.title, 120) || slug,
     date: Number.isFinite(start) ? new Date(start).toISOString() : null,
-    host: str(t.host, 60),
+    host: normaliseHost(t.host),
     status,
     winner,
     topTeams,

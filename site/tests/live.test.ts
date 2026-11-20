@@ -3,6 +3,7 @@ import {
   buildLive,
   channelList,
   mapTournament,
+  normaliseHost,
   parseDuration,
   pickLastVod,
   resetTokenCache,
@@ -71,7 +72,7 @@ describe('mapTournament', () => {
       name: 'Big Cup',
       status: 'upcoming',
       topTeams: [],
-      host: 'TLS',
+      host: 'The Last Safe',
       url: 'https://wzlabs.it/tournament/cup-1',
     });
   });
@@ -132,6 +133,20 @@ describe('mapTournament', () => {
       'url',
     ]);
     expect(t).not.toHaveProperty('prize');
+  });
+});
+
+describe('normaliseHost', () => {
+  it('writes every spelling of The Last Safe the same way', () => {
+    for (const v of ['TLS', 'tls', 'TheLastSafe', 'thelastsafe', 'The Last Safe', ' the  last safe ', 'The_Last_Safe'])
+      expect(normaliseHost(v), v).toBe('The Last Safe');
+  });
+
+  it('keeps other hosts as typed (trimmed) and drops empty values', () => {
+    expect(normaliseHost('  WZLabs  ')).toBe('WZLabs');
+    expect(normaliseHost('TLS Esports')).toBe('TLS Esports');
+    expect(normaliseHost('')).toBeNull();
+    expect(normaliseHost(42)).toBeNull();
   });
 });
 
