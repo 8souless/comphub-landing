@@ -1,0 +1,34 @@
+---
+// CH split riding the doors: the two halves slide apart over the first 60 vh of scroll.
+---
+
+<div id="split" aria-hidden="true">
+  <img class="half c" src="/media/ch-c.png" alt="" />
+  <img class="half h" src="/media/ch-h.png" alt="" />
+</div>
+
+<style>
+  #split {
+    position: fixed;
+    inset: 0;
+    z-index: 11;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+  }
+  #split .half {
+    position: absolute;
+    top: 50%;
+    height: min(38vh, 300px);
+    width: auto;
+    filter: drop-shadow(0 0 18px rgba(25, 211, 255, 0.55));
+  }
+  #split .c {
+    right: 50%;
+    transform: translateY(-50%);
+  }
+  #split .h {
+    left: 50%;
+    transform: translateY(-50%);
+  }
+</style>

@@ -1,22 +1,25 @@
 # Putting the CompHub landing page online (Vercel)
 
-This `site/` folder is a complete Vercel project. It has no build step and no npm dependencies:
+This `site/` folder is an Astro + TypeScript project, deployed on Vercel with the `@astrojs/vercel` adapter.
 
-- static files: `index.html`, `style.css`, `app.js`, `i18n.js`, `media/`, `data/prizes.json`
-- one serverless function: `api/live.js`, served at `/api/live`. It returns live Twitch status, the last broadcast and WZLabs tournaments as JSON. Responses are cached for 60 s at Vercel's edge.
-- `vercel.json`: cache headers (the same as `_headers`) and lets the function read `data/prizes.json`
-- `package.json`: only marks the folder as ES modules; nothing to install
+- The page (`src/pages/index.astro`) is built to static HTML. Its components are in `src/components/`, its client scripts in `src/scripts/`, its copy in `src/i18n/` and its styles in `src/styles/` plus each component.
+- One on-demand route, `src/pages/api/live.ts` (`export const prerender = false`), runs as a Vercel function at `/api/live`. It returns live Twitch status, the last broadcast and WZLabs tournaments as JSON. The logic is in `src/lib/live.ts`. Responses are cached for 60 s at Vercel's edge.
+- `public/media/` holds the film, poster, map images, icons and the OG image. They are served from `/media/...`.
+- `vercel.json`: cache headers (one week for `/media/*`, five minutes for `.js`/`.css`). The adapter adds its own long-lived cache header for the fingerprinted files in `/_astro/`.
+- `astro.config.mjs`: the adapter, with a 15 s limit for the function.
 
-`serve.mjs` is only for local preview. `.vercelignore` keeps it and this file out of the upload.
+`.vercelignore` keeps this file and `tests/` out of the upload.
 
 ## 1. Import the project
 
 1. Put the project in a Git repository (GitHub, GitLab or Bitbucket) and push it.
 2. On https://vercel.com, choose **Add New… → Project** and import that repository.
-3. Set **Root Directory** to `site`. Framework preset: **Other**. Leave the build command and output directory empty.
+3. Set **Root Directory** to `site`. Framework preset: **Astro** (Vercel detects it). Keep the default build command (`npm run build`) and output settings.
 4. Click **Deploy**. You get a `https://<name>.vercel.app` address.
 
 Without Git, you can run `vercel` (the Vercel CLI) from inside `site/` instead.
+
+Vercel builds with Node 24 (the adapter warns if your local Node is newer; that is fine).
 
 ## 2. Custom domain
 
@@ -38,9 +41,9 @@ With keys, the page knows whether each channel is live. When a channel is offlin
 
 Never put these values in any file in this folder.
 
-No keys, but you still want a replay when offline? Set `fallbackVod: '<video id>'` in `app.js` (the digits from `twitch.tv/videos/<id>`).
+No keys, but you still want a replay when offline? Set `fallbackVod: '<video id>'` in `src/scripts/config.ts` (the digits from `twitch.tv/videos/<id>`).
 
-**WZLabs' channel:** not confirmed yet. Once you know it, add it to `TWITCH_CHANNELS` or to `channels` in `app.js`.
+**WZLabs' channel:** not confirmed yet. Once you know it, add it to `TWITCH_CHANNELS` or to `channels` in `src/scripts/config.ts`.
 
 ## 4. Tournaments (WZLabs)
 
@@ -53,7 +56,7 @@ Each card links to `https://wzlabs.it/tournament/<slug>`. Private events are ski
 
 **The WZLabs API is undocumented and has no published terms.** Ask WZLabs for permission before relying on it (info@wzlabs.it). If they change or close it, the section quietly falls back to the "No tournaments posted yet" state.
 
-## 5. Prize pools: `data/prizes.json`
+## 5. Prize pools: `src/data/prizes.json`
 
 WZLabs has no prize data, so prizes are entered by hand, keyed by the tournament's slug. The slug is the last part of its WZLabs link. The file starts as `{}`. Example:
 
@@ -62,7 +65,11 @@ WZLabs has no prize data, so prizes are entered by hand, keyed by the tournament
   "famefirepower-12-11-26": {
     "prizePool": 500,
     "currency": "EUR",
-    "split": [ { "place": 1, "amount": 300 }, { "place": 2, "amount": 150 }, { "place": 3, "amount": 50 } ],
+    "split": [
+      { "place": 1, "amount": 300 },
+      { "place": 2, "amount": 150 },
+      { "place": 3, "amount": 50 }
+    ],
     "freeEntry": true
   }
 }
@@ -71,28 +78,38 @@ WZLabs has no prize data, so prizes are entered by hand, keyed by the tournament
 - An entry only shows when `"freeEntry": true`. All Warzone tournaments must be free to enter.
 - List only events whose organiser confirms the prize was Activision-licensed.
 - Events with a prize move to the top of their group.
-- Commit the change and push. Vercel redeploys automatically.
+- The file is bundled into the function at build time. Commit the change and push; Vercel rebuilds and redeploys automatically.
 
 ## 6. Replacing the map images
 
-The Hajin, Rebirth Island and Zodiac bands over the film use real map screenshots stored in `media/maps/`. You've accepted the licence risk for now and plan to replace them.
+The Hajin, Rebirth Island and Zodiac bands over the film use real map screenshots stored in `public/media/maps/`. You've accepted the licence risk for now and plan to replace them.
 
-All images and their names in the five languages are listed in one place: `CONFIG.maps` in `app.js`. To swap an image:
+All images and their names in the five languages are listed in one place: `CONFIG.maps` in `src/scripts/config.ts`. To swap an image:
 
-1. Put the new file in `media/maps/` (WebP, at most about 1600 px wide).
+1. Put the new file in `public/media/maps/` (WebP, at most about 1600 px wide).
    - Hajin and Zodiac: 16:9
    - Rebirth: square
-2. Change its `img` path in `CONFIG.maps`, and its `name` if needed.
+2. Change its `img` path (`/media/maps/<file>`) in `CONFIG.maps`, and its `name` if needed.
 
-You can add or remove entries. The strip adapts.
+You can add or remove entries. The strip adapts. `npm test` checks that every image exists and has a name in all five languages.
 
-## Local preview
+## Local development
 
-`node site/serve.mjs` → http://localhost:5180. This serves the page plus `/api/live`, using the same function file. To see Twitch data locally, set the three variables in your shell first.
+```sh
+cd site
+npm install
+npm run dev      # http://localhost:5180, serves the page and /api/live
+```
 
-If you open the page as plain static files, without the function, it still works. It shows the neutral live status and the example tournament cards.
+To see Twitch data locally, set the three variables in your shell first. Other scripts:
+
+- `npm run build`: production build (into `.vercel/output/`)
+- `npm run preview`: not supported by the Vercel adapter; use `npm run dev`, or `vercel dev` from the Vercel CLI
+- `npm run check`: Astro and TypeScript diagnostics
+- `npm run lint` / `npm run format`: ESLint / Prettier
+- `npm test`: Vitest unit tests (API response shaping, i18n key parity, config)
 
 ## Notes
 
 - **Phones:** narrower than 760 px, the laptop shows a link card instead of the player, because Twitch's player needs at least 400×300.
-- Other static hosts (Netlify Drop, Cloudflare Pages) still work for the page itself via `_headers`. They don't run `api/live.js`, though, so the page falls back to its neutral state there.
+- Without the `/api/live` function (any plain static host), the page still works. It shows the neutral live status and the example tournament cards.

@@ -1,0 +1,294 @@
+---
+// Tournaments: real WZLabs data from /api/live. Without it, placeholder cards are clearly marked and never real events.
+// Cards are built by src/scripts/tournaments.ts, so their rules are wrapped in :global().
+---
+
+<section class="sec tourneys" id="tournaments" aria-labelledby="tT">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 id="tT" data-i18n="tTitle">
+        Tournaments
+      </h2>
+      <p data-i18n="tBody"></p>
+    </header>
+    <div class="empty" id="tEmpty">
+      <h3 data-i18n="tEmptyTitle">No tournaments posted yet</h3>
+      <p data-i18n="tEmptyBody"></p>
+      <a class="link-arrow" data-link="discord" href="#" target="_blank" rel="noopener">
+        <span data-i18n="join">Join the Discord</span> ↗
+      </a>
+    </div>
+    <p class="example-note" id="tNote">
+      <b data-i18n="tExample">Example layout</b>
+      <span data-i18n="tExampleNote"></span>
+    </p>
+    <ul class="t-grid" id="tGrid" aria-describedby="tNote"></ul>
+    <div id="tLive"></div>
+    <p class="t-source" id="tSource" hidden>
+      <span data-i18n="tSource">Schedule and standings from WZLabs.</span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .empty {
+    padding: clamp(24px, 3vw, 36px);
+    border: 1px dashed rgba(25, 211, 255, 0.35);
+    border-radius: 14px;
+    background: rgba(25, 211, 255, 0.04);
+    margin-bottom: 40px;
+  }
+  .empty h3 {
+    font-size: clamp(20px, 2vw, 26px);
+  }
+  .empty p {
+    color: var(--mute);
+    margin: 8px 0 16px;
+  }
+  .example-note {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+    color: var(--mute);
+    font-size: 14px;
+  }
+  .example-note b {
+    font: 700 11px/1 var(--head);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #ffd36b;
+    padding: 5px 8px;
+    border: 1px solid rgba(255, 211, 107, 0.45);
+    border-radius: 4px;
+  }
+  .t-source {
+    margin: 18px 0 0;
+    font-size: 13px;
+    color: var(--mute);
+  }
+
+  /* Script-built cards and groups */
+  .tourneys :global(.t-grid) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+  }
+  .tourneys :global(.t-card) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+    background: var(--ground-2);
+  }
+  .tourneys :global(.t-card.example) {
+    opacity: 0.78;
+  }
+  .tourneys :global(.t-card.example::after) {
+    content: attr(data-example);
+    position: absolute;
+    right: 14px;
+    top: 16px;
+    font: 700 10px/1 var(--head);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #ffd36b;
+  }
+  .tourneys :global(.t-card h3) {
+    font-size: 19px;
+  }
+  .tourneys :global(.t-card dl) {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--mute);
+  }
+  .tourneys :global(.t-card dl div) {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tourneys :global(.t-card dd) {
+    margin: 0;
+    color: var(--ink);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .tourneys :global(.t-status) {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font: 700 11px/1 var(--head);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+  }
+  .tourneys :global(.t-status::before) {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .tourneys :global(.t-status.upcoming),
+  .tourneys :global(.t-status.signup) {
+    color: var(--cyan);
+  }
+  .tourneys :global(.t-status.checkin) {
+    color: #ffd36b;
+  }
+  .tourneys :global(.t-status.live) {
+    color: var(--live);
+  }
+  .tourneys :global(.t-status.finished),
+  .tourneys :global(.t-status.done) {
+    color: #8d9ca6;
+  }
+  .tourneys :global(.t-steps) {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    font: 600 9.5px/1.2 var(--head);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #7f8f99;
+  }
+  .tourneys :global(.t-steps li) {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+    position: relative;
+  }
+  .tourneys :global(.t-steps li::before) {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: -50%;
+    right: 50%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .tourneys :global(.t-steps li:first-child::before) {
+    display: none;
+  }
+  .tourneys :global(.t-steps i) {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #26323a;
+  }
+  .tourneys :global(.t-steps li.past i),
+  .tourneys :global(.t-steps li.past::before),
+  .tourneys :global(.t-steps li.now::before) {
+    background: var(--cyan);
+  }
+  .tourneys :global(.t-steps li.now i) {
+    background: var(--cyan);
+    box-shadow: 0 0 0 4px rgba(25, 211, 255, 0.25);
+  }
+  .tourneys :global(.t-steps li.now) {
+    color: var(--ink);
+  }
+  .tourneys :global(.t-act) {
+    margin-top: auto;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    height: 40px;
+    border-radius: 999px;
+    background: #fff;
+    color: #061019;
+    text-decoration: none;
+    font: 700 12px/1 var(--head);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .tourneys :global(.t-act.off) {
+    background: rgba(255, 255, 255, 0.08);
+    color: #8d9ca6;
+    cursor: not-allowed;
+  }
+  .tourneys :global(.t-group + .t-group) {
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  .tourneys :global(.t-group-h) {
+    font: 700 13px/1 var(--head);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin: 0 0 16px;
+  }
+  .tourneys :global(.t-none) {
+    margin: 0;
+    padding: 18px 20px;
+    border: 1px dashed rgba(25, 211, 255, 0.35);
+    border-radius: 14px;
+    color: var(--mute);
+    background: rgba(25, 211, 255, 0.04);
+  }
+  .tourneys :global(.t-card.prized) {
+    border-color: rgba(255, 211, 107, 0.5);
+  }
+  .tourneys :global(.t-sub) {
+    display: block;
+    font: 600 10px/1 var(--head);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #7f8f99;
+    margin-bottom: 8px;
+  }
+  .tourneys :global(.t-top ol),
+  .tourneys :global(.t-split ol) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .tourneys :global(.t-top li),
+  .tourneys :global(.t-split li) {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    min-width: 0;
+  }
+  .tourneys :global(.t-top b),
+  .tourneys :global(.t-split b) {
+    font: 700 12px/1 var(--head);
+    color: var(--cyan);
+    flex: none;
+    width: 2.2em;
+  }
+  .tourneys :global(.t-top .tm) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tourneys :global(.t-top em) {
+    font-style: normal;
+    color: var(--mute);
+    font-size: 13px;
+    flex: none;
+  }
+  .tourneys :global(.t-split b) {
+    color: #ffd36b;
+  }
+</style>

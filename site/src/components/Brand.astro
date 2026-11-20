@@ -1,0 +1,81 @@
+---
+// Brand: hero lockup that docks into the island. JS writes translate/scale (src/scripts/film-scrub.ts).
+---
+
+<a id="brand" href="#top" aria-label="CompHub home">
+  <span class="mark">
+    <img src="/media/ch-c.png" alt="" />
+    <img src="/media/ch-h.png" alt="" />
+  </span>
+  <span class="word">
+    <img src="/media/wordmark.png" alt="CompHub" />
+  </span>
+</a>
+
+<style>
+  #brand {
+    position: fixed;
+    z-index: 42;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.9em;
+    text-decoration: none;
+    transform-origin: 0 0;
+    opacity: 0;
+    visibility: hidden;
+    font-size: 16px;
+  }
+  #brand .mark {
+    display: flex;
+    height: 6em;
+  }
+  #brand .mark img {
+    height: 100%;
+    width: auto;
+    animation: pulse 3.2s ease-in-out infinite;
+  }
+  #brand .word {
+    position: relative;
+    height: 2.6em;
+    overflow: hidden;
+  }
+  #brand .word img {
+    height: 100%;
+    width: auto;
+  }
+  #brand .word::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 35%, rgba(180, 240, 255, 0.55) 50%, transparent 65%);
+    background-size: 250% 100%;
+    animation: sweep 4.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      filter: drop-shadow(0 0 6px rgba(25, 211, 255, 0.45));
+    }
+    50% {
+      filter: drop-shadow(0 0 16px rgba(25, 211, 255, 0.9));
+    }
+  }
+  @keyframes sweep {
+    0% {
+      background-position: 150% 0;
+    }
+    60%,
+    100% {
+      background-position: -100% 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #brand .mark img,
+    #brand .word::after {
+      animation: none;
+    }
+  }
+</style>

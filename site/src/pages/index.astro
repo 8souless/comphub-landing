@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Brand from '../components/Brand.astro';
+import Dock from '../components/Dock.astro';
+import HeroLayers from '../components/HeroLayers.astro';
+import LiveLayer from '../components/LiveLayer.astro';
+import Loader from '../components/Loader.astro';
+import MapBand from '../components/MapBand.astro';
+import RouteLayer from '../components/RouteLayer.astro';
+import Split from '../components/Split.astro';
+import Stage from '../components/Stage.astro';
+import Cta from '../components/sections/Cta.astro';
+import Footer from '../components/sections/Footer.astro';
+import How from '../components/sections/How.astro';
+import Tournaments from '../components/sections/Tournaments.astro';
+import Twitch from '../components/sections/Twitch.astro';
+---
+
+<Base>
+  <Stage />
+  <Loader />
+  <Dock />
+  <Split />
+  <Brand />
+
+  <main id="top">
+    <h1 class="sr">CompHub: free competitive Call of Duty: Warzone tournaments</h1>
+    <HeroLayers />
+    <MapBand map="hajin" headingId="m1" in={270} out={362} kicker="mapBR" title="Hajin" />
+    <MapBand map="rebirth" headingId="m2" in={366} out={450} kicker="mapRes" title="Rebirth Island" />
+    <MapBand map="zodiac" headingId="m3" in={454} out={522} kicker="mapRes" title="Zodiac" />
+    <RouteLayer />
+    <LiveLayer />
+  </main>
+
+  <div id="track" aria-hidden="true"></div>
+
+  <!-- Everything after the film: normal sections on one ground and gutter -->
+  <div id="after">
+    <Twitch />
+    <Tournaments />
+    <How />
+    <Cta />
+    <Footer />
+  </div>
+
+  <script>
+    import '../scripts/main';
+  </script>
+</Base>
+
+<style>
+  #after {
+    position: relative;
+    z-index: 35;
+    background: var(--ground);
+    border-top: 1px solid var(--hair);
+    box-shadow: 0 -40px 80px rgba(0, 0, 0, 0.6);
+  }
+</style>

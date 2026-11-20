@@ -1,4 +1,4 @@
-Status: open
+Status: resolved
 Type: grilling (HITL)
 Blocked by: none
 
@@ -8,4 +8,4 @@ The user wants the Twitch area divided into sections, with "their last vote" and
 
 ## Answer
 
-<!-- resolution comment goes here -->
+User (2026-11-20): "last vote" = **the last broadcast (VOD)** of The Last Safe. From the options offered (live player + status, last broadcast, upcoming tournaments, watch + Discord buttons) the user picked only **Last broadcast**. Reading taken: the after-film Twitch section is built around the last broadcast; the live laptop player inside the film stays as it is; tournaments keep their own section.

@@ -1,0 +1,24 @@
+/* Design tokens: colours, type and spacing as CSS custom properties. */
+:root {
+  /* Colour */
+  --bg: #05080b;
+  --ground: #070b0f;
+  --ground-2: #0b1117;
+  --ink: #eef6fa;
+  --mute: #a9bcc7;
+  --cyan: #19d3ff;
+  --cyan-deep: #0a8fb8;
+  --twitch: #a970ff;
+  --live: #ff3b5c;
+  --glass: rgba(6, 14, 20, 0.58);
+  --line: rgba(25, 211, 255, 0.35);
+  --hair: rgba(255, 255, 255, 0.09);
+
+  /* Spacing */
+  --gutter: clamp(16px, 4vw, 56px);
+  --maxw: 1200px;
+
+  /* Type */
+  --head: 'Chakra Petch', system-ui, sans-serif;
+  --body: 'Inter', system-ui, sans-serif;
+}

@@ -13,3 +13,9 @@ Settled inputs, from the [partner ticket](02-partner-and-cta-destinations.md): n
 User input (2026-11-19):
 - **Positioning:** CompHub introduces itself as a tournament organizer for paid tournaments. To decide: the exact wording. The page makes no pricing claims, and Activision says Warzone tournaments must be free entry, so how loudly should "paid" or "wager" appear?
 - **Future hub teaser:** CompHub will grow into a hub where esports players manage themselves, with their own data and statistics. On this page that's only a **hint** (a teaser line, a locked or "coming soon" element, a glimpse in the visor), not a roadmap and not a production feature. To decide: where the hint sits and how much it reveals.
+
+
+## Decision (2026-11-20)
+
+- **Positioning:** "Competitive Warzone tournaments". No "paid", wager, entry-fee or prize wording anywhere on the page (Activision free-entry rule).
+- **Copy pass:** all copy goes through the `humanizer` skill (pinned in `skills-lock.json`), then every language in the i18n dictionaries is updated.

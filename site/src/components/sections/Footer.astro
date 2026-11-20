@@ -1,0 +1,26 @@
+---
+// Footer: disclaimer and copyright (the year is updated by script).
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+  <div class="wrap">
+    <p data-i18n="disclaimer"></p>
+    <p>
+      © <span id="yr">{year}</span> CompHub
+    </p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    padding: 40px 0 56px;
+    font-size: 13px;
+    color: var(--mute);
+    line-height: 1.6;
+  }
+  .foot p {
+    margin: 6px 0;
+    max-width: 80ch;
+  }
+</style>

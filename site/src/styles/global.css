@@ -1,0 +1,109 @@
+/* Global base styles and the few utilities shared by several components. Component styles live in each .astro file. */
+* {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg);
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.55 var(--body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+}
+a:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.kicker {
+  display: inline-block;
+  font: 600 12px/1 var(--head);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+h2,
+h3 {
+  font-family: var(--head);
+  margin: 0;
+}
+
+/* Scroll track: gives the page its film-length height (JS sets it). */
+#track {
+  position: relative;
+  z-index: -1;
+}
+
+/* Layers ride the film; JS sets opacity from the scroll range. */
+.layer {
+  position: fixed;
+  z-index: 10;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity;
+}
+
+/* After the film: one ground, one gutter */
+.wrap {
+  width: min(var(--maxw), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+.sec {
+  padding: clamp(56px, 7vw, 96px) 0;
+  border-bottom: 1px solid var(--hair);
+}
+.sec-head {
+  max-width: 640px;
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+.sec-head h2 {
+  font-size: clamp(30px, 4.4vw, 56px);
+  line-height: 1.02;
+  margin-top: 14px;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.sec-head p {
+  color: var(--mute);
+  margin: 16px 0 0;
+  font-size: 17px;
+  max-width: 56ch;
+}
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cyan);
+  text-decoration: none;
+  font: 600 14px/1 var(--head);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.link-arrow:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}

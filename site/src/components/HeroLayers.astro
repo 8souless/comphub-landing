@@ -1,0 +1,67 @@
+---
+// Hero and film text layers (data-in / data-out are scroll positions in vh; see KP in src/scripts/film-scrub.ts).
+---
+
+<div class="layer hint" data-in="0" data-out="35">
+  <span data-i18n="scroll">Scroll to drop in</span>
+  <i class="chev"></i>
+</div>
+<p class="layer tag" data-in="75" data-out="150" data-i18n="heroTag">
+  Competitive Call of Duty: Warzone tournaments
+</p>
+<p class="layer intro" data-in="190" data-out="265" data-i18n="intro"></p>
+
+<style>
+  .hint {
+    left: 50%;
+    bottom: 9vh;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font: 500 12px/1 var(--head);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .chev {
+    width: 14px;
+    height: 14px;
+    border-right: 2px solid var(--cyan);
+    border-bottom: 2px solid var(--cyan);
+    transform: rotate(45deg);
+    animation: bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob {
+    50% {
+      transform: translateY(6px) rotate(45deg);
+    }
+  }
+  .tag {
+    left: 50%;
+    top: calc(50% + 11vh);
+    width: min(90vw, 760px);
+    transform: translateX(-50%);
+    text-align: center;
+    font: 500 clamp(13px, 1.6vw, 18px)/1.3 var(--head);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: #dff6ff;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+  }
+  .intro {
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 14vh;
+    max-width: 30ch;
+    font: 500 clamp(22px, 3vw, 38px)/1.2 var(--head);
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chev {
+      animation: none;
+    }
+  }
+</style>

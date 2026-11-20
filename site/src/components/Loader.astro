@@ -1,0 +1,49 @@
+---
+// Download progress for the film; hidden (.done) once the video's metadata is ready.
+---
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="bar">
+    <i></i>
+  </div>
+  <span data-i18n="loading">Loading the drop</span> <b id="pct">0%</b>
+</div>
+
+<style>
+  #loader {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 12px/1 var(--head);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mute);
+    transition: opacity 0.6s;
+    white-space: nowrap;
+  }
+  #loader .bar {
+    width: 120px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  #loader .bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--cyan);
+  }
+  #loader b {
+    color: var(--cyan);
+    font-weight: 600;
+  }
+  #loader.done {
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>

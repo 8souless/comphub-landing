@@ -1,0 +1,155 @@
+---
+// How it works / partner: who does what, free entry, three steps.
+const roles = ['CompHub', 'The Last Safe', 'WZLabs', 'Twitch'] as const;
+const steps = [1, 2, 3] as const;
+---
+
+<section class="sec how" id="how" aria-labelledby="hT">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2 id="hT" data-i18n="partnerTitle">
+        Hosted by The Last Safe
+      </h2>
+      <span class="how-free" data-i18n="freeLine">
+        Free entry
+      </span>
+      <p data-i18n="partnerBody"></p>
+    </header>
+    <ul class="roles">
+      {roles.map((name, i) => (
+        <li>
+          <b>{name}</b>
+          <span data-i18n={`r${i + 1}`} />
+        </li>
+      ))}
+    </ul>
+    <div class="how-grid">
+      <div class="free">
+        <span class="free-tag" data-i18n="freeTag">
+          Free entry
+        </span>
+        <p data-i18n="freeBody"></p>
+      </div>
+      <ol class="steps">
+        {steps.map((n) => (
+          <li>
+            <b>{`0${n}`}</b>
+            <h3 data-i18n={`step${n}t`} />
+            <p data-i18n={`step${n}b`} />
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .how-free {
+    display: inline-block;
+    margin-top: 14px;
+    font: 700 13px/1 var(--head);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .roles {
+    list-style: none;
+    margin: 0 0 clamp(32px, 4vw, 56px);
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .roles li {
+    padding: 22px;
+    display: grid;
+    gap: 8px;
+    border-left: 1px solid var(--hair);
+  }
+  .roles li:first-child {
+    border-left: 0;
+  }
+  .roles b {
+    font: 700 18px/1.1 var(--head);
+    color: var(--ink);
+  }
+  .roles span {
+    color: var(--mute);
+    font-size: 15px;
+  }
+  .how-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: start;
+  }
+  .free-tag {
+    display: inline-block;
+    font: 700 clamp(30px, 4vw, 48px)/1 var(--head);
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .free p {
+    color: var(--mute);
+    margin: 14px 0 0;
+    max-width: 36ch;
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 22px;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    column-gap: 14px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .steps li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .steps b {
+    grid-row: span 2;
+    font: 700 24px/1 var(--head);
+    color: var(--cyan);
+  }
+  .steps h3 {
+    font-size: 19px;
+  }
+  .steps p {
+    margin: 6px 0 0;
+    color: var(--mute);
+    font-size: 15px;
+  }
+  @media (max-width: 900px) {
+    .how-grid {
+      grid-template-columns: 1fr;
+    }
+    .roles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .roles li:nth-child(3) {
+      border-left: 0;
+    }
+    .roles li:nth-child(n + 3) {
+      border-top: 1px solid var(--hair);
+    }
+  }
+  @media (max-width: 420px) {
+    .roles {
+      grid-template-columns: 1fr;
+    }
+    .roles li {
+      border-left: 0;
+    }
+    .roles li + li {
+      border-top: 1px solid var(--hair);
+    }
+  }
+</style>

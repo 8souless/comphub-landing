@@ -1,11 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "api/live.js": { "maxDuration": 15, "includeFiles": "data/**" }
-  },
   "headers": [
     { "source": "/media/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
-    { "source": "/(.*)\.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] },
-    { "source": "/(.*)\.css", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] }
+    { "source": "/(.*)\\.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] },
+    { "source": "/(.*)\\.css", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] }
   ]
 }
