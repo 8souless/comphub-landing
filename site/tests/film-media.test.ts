@@ -41,7 +41,7 @@ describe('segment → still', () => {
   it('takes each still a little after its segment starts, never past the next one', () => {
     expect(stillTime(0, segs, 10)).toBe(STILL_LEAD);
     expect(stillTime(1, segs, 10)).toBeCloseTo(2.2); // half-way to the next segment at 2.4
-    expect(stillTime(2, segs, 10)).toBe(2.4 + STILL_LEAD);
+    expect(stillTime(2, segs, 10)).toBe(10); // the last one: the held final frame the live screen is measured on
     expect(() => stillTime(3, segs, 10)).toThrow(RangeError);
   });
 

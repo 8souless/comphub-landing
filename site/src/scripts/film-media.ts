@@ -48,10 +48,14 @@ export const stillPath = (what: string): string => `/media/stills/seg-${what}.we
 /** How far into a segment its still is taken, so a hard cut's first frame is never the one shown. */
 export const STILL_LEAD = 0.5;
 
-/** Film time (s) at which the still for segment i is taken: a little after its start, never past the next segment. */
+/**
+ * Film time (s) at which the still for segment i is taken: a little after its start, never past the next segment.
+ * The last segment uses the final frame: the film holds it at the end, and CONFIG.screen is measured on it.
+ */
 export function stillTime(i: number, segments: readonly Segment[], duration: number): number {
   const seg = segments[i];
   if (!seg) throw new RangeError(`No segment ${i}`);
-  const end = segments[i + 1]?.at ?? duration;
+  if (i === segments.length - 1) return duration;
+  const end = segments[i + 1]!.at;
   return Math.min(seg.at + STILL_LEAD, seg.at + (end - seg.at) / 2);
 }
