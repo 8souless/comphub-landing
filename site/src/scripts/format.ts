@@ -1,4 +1,4 @@
-// Locale-aware date and money formatting in the current page language.
+// Locale-aware date and duration formatting in the current page language.
 import { currentLang } from './i18n';
 
 export function fmtDate(iso: string | null | undefined, withTime = false): string {
@@ -9,18 +9,6 @@ export function fmtDate(iso: string | null | undefined, withTime = false): strin
     currentLang(),
     withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' },
   );
-}
-
-export function money(n: number, cur?: string): string {
-  try {
-    return new Intl.NumberFormat(currentLang(), {
-      style: 'currency',
-      currency: cur || 'EUR',
-      maximumFractionDigits: Number.isInteger(n) ? 0 : 2,
-    }).format(n);
-  } catch {
-    return `${n} ${cur || ''}`.trim();
-  }
 }
 
 /** A length in seconds as hours and minutes in the page language, e.g. "3 hr 12 min"; '' when unknown. */

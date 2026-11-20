@@ -1,5 +1,5 @@
 // English: the reference dictionary. Every other language must have exactly these keys (enforced by the Dict type and tests/i18n.test.ts).
-// Keep facts only: CompHub organises, The Last Safe hosts (Discord + WZLabs bot) and streams on Twitch. Prize pools only from src/data/prizes.json (free-entry events).
+// Keep facts only: CompHub organises, The Last Safe hosts (Discord + WZLabs bot) and streams on Twitch.
 export const en = {
   loading: 'Loading the drop',
   scroll: 'Scroll to drop in',
@@ -50,8 +50,6 @@ export const en = {
   tWhenL: 'Date',
   tRegionL: 'Region',
   tModeL: 'Format',
-  tEntryL: 'Entry',
-  tFree: 'Free',
   tResults: 'Results',
   chSwitch: 'Channel',
   stUpcoming: 'Upcoming',
@@ -61,8 +59,6 @@ export const en = {
   tHostL: 'Host',
   tWinnerL: 'Winner',
   tTopL: 'Top teams',
-  tPrizeL: 'Prize pool',
-  tSplitL: 'Prize split',
   tDetails: 'Details on WZLabs',
   tPts: 'pts',
   tSource: 'Schedule and standings from WZLabs.',

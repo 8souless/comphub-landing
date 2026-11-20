@@ -56,15 +56,14 @@ describe('channelList', () => {
 
 describe('mapTournament', () => {
   it('rejects unsafe slugs', () => {
-    expect(mapTournament({ slug: '../x' }, null, {}, NOW)).toBeNull();
-    expect(mapTournament({}, null, {}, NOW)).toBeNull();
+    expect(mapTournament({ slug: '../x' }, null, NOW)).toBeNull();
+    expect(mapTournament({}, null, NOW)).toBeNull();
   });
 
   it('marks future events upcoming with no top teams', () => {
     const t = mapTournament(
       { slug: 'cup-1', title: '  Big   Cup ', startAtUtc: new Date(NOW + HOUR).toISOString(), host: 'TLS' },
       null,
-      {},
       NOW,
     );
     expect(t).toMatchObject({
@@ -75,12 +74,11 @@ describe('mapTournament', () => {
       host: 'TLS',
       url: 'https://wzlabs.it/tournament/cup-1',
     });
-    expect(t?.prize).toBeUndefined();
   });
 
   it('marks a started event without a winner live inside the 6 h window, finished after it', () => {
-    const live = mapTournament({ slug: 'a', startAtUtc: new Date(NOW - HOUR).toISOString() }, null, {}, NOW);
-    const done = mapTournament({ slug: 'b', startAtUtc: new Date(NOW - 7 * HOUR).toISOString() }, null, {}, NOW);
+    const live = mapTournament({ slug: 'a', startAtUtc: new Date(NOW - HOUR).toISOString() }, null, NOW);
+    const done = mapTournament({ slug: 'b', startAtUtc: new Date(NOW - 7 * HOUR).toISOString() }, null, NOW);
     expect(live?.status).toBe('live');
     expect(done?.status).toBe('finished');
   });
@@ -96,7 +94,6 @@ describe('mapTournament', () => {
     const t = mapTournament(
       { slug: 's', winner: 'B', startAtUtc: new Date(NOW - 2 * HOUR).toISOString(), data: { rows } },
       null,
-      {},
       NOW,
     );
     expect(t?.status).toBe('finished');
@@ -109,37 +106,22 @@ describe('mapTournament', () => {
 
   it('prefers the WZLabs recap when it covers the same slug', () => {
     const recap = { slug: 's', topTeams: [{ teamName: 'R', totalScore: 42.26 }] };
-    const t = mapTournament({ slug: 's', winner: 'R', startAtUtc: '2026-01-01T00:00:00Z' }, recap, {}, NOW);
+    const t = mapTournament({ slug: 's', winner: 'R', startAtUtc: '2026-01-01T00:00:00Z' }, recap, NOW);
     expect(t?.topTeams).toEqual([{ place: 1, team: 'R', score: 42.3 }]);
   });
 
   it('only extracts real Twitch logins from streamUrl', () => {
-    const at = (streamUrl: string) => mapTournament({ slug: 'x', streamUrl }, null, {}, NOW)?.stream;
+    const at = (streamUrl: string) => mapTournament({ slug: 'x', streamUrl }, null, NOW)?.stream;
     expect(at('https://www.twitch.tv/TheLastSafe/')).toBe('thelastsafe');
     expect(at('https://twitch.tv/..')).toBeNull();
     expect(at('https://example.com/thelastsafe')).toBeNull();
   });
 
-  it('attaches prizes only for freeEntry events, sanitising currency and split', () => {
-    const prizes = {
-      paid: { prizePool: 100, freeEntry: false },
-      free: {
-        prizePool: 500,
-        currency: 'usd',
-        freeEntry: true,
-        split: [{ place: 2, amount: 150 }, { place: 1, amount: 300 }, { place: 0, amount: 1 }, { place: 3 }],
-      },
-    };
-    expect(mapTournament({ slug: 'paid' }, null, prizes, NOW)?.prize).toBeUndefined();
-    expect(mapTournament({ slug: 'free' }, null, prizes, NOW)?.prize).toEqual({
-      prizePool: 500,
-      currency: 'EUR',
-      freeEntry: true,
-      split: [
-        { place: 1, amount: 300 },
-        { place: 2, amount: 150 },
-      ],
-    });
+  it('returns tournaments with no prize field', () => {
+    const t = mapTournament({ slug: 'cup', winner: 'W', startAtUtc: '2026-01-01T00:00:00Z' }, null, NOW);
+    expect(t).not.toBeNull();
+    expect(Object.keys(t ?? {})).toEqual(['slug', 'name', 'date', 'host', 'status', 'winner', 'topTeams', 'stream', 'url']);
+    expect(t).not.toHaveProperty('prize');
   });
 });
 
@@ -205,7 +187,7 @@ describe('buildLive', () => {
       'https://wzlabs.it/api/tournament/virtualize': () => wzList([]),
       'https://wzlabs.it/api/tournament/recap': () => ({}),
     });
-    const out = await buildLive({ TWITCH_CHANNELS: 'thelastsafe,other_one' }, {});
+    const out = await buildLive({ TWITCH_CHANNELS: 'thelastsafe,other_one' });
     expect(out.channels).toEqual([
       { name: 'thelastsafe', live: null, title: null, viewers: null, lastVod: null },
       { name: 'other_one', live: null, title: null, viewers: null, lastVod: null },
@@ -235,10 +217,11 @@ describe('buildLive', () => {
         throw new Error('down');
       },
     });
-    const out = await buildLive(
-      { TWITCH_CLIENT_ID: 'id', TWITCH_CLIENT_SECRET: 'secret', TWITCH_CHANNELS: 'thelastsafe,quiet_one,missing_one' },
-      {},
-    );
+    const out = await buildLive({
+      TWITCH_CLIENT_ID: 'id',
+      TWITCH_CLIENT_SECRET: 'secret',
+      TWITCH_CHANNELS: 'thelastsafe,quiet_one,missing_one',
+    });
     expect(out.channels).toEqual([
       {
         name: 'thelastsafe',
@@ -280,7 +263,7 @@ describe('buildLive', () => {
       }),
       'https://wzlabs.it': () => wzList([]),
     });
-    const out = await buildLive({ TWITCH_CLIENT_ID: 'id', TWITCH_CLIENT_SECRET: 's' }, {});
+    const out = await buildLive({ TWITCH_CLIENT_ID: 'id', TWITCH_CLIENT_SECRET: 's' });
     expect(out.channels[0]?.live).toBe(true);
     expect(out.channels[0]?.lastVod).toEqual({
       id: '111',
@@ -297,11 +280,11 @@ describe('buildLive', () => {
       'https://id.twitch.tv/oauth2/token': () => new Response('nope', { status: 401 }),
       'https://wzlabs.it': () => wzList([]),
     });
-    const out = await buildLive({ TWITCH_CLIENT_ID: 'id', TWITCH_CLIENT_SECRET: 's' }, {});
+    const out = await buildLive({ TWITCH_CLIENT_ID: 'id', TWITCH_CLIENT_SECRET: 's' });
     expect(out.channels).toEqual([{ name: 'thelastsafe', live: null, title: null, viewers: null, lastVod: null }]);
   });
 
-  it('groups, orders and limits tournaments; skips private ones; prize events first', async () => {
+  it('groups, orders and limits tournaments; skips private ones', async () => {
     const at = (h: number) => new Date(NOW + h * HOUR).toISOString();
     const list = [
       { slug: 'private', isPrivate: true, startAtUtc: at(5) },
@@ -314,16 +297,11 @@ describe('buildLive', () => {
       'https://wzlabs.it/api/tournament/virtualize': () => wzList(list),
       'https://wzlabs.it/api/tournament/recap': () => ({ latest: null }),
     });
-    const out = await buildLive({}, { 'old-5': { prizePool: 50, freeEntry: true } });
+    const out = await buildLive({});
     expect(out.tournaments.upcoming.map((t) => t.slug)).toEqual(['live-now', 'up-soon', 'up-late']);
-    expect(out.tournaments.past.map((t) => t.slug)).toEqual(['old-5', 'old-0', 'old-1', 'old-2', 'old-3', 'old-4']);
+    expect(out.tournaments.past.map((t) => t.slug)).toEqual(['old-0', 'old-1', 'old-2', 'old-3', 'old-4', 'old-5']);
   });
 
-  it('ignores a malformed prizes file', async () => {
-    stubFetch({ 'https://wzlabs.it': () => wzList([{ slug: 'x', startAtUtc: '2027-01-01T00:00:00Z' }]) });
-    const out = await buildLive({}, ['not', 'an', 'object']);
-    expect(out.tournaments.upcoming[0]?.prize).toBeUndefined();
-  });
 });
 
 describe('GET /api/live', () => {

@@ -1,11 +1,11 @@
 // Tournaments (WZLabs data via /api/live).
 // null = no data yet (or the API is unreachable): empty state + clearly marked example cards.
-// { upcoming, past } = real data. Prize info only appears when src/data/prizes.json marks the event freeEntry: true.
+// { upcoming, past } = real data.
 import type { Dict } from '../i18n';
 import type { Tournament, TournamentStatus, Tournaments } from '../lib/live-types';
 import { LOGIN, mainChannel, twitchUrl } from './config';
 import { $, el } from './dom';
-import { fmtDate, money } from './format';
+import { fmtDate } from './format';
 import { T } from './i18n';
 
 const STEPS: readonly TournamentStatus[] = ['upcoming', 'live', 'finished'];
@@ -21,14 +21,11 @@ function infoRows(x: CardData, example: boolean, t: Dict): [string, string][] {
     return [
       [t.tWhenL, '—'],
       [t.tHostL, '—'],
-      [t.tEntryL, t.tFree],
     ];
-  const rows: (false | null | undefined | [string, string | null | undefined])[] = [
+  const rows: (null | [string, string | null | undefined])[] = [
     [t.tWhenL, fmtDate(x.date, x.status !== 'finished')],
     [t.tHostL, x.host],
     x.status === 'finished' && x.winner ? [t.tWinnerL, x.winner] : null,
-    x.prize && [t.tPrizeL, money(x.prize.prizePool, x.prize.currency)],
-    x.prize && x.prize.freeEntry && [t.tEntryL, t.tFree],
   ];
   return rows.filter((r): r is [string, string] => !!r && !!r[1]);
 }
@@ -64,7 +61,7 @@ function actionLink(x: CardData, example: boolean, t: Dict): HTMLAnchorElement {
 function card(x: CardData, example: boolean): HTMLLIElement {
   const t = T(),
     i = STEPS.indexOf(x.status);
-  const li = el('li', 't-card' + (example ? ' example' : '') + (x.prize ? ' prized' : ''));
+  const li = el('li', 't-card' + (example ? ' example' : ''));
   if (example) li.dataset.example = t.tExample;
   li.append(el('span', `t-status ${x.status}`, t[statusKey[x.status]]), el('h3', '', x.name));
   const dl = el('dl');
@@ -74,15 +71,6 @@ function card(x: CardData, example: boolean): HTMLLIElement {
     dl.append(d);
   });
   li.append(dl);
-  const prize = x.prize;
-  if (prize && prize.split && prize.split.length) {
-    const rows = prize.split.map((s) => {
-      const r = el('li');
-      r.append(el('b', '', `#${s.place}`), el('span', '', money(s.amount, prize.currency)));
-      return r;
-    });
-    li.append(placeList('t-split', t.tSplitL, rows));
-  }
   if (x.topTeams && x.topTeams.length) {
     const rows = x.topTeams.map((m) => {
       const r = el('li');

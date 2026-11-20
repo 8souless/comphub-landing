@@ -27,13 +27,6 @@ export interface TopTeam {
   score: number | null;
 }
 
-export interface Prize {
-  prizePool: number;
-  currency: string;
-  split: { place: number; amount: number }[];
-  freeEntry: true;
-}
-
 export interface Tournament {
   slug: string;
   name: string;
@@ -44,7 +37,6 @@ export interface Tournament {
   topTeams: TopTeam[];
   stream: string | null;
   url: string;
-  prize?: Prize;
 }
 
 export interface Tournaments {

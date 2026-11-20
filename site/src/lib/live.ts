@@ -4,8 +4,7 @@
 // Env (set in the Vercel dashboard, never in these files):
 //   TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET  optional. Missing = channels come back with live: null, no error.
 //   TWITCH_CHANNELS                         optional, comma-separated logins. Default: thelastsafe.
-import prizesJson from '../data/prizes.json';
-import type { ChannelStatus, LiveResponse, Prize, TopTeam, Tournament, Tournaments } from './live-types';
+import type { ChannelStatus, LiveResponse, TopTeam, Tournament, Tournaments } from './live-types';
 
 export type Env = Record<string, string | undefined>;
 
@@ -22,14 +21,6 @@ const THUMB_W = 1280;
 const THUMB_H = 720;
 
 // ---- Upstream shapes (only the fields we read; everything is treated as untrusted) -------------
-interface RawPrize {
-  prizePool?: unknown;
-  currency?: unknown;
-  split?: unknown;
-  freeEntry?: unknown;
-}
-export type PrizeTable = Record<string, RawPrize>;
-
 interface RawRound {
   total?: unknown;
   extraScore?: unknown;
@@ -219,23 +210,9 @@ const standings = (rows: unknown): { team: string; score: number }[] =>
 
 const round1 = (n: number): number => Math.round(n * 10) / 10;
 
-function mapPrize(p: RawPrize | undefined): Prize | null {
-  if (!p || p.freeEntry !== true) return null;
-  const pool = num(p.prizePool);
-  if (pool == null) return null;
-  const split = (Array.isArray(p.split) ? (p.split as { place?: unknown; amount?: unknown }[]) : [])
-    .filter((s) => Number.isInteger(s.place) && (s.place as number) > 0 && num(s.amount) != null)
-    .map((s) => ({ place: s.place as number, amount: s.amount as number }))
-    .sort((a, b) => a.place - b.place)
-    .slice(0, 10);
-  const currency = typeof p.currency === 'string' && /^[A-Z]{3}$/.test(p.currency) ? p.currency : 'EUR';
-  return { prizePool: pool, currency, split, freeEntry: true };
-}
-
 export function mapTournament(
   t: RawTournament,
   recap: RawRecap | null | undefined,
-  prizes: PrizeTable,
   now: number,
 ): Tournament | null {
   const slug = str(t.slug, 120);
@@ -262,7 +239,7 @@ export function mapTournament(
           team: x.team as string,
           score: x.score == null ? null : round1(x.score),
         }));
-  const out: Tournament = {
+  return {
     slug,
     name: str(t.title, 120) || slug,
     date: Number.isFinite(start) ? new Date(start).toISOString() : null,
@@ -273,16 +250,9 @@ export function mapTournament(
     stream: twitchLogin(t.streamUrl),
     url: `${WZ}/tournament/${encodeURIComponent(slug)}`,
   };
-  const prize = mapPrize(Object.hasOwn(prizes, slug) ? prizes[slug] : undefined);
-  if (prize) out.prize = prize;
-  return out;
 }
 
-function validPrizes(p: unknown): PrizeTable {
-  return p && typeof p === 'object' && !Array.isArray(p) ? (p as PrizeTable) : {};
-}
-
-async function tournaments(prizes: PrizeTable): Promise<Tournaments> {
+async function tournaments(): Promise<Tournaments> {
   const [list, recap] = await Promise.all([
     get<{ tournaments?: unknown }>(`${WZ}/api/tournament/virtualize?Start=0&Count=100`).catch(() => null),
     get<{ latest?: RawRecap }>(`${WZ}/api/tournament/recap`).catch(() => null),
@@ -291,30 +261,26 @@ async function tournaments(prizes: PrizeTable): Promise<Tournaments> {
   const raw = list && Array.isArray(list.tournaments) ? (list.tournaments as RawTournament[]) : [];
   const items = raw
     .filter((t) => t && !t.isPrivate)
-    .map((t) => mapTournament(t, recap && recap.latest, prizes, now))
+    .map((t) => mapTournament(t, recap && recap.latest, now))
     .filter((x): x is Tournament => !!x);
-  const byPrize = (a: Tournament, b: Tournament) => (b.prize ? 1 : 0) - (a.prize ? 1 : 0); // prize-backed first (stable sort)
   const upcoming = items
     .filter((x) => x.status !== 'finished')
     .sort(
       (a, b) =>
         (a.status === 'live' ? -1 : 0) - (b.status === 'live' ? -1 : 0) || String(a.date).localeCompare(String(b.date)),
     )
-    .slice(0, UPCOMING_LIMIT)
-    .sort(byPrize);
+    .slice(0, UPCOMING_LIMIT);
   const past = items
     .filter((x) => x.status === 'finished')
     .sort((a, b) => String(b.date).localeCompare(String(a.date)))
-    .slice(0, PAST_LIMIT)
-    .sort(byPrize);
+    .slice(0, PAST_LIMIT);
   return { upcoming, past };
 }
 
-export async function buildLive(env: Env = process.env, prizes: unknown = prizesJson): Promise<LiveResponse> {
-  const table = validPrizes(prizes);
+export async function buildLive(env: Env = process.env): Promise<LiveResponse> {
   const [channels, tours] = await Promise.all([
     twitch(env).catch(() => blankChannels(env)),
-    tournaments(table).catch(() => ({ upcoming: [], past: [] })),
+    tournaments().catch(() => ({ upcoming: [], past: [] })),
   ]);
   return { channels, tournaments: tours, updatedAt: new Date().toISOString() };
 }

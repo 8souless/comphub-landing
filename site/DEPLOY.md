@@ -56,31 +56,7 @@ Each card links to `https://wzlabs.it/tournament/<slug>`. Private events are ski
 
 **The WZLabs API is undocumented and has no published terms.** Ask WZLabs for permission before relying on it (info@wzlabs.it). If they change or close it, the section quietly falls back to the "No tournaments posted yet" state.
 
-## 5. Prize pools: `src/data/prizes.json`
-
-WZLabs has no prize data, so prizes are entered by hand, keyed by the tournament's slug. The slug is the last part of its WZLabs link. The file starts as `{}`. Example:
-
-```json
-{
-  "famefirepower-12-11-26": {
-    "prizePool": 500,
-    "currency": "EUR",
-    "split": [
-      { "place": 1, "amount": 300 },
-      { "place": 2, "amount": 150 },
-      { "place": 3, "amount": 50 }
-    ],
-    "freeEntry": true
-  }
-}
-```
-
-- An entry only shows when `"freeEntry": true`. All Warzone tournaments must be free to enter.
-- List only events whose organiser confirms the prize was Activision-licensed.
-- Events with a prize move to the top of their group.
-- The file is bundled into the function at build time. Commit the change and push; Vercel rebuilds and redeploys automatically.
-
-## 6. Replacing the map images
+## 5. Replacing the map images
 
 The Hajin, Rebirth Island and Zodiac bands over the film use real map screenshots stored in `public/media/maps/`. You've accepted the licence risk for now and plan to replace them.
 

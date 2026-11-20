@@ -241,9 +241,6 @@
     color: var(--mute);
     background: rgba(25, 211, 255, 0.04);
   }
-  .tourneys :global(.t-card.prized) {
-    border-color: rgba(255, 211, 107, 0.5);
-  }
   .tourneys :global(.t-sub) {
     display: block;
     font: 600 10px/1 var(--head);
@@ -252,8 +249,7 @@
     color: #7f8f99;
     margin-bottom: 8px;
   }
-  .tourneys :global(.t-top ol),
-  .tourneys :global(.t-split ol) {
+  .tourneys :global(.t-top ol) {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -261,15 +257,13 @@
     gap: 5px;
     font-size: 14px;
   }
-  .tourneys :global(.t-top li),
-  .tourneys :global(.t-split li) {
+  .tourneys :global(.t-top li) {
     display: flex;
     gap: 10px;
     align-items: baseline;
     min-width: 0;
   }
-  .tourneys :global(.t-top b),
-  .tourneys :global(.t-split b) {
+  .tourneys :global(.t-top b) {
     font: 700 12px/1 var(--head);
     color: var(--cyan);
     flex: none;
@@ -287,8 +281,5 @@
     color: var(--mute);
     font-size: 13px;
     flex: none;
-  }
-  .tourneys :global(.t-split b) {
-    color: #ffd36b;
   }
 </style>
