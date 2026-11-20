@@ -38,3 +38,6 @@ assets/film/standin_backup.mp4
 
 # Files over 95 MB: git cannot ignore by size. None exist at the time of the
 # initial commit; list any new ones here by path before committing.
+
+# design-taste-frontend checker output (screenshots, Chrome profiles, gate state)
+.taste-skill/
