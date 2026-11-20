@@ -1,15 +1,24 @@
 ---
 // CH split riding the doors: the real CH mark, cut at its seam into two halves that slide apart over the first 60 vh.
 // film-scrub.ts writes `translate(x, -50%)` on #split .c / .h, so horizontal placement lives in left/margin, not transform.
+// Drawn up to 300 CSS px tall, so 3× screens need ~900 px: the WebPs are cut from assets/brand/CH-mark-transparent.png (1024 px).
+const SRCSET = [
+  '/media/brand/mark.webp 256w',
+  '/media/brand/mark@2x.webp 512w',
+  '/media/brand/mark@3x.webp 768w',
+  '/media/brand/mark@4x.webp 1024w',
+].join(', ');
+/** Rendered width: --mark-h × 256 / 263 (see the style block). */
+const SIZES = 'calc(min(38vh, 300px) * 0.974)';
 ---
 
 <div id="split" aria-hidden="true">
   <picture>
-    <source srcset="/media/brand/mark.webp" type="image/webp" />
+    <source srcset={SRCSET} sizes={SIZES} type="image/webp" />
     <img class="half c" src="/media/brand/mark.png" alt="" width="256" height="263" />
   </picture>
   <picture>
-    <source srcset="/media/brand/mark.webp" type="image/webp" />
+    <source srcset={SRCSET} sizes={SIZES} type="image/webp" />
     <img class="half h" src="/media/brand/mark.png" alt="" width="256" height="263" />
   </picture>
 </div>

@@ -1,22 +1,13 @@
-// Live status + last broadcast (from /api/live): channel switcher, status line, "now playing" and the after-film
-// "Last broadcast" section (src/scripts/last-broadcast.ts).
+// Live status + last broadcast (from /api/live): channel switcher, the in-film screen's heading, "now playing" and the
+// after-film "Last broadcast" section (src/scripts/last-broadcast.ts).
 import type { ChannelStatus, LiveResponse } from '../lib/live-types';
 import { CONFIG, LOGIN, channels, isVodId, mainChannel, twitchUrl } from './config';
 import { $, $$, el } from './dom';
 import { fmtDate } from './format';
 import { T } from './i18n';
 import { renderLastBroadcast } from './last-broadcast';
+import { headingKey, liveStateOf, type LiveState } from './live-screen';
 import { takeTournaments } from './tournaments';
-
-export interface Playback {
-  channel: string;
-  /** VOD id to play instead of the live channel. */
-  vod?: string;
-  title?: string | null;
-  date?: string | null;
-  /** Manual fallback VOD to swap to if Twitch reports the channel offline (no keys case). */
-  detect?: string;
-}
 
 export interface NowVod {
   title: string | null | undefined;
@@ -25,7 +16,8 @@ export interface NowVod {
 
 let liveData: Partial<LiveResponse> | null = null;
 let channel = mainChannel;
-let nowVod: NowVod | null = null; // set while the laptop shows a last broadcast
+let nowVod: NowVod | null = null; // set while the in-film screen plays a last broadcast
+const seen = new Map<string, boolean>(); // what the Twitch player reported, for when /api/live cannot say
 
 export const currentChannel = (): string => channel;
 export const getNowVod = (): NowVod | null => nowVod;
@@ -38,17 +30,20 @@ const chData = (n: string): ChannelStatus | null =>
     (c) => c && c.name === n,
   ) || null;
 
-/** What the laptop plays for channel n: the live channel, or (offline) its last broadcast. */
-export function playback(n: string): Playback {
-  const c = chData(n),
-    fb = n === mainChannel && isVodId(CONFIG.fallbackVod) ? CONFIG.fallbackVod : '';
-  if (c && c.live === false) {
-    if (c.lastVod && isVodId(c.lastVod.id))
-      return { channel: n, vod: c.lastVod.id, title: c.lastVod.title, date: c.lastVod.date };
-    if (fb) return { channel: n, vod: fb };
-  }
-  // No keys / unknown status: play the channel and, if a manual VOD is set, swap to it when Twitch says offline.
-  return { channel: n, detect: (!c || c.live == null) && fb ? fb : '' };
+/** Live state of channel n: /api/live first, then what the Twitch player reported. */
+export const liveState = (n: string = channel): LiveState => liveStateOf(chData(n)?.live, seen.get(n));
+
+/** Thumbnail of channel n's last broadcast, if /api/live knows one. */
+export const lastVodThumb = (n: string): string | null => chData(n)?.lastVod?.thumbnail ?? null;
+
+/** Manual fallback VOD (CONFIG.fallbackVod) for the default channel, or ''. */
+export const fallbackVodFor = (n: string): string =>
+  n === mainChannel && isVodId(CONFIG.fallbackVod) ? CONFIG.fallbackVod : '';
+
+/** Records what the Twitch player said about channel n (ONLINE / OFFLINE) and redraws. */
+export function markSeen(n: string, live: boolean): void {
+  seen.set(n, live);
+  renderLive();
 }
 
 function renderSwitcher(): void {
@@ -57,11 +52,10 @@ function renderSwitcher(): void {
   box.setAttribute('aria-label', t.chSwitch);
   box.replaceChildren(
     ...channels.map((n) => {
-      const c = chData(n),
-        b = el('button', 'ch');
+      const b = el('button', 'ch');
       b.type = 'button';
       b.dataset.ch = n;
-      b.dataset.state = c && c.live === true ? 'live' : c && c.live === false ? 'offline' : 'unknown';
+      b.dataset.state = liveState(n);
       b.setAttribute('aria-pressed', String(n === channel));
       b.append(el('i'), el('span', '', n));
       return b;
@@ -71,11 +65,9 @@ function renderSwitcher(): void {
 
 export function renderLive(): void {
   const t = T(),
-    c = chData(channel),
-    st = $('#liveStatus');
-  const state = c && c.live === true ? 'live' : (c && c.live === false) || nowVod ? 'offline' : 'unknown';
-  st.dataset.state = state;
-  $('span', st).textContent = state === 'live' ? t.statusLive : state === 'offline' ? t.statusOff : t.statusUnknown;
+    state = liveState();
+  $('#live').dataset.state = state;
+  $('#liveT span').textContent = t[headingKey(state)];
   renderSwitcher();
   $$<HTMLAnchorElement>('#live [data-link="twitch"]').forEach((a) => (a.href = twitchUrl(channel)));
   const np = $('#nowPlaying');

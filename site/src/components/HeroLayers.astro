@@ -1,5 +1,8 @@
 ---
 // Hero and film text layers (data-in / data-out are scroll positions in vh; see KP in src/scripts/film-scrub.ts).
+// Every line sits on its own scrim, so it reads at 4.5:1 or better over any frame it rides on.
+// Landscape: tag in the sky top-left, intro in the left third, both clear of the operator in the centre.
+// Portrait: both anchored to the bottom under a full-width gradient.
 ---
 
 <div class="layer hint" data-in="0" data-out="35">
@@ -17,18 +20,23 @@
     bottom: 9vh;
     transform: translateX(-50%);
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 10px;
-    font: 500 12px/1 var(--head);
-    letter-spacing: 0.3em;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 18px 0 20px;
+    border-radius: 999px;
+    background: rgba(5, 8, 11, 0.76);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    font: 600 12px/1 var(--head);
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--ink);
+    color: var(--pearl);
     white-space: nowrap;
   }
   .chev {
-    width: 14px;
-    height: 14px;
+    width: 9px;
+    height: 9px;
+    margin-top: -4px;
     border-right: 2px solid var(--cyan);
     border-bottom: 2px solid var(--cyan);
     transform: rotate(45deg);
@@ -36,29 +44,83 @@
   }
   @keyframes bob {
     50% {
-      transform: translateY(6px) rotate(45deg);
+      transform: translateY(4px) rotate(45deg);
     }
   }
+
+  /* Local scrim: a soft dark field behind the words, darkest where the text sits. */
+  .tag,
+  .intro {
+    color: var(--pearl);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+  .tag::before,
+  .intro::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -22px -32px;
+    border-radius: 28px;
+    background: rgba(5, 8, 11, 0.66);
+    filter: blur(18px);
+  }
+
   .tag {
-    left: 50%;
-    top: calc(50% + 11vh);
-    width: min(90vw, 760px);
-    transform: translateX(-50%);
-    text-align: center;
-    font: 500 clamp(13px, 1.6vw, 18px)/1.3 var(--head);
-    letter-spacing: 0.32em;
+    left: var(--gutter);
+    top: calc(var(--island-h) + 10vh);
+    max-width: min(30vw, 21rem);
+    font: 600 clamp(14px, 1.15vw, 17px)/1.45 var(--head);
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #dff6ff;
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+    text-wrap: balance;
   }
   .intro {
     left: var(--gutter);
-    right: var(--gutter);
-    bottom: 14vh;
-    max-width: 30ch;
-    font: 500 clamp(22px, 3vw, 38px)/1.2 var(--head);
-    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
+    top: 30vh;
+    max-width: min(24ch, 25vw);
+    font: 500 clamp(19px, 1.6vw, 24px)/1.32 var(--head);
+    text-wrap: pretty;
   }
+
+  /* Portrait (phones, tablets upright): the operator fills the middle, so the lines drop to the bottom. */
+  @media (max-aspect-ratio: 5/4) {
+    .tag,
+    .intro {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: 0;
+      max-width: none;
+      padding: 26vh var(--gutter) calc(96px + env(safe-area-inset-bottom));
+      background: linear-gradient(
+        to top,
+        rgba(5, 8, 11, 0.9) 0,
+        rgba(5, 8, 11, 0.82) 45%,
+        rgba(5, 8, 11, 0.5) 72%,
+        transparent
+      );
+    }
+    .tag::before,
+    .intro::before {
+      content: none;
+    }
+    .tag {
+      font-size: 15px;
+    }
+    .intro {
+      font-size: clamp(19px, 5.2vw, 24px);
+    }
+    .intro,
+    .tag {
+      text-wrap: pretty;
+    }
+  }
+  @media (max-aspect-ratio: 5/4) and (min-width: 600px) {
+    .intro {
+      padding-right: 30vw;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .chev {
       animation: none;

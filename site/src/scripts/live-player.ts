@@ -1,8 +1,12 @@
-// Live: Twitch player inside the film's laptop screen (or a link poster on phones). Nothing covers the player.
-import { CONFIG, twitchUrl, vodUrl } from './config';
+// Live: what sits on the film's in-film screen (rect from CONFIG.screen). Nothing covers the player.
+// The Twitch player is mounted only when the channel is live, or after the visitor clicks "Load" while the state is
+// unknown, and only while the live layer is visible (mounting a hidden autoplay player makes Twitch warn and stall).
+// Otherwise the screen holds an in-world poster (src/scripts/live-screen.ts decides which).
+import { CONFIG } from './config';
 import { $, el } from './dom';
 import { T } from './i18n';
-import { currentChannel, getNowVod, playback, renderLive, setNowVod, type Playback } from './live';
+import { currentChannel, fallbackVodFor, lastVodThumb, liveState, markSeen, renderLive, setNowVod } from './live';
+import { posterSrc, screenMode } from './live-screen';
 
 interface TwitchPlayer {
   addEventListener(event: string, cb: () => void): void;
@@ -11,6 +15,7 @@ interface TwitchPlayer {
 interface TwitchEmbed {
   Player: {
     new (host: HTMLElement, opts: Record<string, unknown>): TwitchPlayer;
+    ONLINE: string;
     OFFLINE: string;
   };
 }
@@ -25,13 +30,15 @@ const FRAME_H = 720;
 const TWITCH_MIN_W = 400; // Twitch's player needs at least 400×300
 const PHONE_MAX = 760;
 const TWITCH_JS = 'https://player.twitch.tv/js/embed/v1.js';
+const CHECK_TIMEOUT_MS = 8000; // if Twitch never says ONLINE/OFFLINE, stop covering the player after this
 
 const screen = (): HTMLElement => $('#screen');
-let playerKey = ''; // what the screen currently holds, e.g. 'frame:c:thelastsafe' or 'poster:v:123'
+let playerKey = ''; // what the screen currently holds, e.g. 'player:thelastsafe:live' or 'poster:thelastsafe:offline'
+const requested = new Set<string>(); // channels the visitor asked to load while their state was unknown
 
-/** Forces the phone poster to be rebuilt (e.g. after a language change re-labels it). */
+/** Forces the poster to be rebuilt (e.g. after a language change re-labels its button). */
 export function resetPosterKey(): void {
-  if (playerKey.startsWith('poster:')) playerKey = '';
+  if (playerKey.startsWith('poster')) playerKey = '';
 }
 
 const frameRect = () => {
@@ -44,10 +51,9 @@ const frameRect = () => {
   return { x: ox + r.x * s, y: oy + r.y * s, w: r.w * s, h: r.h * s, s, oy };
 };
 
-/** Positions the screen, its "Open on Twitch" tab, the heading and the status bar. Returns true on small screens. */
+/** Positions the screen, the heading above it and the action bar below it. Returns true on small screens. */
 export function placeScreen(): boolean {
   const scr = screen(),
-    bezel = $('#bezel'),
     head = $('#liveHead'),
     liveBar = $('#liveBar');
   const fr = frameRect();
@@ -55,40 +61,38 @@ export function placeScreen(): boolean {
   const small = w < TWITCH_MIN_W || innerWidth < PHONE_MAX || x < 8;
   const g = Math.max(16, Math.min(56, innerWidth * 0.04));
   if (small) {
-    // phones: Twitch needs 400×300 minimum, so show a link poster instead of the player
+    // phones: Twitch needs 400×300 minimum, so the screen becomes a 16:9 poster card
     w = Math.min(innerWidth - 2 * g, 460);
     h = (w * 9) / 16;
     x = (innerWidth - w) / 2;
     y = Math.max(150, innerHeight * 0.42 - h / 2);
   }
   Object.assign(scr.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-  Object.assign(bezel.style, { left: x + w / 2 + 'px', top: y + h + (small ? 12 : 10 * fr.s) + 'px' });
-  // heading above the screen, status + CTA bar below the laptop (on the desk), never over the player
+  // heading above the screen, the action bar below it (on the desk), never over the player
   const hh = head.offsetHeight;
   Object.assign(head.style, {
     left: (small ? g : x) + 'px',
     top: Math.max(84, y - hh - 18) + 'px',
     right: small ? g + 'px' : 'auto',
   });
-  const barTop = small ? y + h + 56 : Math.min(fr.oy + 650 * fr.s, innerHeight - liveBar.offsetHeight - 16);
+  const barTop = small ? y + h + 24 : Math.min(y + h + 24 * fr.s, innerHeight - liveBar.offsetHeight - 16);
   Object.assign(liveBar.style, { left: (small ? g : x) + 'px', top: barTop + 'px', right: small ? g + 'px' : 'auto' });
   return small;
 }
 
-const playerSrc = (p: Playback): string =>
-  `https://player.twitch.tv/?${p.vod ? `video=v${p.vod}` : `channel=${p.channel}`}` +
-  `&parent=${encodeURIComponent(location.hostname)}&muted=true&autoplay=true`;
+const playerSrc = (channel: string): string =>
+  `https://player.twitch.tv/?channel=${channel}&parent=${encodeURIComponent(location.hostname)}&muted=true&autoplay=true`;
 
-function frame(p: Playback): HTMLIFrameElement {
+function frame(channel: string): HTMLIFrameElement {
   const f = document.createElement('iframe');
-  f.src = playerSrc(p);
+  f.src = playerSrc(channel);
   f.allow = 'autoplay; fullscreen';
   f.allowFullscreen = true;
-  f.title = `${p.channel} on Twitch`;
+  f.title = `${channel} on Twitch`;
   return f;
 }
 
-let twitchJs: Promise<void> | null = null; // Twitch's interactive player script, only loaded for the manual fallbackVod case
+let twitchJs: Promise<void> | null = null; // Twitch's interactive player script, only loaded after a "Load" click
 const loadTwitchJs = (): Promise<void> =>
   twitchJs ||
   (twitchJs = new Promise<void>((ok, no) => {
@@ -100,51 +104,94 @@ const loadTwitchJs = (): Promise<void> =>
     document.head.append(s);
   }));
 
-function mountPoster(p: Playback): void {
-  const a = el('a', 'poster', p.vod ? T().lastTitle : T().liveTitle);
-  a.href = p.vod ? vodUrl(p.vod) : twitchUrl(p.channel);
-  a.target = '_blank';
-  a.rel = 'noopener';
-  a.append(el('b', '', `twitch.tv/${p.channel} ↗`));
-  screen().replaceChildren(a);
+/** In-world poster: the command-room still (or the last broadcast's thumbnail), plus "Load" when the state is unknown. */
+function mountPoster(channel: string, withLoad: boolean): void {
+  const box = el('div', 'poster');
+  const img = el('img');
+  img.src = posterSrc(liveState(channel), lastVodThumb(channel));
+  img.alt = '';
+  img.decoding = 'async';
+  box.append(img);
+  if (withLoad) {
+    const b = el('button', 'load', T().liveLoad);
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      requested.add(channel);
+      playerKey = '';
+      mountPlayer(false);
+      screen().querySelector<HTMLElement>('iframe, .tw-host')?.focus();
+    });
+    box.append(b);
+  }
+  screen().replaceChildren(box);
 }
 
-function mountDetectingPlayer(p: Playback, key: string, detect: string): void {
+/**
+ * Player for a channel whose state is unknown, loaded on request. Twitch's interactive embed reports ONLINE/OFFLINE:
+ * the poster stays over it (as "Checking the channel…") until it does, so its offline card never shows. Offline swaps to
+ * the manual fallback VOD if one is set, else back to the poster with the state now known.
+ */
+function mountCheckingPlayer(channel: string, key: string): void {
   const host = el('div', 'tw-host');
-  screen().replaceChildren(host);
+  host.tabIndex = -1;
+  const cover = el('div', 'poster checking');
+  const img = el('img');
+  img.src = posterSrc('unknown', lastVodThumb(channel));
+  img.alt = '';
+  cover.append(img, el('p', '', T().liveChecking));
+  cover.setAttribute('role', 'status');
+  screen().replaceChildren(host, cover);
+  const reveal = () => cover.remove();
   loadTwitchJs()
     .then(() => {
       const tw = window.Twitch;
       if (playerKey !== key || !tw) return;
       const pl = new tw.Player(host, {
-        channel: p.channel,
+        channel,
         parent: [location.hostname],
         width: '100%',
         height: '100%',
         muted: true,
         autoplay: true,
       });
+      const timer = setTimeout(reveal, CHECK_TIMEOUT_MS);
+      pl.addEventListener(tw.Player.ONLINE, () => {
+        clearTimeout(timer);
+        if (playerKey !== key) return;
+        playerKey = `player:${channel}:live`; // the key the live state maps to, so this player stays (no remount)
+        markSeen(channel, true);
+        reveal();
+      });
       pl.addEventListener(tw.Player.OFFLINE, () => {
-        if (playerKey !== key || getNowVod()) return;
-        pl.setVideo('v' + detect, 0);
+        clearTimeout(timer);
+        if (playerKey !== key) return;
+        const fb = fallbackVodFor(channel);
+        if (!fb) return markSeen(channel, false); // state → offline: the key changes and the poster comes back
+        pl.setVideo('v' + fb, 0);
         setNowVod({ title: '', date: '' });
         renderLive();
+        reveal();
       });
     })
     .catch(() => {
-      if (playerKey === key) screen().replaceChildren(frame(p));
+      // the interactive script is blocked: fall back to the plain player the visitor asked for
+      if (playerKey === key) screen().replaceChildren(frame(channel));
     });
 }
 
-/** Puts the right thing on the laptop: live channel, last broadcast, or (phones) a link poster. */
+/** Puts the right thing on the in-film screen. Called every frame in the live range; does nothing until it changes. */
 export function mountPlayer(small: boolean): void {
-  const p = playback(currentChannel());
-  const key = `${small ? 'poster' : 'frame'}:${p.vod ? 'v:' + p.vod : 'c:' + p.channel + (p.detect ? ':d' + p.detect : '')}`;
+  const layer = $('#live');
+  if (layer.style.visibility !== 'visible' || Number(layer.style.opacity) < 0.5) return; // never mount while hidden
+  const channel = currentChannel(),
+    state = liveState(channel),
+    mode = screenMode(state, small, requested.has(channel));
+  const key = `${mode}:${channel}:${state}`;
   if (key === playerKey) return;
   playerKey = key;
-  setNowVod(p.vod ? { title: p.title, date: p.date } : null);
-  if (small) mountPoster(p);
-  else if (p.detect) mountDetectingPlayer(p, key, p.detect);
-  else screen().replaceChildren(frame(p));
+  setNowVod(null);
+  if (mode === 'player' && state === 'live') screen().replaceChildren(frame(channel));
+  else if (mode === 'player') mountCheckingPlayer(channel, key);
+  else mountPoster(channel, mode === 'poster-load');
   renderLive();
 }

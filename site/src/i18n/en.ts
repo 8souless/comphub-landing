@@ -15,9 +15,6 @@ export const en = {
 
   // Live layer at the end of the film
   liveTitle: 'Live on Twitch',
-  statusLive: 'Live now',
-  statusOff: 'Offline',
-  statusUnknown: 'Live status: see the player',
   chSwitch: 'Channel',
   lastTitle: 'Last broadcast',
   openTwitch: 'Open on Twitch',
@@ -111,6 +108,12 @@ export const en = {
   twTitleNone: 'Past matches on Twitch',
   twNoneH: 'Every past broadcast is on Twitch',
   twNoneNote: 'The Last Safe keeps its streamed matches on its Twitch videos page.',
+
+  // --- wave2 ---
+  liveOffTitle: 'Off air. The next match is announced in Discord',
+  liveUnknownTitle: 'Matches stream live on Twitch',
+  liveLoad: 'Load the Twitch player',
+  liveChecking: 'Checking the channel…',
 };
 
 export type Dict = Record<keyof typeof en, string>;

@@ -16,9 +16,6 @@ export const it: Dict = {
 
   // Live layer at the end of the film
   liveTitle: 'In diretta su Twitch',
-  statusLive: 'In diretta ora',
-  statusOff: 'Offline',
-  statusUnknown: 'Stato live: guarda il player',
   chSwitch: 'Canale',
   lastTitle: 'Ultima diretta',
   openTwitch: 'Apri su Twitch',
@@ -112,4 +109,10 @@ export const it: Dict = {
   twTitleNone: 'Le partite passate su Twitch',
   twNoneH: 'Tutte le dirette passate sono su Twitch',
   twNoneNote: 'The Last Safe conserva le partite trasmesse nella pagina dei video del suo canale Twitch.',
+
+  // --- wave2 ---
+  liveOffTitle: 'Non in onda. Il prossimo match viene annunciato su Discord',
+  liveUnknownTitle: 'I match vanno in diretta su Twitch',
+  liveLoad: 'Carica il player di Twitch',
+  liveChecking: 'Controllo del canale…',
 };
