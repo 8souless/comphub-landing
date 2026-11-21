@@ -188,21 +188,22 @@ export const CONFIG: SiteConfig = {
   // JSON: { channels: [{ name, live, title, viewers, lastVod }], tournaments: { upcoming, past }, updatedAt }.
   // If the request fails (e.g. plain static preview), the page quietly keeps its neutral copy and example cards.
   liveApi: '/api/live',
-  // Round-2 cut (48.97 s). Start time in the film (s) of each clean part; see .scratch/comphub-landing-round-2/research/film-cut.md
+  // Stage-2 cut (film-v2, 65.63 s, 1969 frames). Start time in the film (s) of each part; see assets/film/film-v2-table.json
   segments: [
-    { at: 0.0, what: 'doors' },
-    { at: 0.57, what: 'rooftop' }, // S02 2.0s → S05 (hard joins)
-    { at: 13.6, what: 'office' },
-    { at: 18.27, what: 'hajin' }, // S06 2.6s → S08
-    { at: 25.7, what: 'rebirth' }, // S08 island, S09 plant, S10 prison yard + platform
-    { at: 32.8, what: 'zodiac' }, // S11 3.5s → S12
-    { at: 39.33, what: 'desk' }, // S13 → S14 0–1.4s
-    { at: 45.37, what: 'screen' }, // S14 3.7s → S15 2.3s (mascot steps in); the live player sits on this shot's screen
+    { at: 0.0, what: 'doors' }, // S01-doors-v4: doors part on the Operator, chibi on the parapet
+    { at: 2.5, what: 'rooftop' }, // chibi hops off from 5.03 s, the Operator turns (S02-v2, S04)
+    { at: 15.03, what: 'office' }, // S05
+    { at: 19.7, what: 'hajin' }, // S06-v2 from 2.2 s → S07
+    { at: 27.53, what: 'rebirth' }, // S08 island, S09-v3 plant, S10-v3 yard → platform
+    { at: 37.43, what: 'zodiac' }, // S11-v3 from 3.8 s → S12
+    { at: 43.67, what: 'desk' }, // S13-v2 → S14-v2 → S15-v3 → S16-v2: gaming PC, curved monitor, chibi
+    { at: 62.47, what: 'screen' }, // S17-v3, front-on to the curved monitor from 63.4 s; the live player sits on its screen
   ],
-  duration: 48.95, // last usable time in the film (s)
+  duration: 65.6, // last usable time in the film (s)
   // Rect of the in-film screen that holds the Twitch player, in pixels of the 1280×720 film frame on the final shot.
+  // Largest rectangle inside the curved monitor's screen (corners TL 128,165 · TR 716,204 · BR 716,466 · BL 128,486).
   // When a new cut moves the screen, change only these four numbers; the player, poster and labels follow them.
-  screen: { x: 150, y: 162, w: 500, h: 338 },
+  screen: { x: 128, y: 204, w: 588, h: 262 },
 };
 
 /** Lowercased, valid, de-duplicated channel logins; falls back to the default channel. */

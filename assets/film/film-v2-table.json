@@ -1,0 +1,19 @@
+[
+ {"clip":"assets/film/segments/S01-doors-v4/clip.mp4","in":0,"out":151,"join":"start"},
+ {"clip":"assets/film/segments/S02-rooftop-v2/clip.mp4","in":1,"out":151,"join":"hard"},
+ {"clip":"assets/film/segments/S04/clip.mp4","in":1,"out":151,"join":"hard"},
+ {"clip":"assets/film/segments/S05/clip.mp4","in":1,"out":151,"join":"hard"},
+ {"clip":"assets/film/segments/S06-v2/clip.mp4","in":66,"out":151,"join":"xfade"},
+ {"clip":"assets/film/segments/S07/clip.mp4","in":1,"out":151,"join":"hard"},
+ {"clip":"assets/film/segments/S08/clip.mp4","in":1,"out":151,"join":"hard"},
+ {"clip":"assets/film/segments/S09-v3/clip.mp4","in":1,"out":17,"join":"hard"},
+ {"clip":"assets/film/segments/S10-v3/clip.mp4","in":0,"out":151,"join":"xfade"},
+ {"clip":"assets/film/segments/S11-v3/clip.mp4","in":114,"out":151,"join":"xfade"},
+ {"clip":"assets/film/segments/S12/clip.mp4","in":1,"out":151,"join":"hard"},
+ {"clip":"assets/film/segments/S13-v2/clip.mp4","in":1,"out":151,"join":"hard"},
+ {"clip":"assets/film/segments/S14-v2/clip.mp4","in":1,"out":151,"join":"hard"},
+ {"clip":"assets/film/segments/S15-v3/clip.mp4","in":1,"out":124,"join":"hard"},
+ {"clip":"assets/film/segments/S16-v2/clip.mp4","in":0,"out":151,"join":"xfade"},
+ {"clip":"assets/film/segments/S17-v3/clip.mp4","in":1,"out":39,"join":"hard"},
+ {"clip":"assets/film/segments/S17-v3/clip.mp4","in":84,"out":151,"join":"xfade"}
+]

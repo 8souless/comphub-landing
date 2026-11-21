@@ -5,23 +5,26 @@ import { chooseEncode, segmentAt, stillPath, type Viewing } from './film-media';
 import { primeMaps } from './maps';
 
 // Scroll (in vh) → film time (in seconds). Flat runs are holds for reading.
-// Round 3: about half the old scroll (film ends at 595 vh, the screen shot holds 100 vh). Layer data-in/out in the markup follow this map.
+// Stage-2 cut: the film ends at 595 vh and the monitor shot holds 100 vh. Layer data-in/out in the markup follow this map.
 export const KP: readonly (readonly [number, number])[] = [
   [0, 0],
-  [60, 0.9],
-  [110, 3.6],
-  [150, 3.6],
-  [190, 8.6],
-  [230, 13.6],
-  [270, 18.27],
-  [310, 20.7],
-  [350, 25.7],
-  [390, 30.6],
-  [430, 31.9],
-  [470, 34.33],
-  [510, 39.33],
-  [550, 44.33],
-  [595, CONFIG.duration],
+  [60, 2.3], // doors have parted
+  [110, 5.0], // rooftop, chibi on the parapet
+  [150, 5.0], // hold for the tagline
+  [190, 10.03], // chibi hops off, the Operator turns
+  [230, 15.03], // office
+  [270, 19.7], // Hajin
+  [310, 22.53],
+  [350, 27.53], // Rebirth Island
+  [390, 32.53],
+  [430, 34.6],
+  [460, 37.43], // Zodiac
+  [490, 40.5],
+  [510, 43.67], // desk
+  [535, 48.67],
+  [560, 57.43],
+  [580, 62.47], // turn to the monitor
+  [595, CONFIG.duration], // front-on monitor
   [695, CONFIG.duration],
 ];
 const TOTAL_VH = KP[KP.length - 1]![0];
@@ -134,10 +137,12 @@ export function startFilm(hooks: FilmHooks): void {
   const placeBrand = (vh: number) => {
     const natW = brand.offsetWidth,
       natH = brand.offsetHeight;
-    const heroW = Math.min(innerWidth * 0.78, 900),
+    // Hero position: in the clear sky above the Operator's helmet (which tops out near 28% of the frame height),
+    // so the lockup never covers the figure.
+    const heroW = Math.min(innerWidth * 0.56, 640),
       heroScale = heroW / natW;
     const hx = (innerWidth - heroW) / 2,
-      hy = innerHeight * 0.5 - natH * heroScale * 0.62;
+      hy = innerHeight * 0.16 - (natH * heroScale) / 2;
     const r = slot.getBoundingClientRect(),
       dockScale = Math.min(r.width / natW, r.height / natH);
     const dx = r.left,

@@ -71,8 +71,8 @@ describe('scroll → film mapping', () => {
 
   it('interpolates between key points and clamps past the end', () => {
     expect(timeAt(0)).toBe(0);
-    expect(timeAt(30)).toBeCloseTo(0.45);
-    expect(timeAt(130)).toBe(3.6);
+    expect(timeAt(30)).toBeCloseTo(1.15);
+    expect(timeAt(130)).toBe(5.0);
     expect(timeAt(10_000)).toBe(CONFIG.duration);
   });
 

@@ -9,8 +9,8 @@
     },
     {
       "name": "site",
-      "runtimeExecutable": "node",
-      "runtimeArgs": ["site/serve.mjs"],
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "site", "run", "dev", "--", "--port", "5180"],
       "port": 5180
     },
     {

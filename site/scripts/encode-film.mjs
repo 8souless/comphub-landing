@@ -12,7 +12,7 @@
 //
 // Both videos are H.264, no audio, no B-frames, a keyframe every 4 frames (so a scroll seek decodes at most 3 frames)
 // and +faststart (the index sits at the front, so playback and seeking start before the whole file has arrived).
-// Targets: desktop ≲ 25 MB, mobile ≲ 8 MB for a ~49 s cut. If a new cut runs over, raise the CRF by 1 and re-run.
+// Targets: desktop ≲ 25 MB, mobile ≲ 9 MB for a ~66 s cut. If a new cut runs over, raise the CRF by 1 and re-run.
 // Update CONFIG.segments / CONFIG.duration (src/scripts/config.ts) for the new cut BEFORE running, so the stills match.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, renameSync, statSync } from 'node:fs';
@@ -22,8 +22,8 @@ import { stillTime } from '../src/scripts/film-media.ts';
 
 const KEYFRAME_EVERY = 4;
 const ENCODES = {
-  desktop: { file: 'film.mp4', height: 720, crf: 28 },
-  mobile: { file: 'film-mobile.mp4', height: 480, crf: 32 },
+  desktop: { file: 'film.mp4', height: 720, crf: 29 },
+  mobile: { file: 'film-mobile.mp4', height: 480, crf: 33 },
 };
 const STILL_WIDTH = 1280;
 const STILL_QUALITY = 78;
