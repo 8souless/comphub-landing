@@ -39,15 +39,6 @@ const roles: readonly Role[] = [
           Every tournament runs through The Last Safe’s Discord server, from sign-up to the final standings.
         </p>
       </div>
-      <img
-        class="how-guide"
-        src="/media/chibi/chibi-waving.webp"
-        width="268"
-        height="520"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
     </div>
 
     <ol class="route">
@@ -66,28 +57,13 @@ const roles: readonly Role[] = [
 
 <section class="sec partner" id="partner" aria-labelledby="pT">
   <div class="wrap partner-grid">
-    <div class="room" role="img" aria-labelledby="roomAlt">
-      <img
-        src="/media/stills/command-room-960.webp"
-        srcset="/media/stills/command-room-960.webp 960w, /media/stills/command-room-1920.webp 1920w"
-        sizes="(min-width: 960px) 600px, calc(100vw - 32px)"
-        width="1920"
-        height="1080"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-      <span class="sr" id="roomAlt" data-i18n="secRoomAlt">
-        The CompHub Operator in the command room, with the harbour city at dusk behind the window
-      </span>
-    </div>
     <div class="partner-copy">
       <h2 id="pT" data-i18n="secPartnerTitle">
         CompHub × The Last Safe
       </h2>
       <p data-i18n="secPartnerBody">
-        CompHub organises the tournaments. The Last Safe hosts them in its Discord server and streams them on its Twitch
-        channel.
+        CompHub creates the tournaments. The Last Safe runs them on its tournament platform and in its Discord, and
+        streams every match on Twitch.
       </p>
       <dl class="roles">
         {roles.map((r) => (
@@ -105,16 +81,12 @@ const roles: readonly Role[] = [
 </section>
 
 <style>
-  /* How it works: a route of four stops, the chibi waving the team in. */
+  /* How it works: a route of four stops. */
   .how-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: clamp(16px, 4vw, 56px);
     margin-bottom: clamp(36px, 5vw, 64px);
   }
   .how-copy h2 {
-    font-size: clamp(32px, 4.6vw, 60px);
+    font-size: clamp(30px, 4.4vw, 56px);
     line-height: 1;
     letter-spacing: -0.015em;
     text-wrap: balance;
@@ -125,12 +97,6 @@ const roles: readonly Role[] = [
     max-width: 52ch;
     color: var(--mute);
     font-size: 17px;
-  }
-  .how-guide {
-    width: clamp(110px, 13vw, 168px);
-    height: auto;
-    margin-bottom: -8px;
-    filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55));
   }
 
   .route {
@@ -186,29 +152,12 @@ const roles: readonly Role[] = [
     max-width: 34ch;
   }
 
-  /* Partnership: the Operator in the command room beside who does what. */
-  .partner-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: clamp(28px, 5vw, 72px);
-    align-items: center;
-  }
-  .room {
-    margin: 0;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid rgba(25, 211, 255, 0.22);
-    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
-    aspect-ratio: 16 / 10;
-  }
-  .room img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 40%;
+  /* Partnership: who does what. */
+  .partner-copy {
+    max-width: 760px;
   }
   .partner-copy h2 {
-    font-size: clamp(32px, 4.2vw, 54px);
+    font-size: clamp(30px, 4.4vw, 56px);
     line-height: 1;
     letter-spacing: -0.015em;
     text-wrap: balance;
@@ -276,17 +225,8 @@ const roles: readonly Role[] = [
     .stop p {
       max-width: 52ch;
     }
-    .partner-grid {
-      grid-template-columns: 1fr;
-    }
   }
   @media (max-width: 520px) {
-    .how-head {
-      grid-template-columns: minmax(0, 1fr) 96px;
-    }
-    .how-guide {
-      width: 96px;
-    }
     .role {
       grid-template-columns: 1fr;
     }

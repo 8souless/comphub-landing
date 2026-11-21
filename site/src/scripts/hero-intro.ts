@@ -1,6 +1,6 @@
 // The self-opening hero: the door clip plays once on load, the CH split rides the opening doors, and the clip eases to
-// rest on its last frame. #hero[data-state] goes "intro" → "rest"; CSS reveals the lockup, the Operator cut-out and the
-// metadata from there. Data Saver, a page opened scrolled down, a refused autoplay, a load error or a stalled download
+// rest on its last frame. #hero[data-state] goes "intro" → "open" (doors apart: lockup and metadata come up) → "rest"
+// (clip settled: the Operator's cut-out fades in front of the lockup). Data Saver, a page opened scrolled down, a refused autoplay, a load error or a stalled download
 // all go straight to the resting frame, so the hero always ends in the same state.
 // The clip plays under prefers-reduced-motion too: it is the page's opening, runs once, lasts under 5 s (WCAG 2.2.2
 // allows that) and nothing moves after it; under reduced motion only the reveal after it is toned down (CSS).
@@ -95,6 +95,8 @@ export function startHero(): void {
   const follow = () => {
     const t = video.currentTime;
     placeSplit(t);
+    // Once the doors are apart the title and actions come up, so the hero reads within ~3 s; the clip keeps settling.
+    if (t >= SPLIT.to && hero.dataset.state === 'intro') hero.dataset.state = 'open';
     const rate = restRate(t, video.duration || end);
     if (Math.abs(video.playbackRate - rate) > 0.02) video.playbackRate = rate;
   };

@@ -22,6 +22,9 @@ const STANDINGS_URL = /^https:\/\/wzlabs\.it\/tournament\/[a-z0-9-]+$/i;
 
 let tournaments: Tournaments | null = null;
 let filter: CircuitFilter = 'all';
+/** Rows the board shows before "Show all results". */
+const BOARD_ROWS = 5;
+let expanded = false;
 
 function tag(x: Tournament): HTMLSpanElement {
   return el('span', `t-tag ${x.circuit}`, CIRCUIT_NAME[x.circuit]);
@@ -136,7 +139,11 @@ export function renderTournaments(d: Tournaments | null = tournaments): void {
   const up = byCircuit(d ? d.upcoming : [], filter),
     past = byCircuit(d ? d.past : [], filter);
   $('#tNext').replaceChildren(nextUp(up[0], t));
-  $('#tBoard').replaceChildren(...past.map((x) => row(x, t)));
+  $('#tBoard').replaceChildren(...(expanded ? past : past.slice(0, BOARD_ROWS)).map((x) => row(x, t)));
+  const more = $<HTMLButtonElement>('#tMore');
+  more.hidden = past.length <= BOARD_ROWS;
+  more.setAttribute('aria-expanded', String(expanded));
+  more.textContent = expanded ? t.tShowLess : t.tShowAll;
   // The board stays while there is any data, so a filter with nothing in it says so instead of vanishing.
   $('#tPast').hidden = !d || d.past.length === 0;
   $('#tCount').textContent = past.length
@@ -156,6 +163,10 @@ function initFilter(): void {
     buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     renderTournaments();
   };
+  $('#tMore').addEventListener('click', () => {
+    expanded = !expanded;
+    renderTournaments();
+  });
   buttons.forEach((b, i) => {
     b.addEventListener('click', () => select(b));
     b.addEventListener('keydown', (e) => {

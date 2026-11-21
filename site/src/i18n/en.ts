@@ -12,6 +12,8 @@ export const en = {
   // Live status and the monitor section
   liveTitle: 'Live on Twitch',
   lastTitle: 'Last broadcast',
+  twTitle: 'Catch up on the last broadcast',
+  wzBody: 'Patch notes and news from the official Call of Duty blog.',
   openTwitch: 'Open on Twitch',
 
   // Shared links and the dock
@@ -21,7 +23,6 @@ export const en = {
   lang: 'Language',
 
   // Last broadcast (Twitch section)
-  twTitle: 'Missed it? Catch the last broadcast',
   twFollow: 'Follow on Twitch',
   twStatusLive: 'Live now',
   twStatusOff: 'Offline',
@@ -45,7 +46,6 @@ export const en = {
   tCount: '{n} results',
   tNoResults: 'No results yet in this circuit.',
   wzTitle: 'Latest from Warzone',
-  wzBody: 'Patch notes and news, straight from the official Call of Duty blog.',
   wzPatch: 'Patch notes',
   wzNews: 'News',
   wzAll: 'All Warzone news',
@@ -85,10 +85,14 @@ export const en = {
   // Partnership
   secPartnerTitle: 'CompHub × The Last Safe',
   secPartnerBody:
-    'CompHub organises the tournaments. The Last Safe hosts them in its Discord server and streams them on its Twitch channel.',
-  secRoomAlt: 'The CompHub Operator in the command room, with the harbour city at dusk behind the window',
-  secRoleCompHub: 'Organises the tournaments',
-  secRoleTls: 'Hosts them on Discord and streams every match',
+    'CompHub creates the tournaments. The Last Safe runs them on its tournament platform and in its Discord, and streams every match on Twitch.',
+  secRoleCompHub: 'Creates the tournaments',
+  secRoleTls: 'Runs them and streams every match',
+  metaDesc:
+    'CompHub creates competitive Call of Duty: Warzone tournaments. The Last Safe runs them in its Discord and streams every match on Twitch.',
+  ogDesc: 'Competitive Warzone tournaments, run by The Last Safe and streamed on Twitch.',
+  tShowAll: 'Show all results',
+  tShowLess: 'Show fewer',
 
   // Call to action and player hub
   secCtaTitle: 'Play in the next one, or watch it live',
@@ -109,9 +113,6 @@ export const en = {
   skipT: 'Skip to tournaments',
   h1: 'CompHub, competitive Call of Duty: Warzone tournaments',
   metaTitle: 'CompHub · Competitive Warzone tournaments',
-  metaDesc:
-    'CompHub organises competitive Call of Duty: Warzone tournaments. The Last Safe hosts them in its Discord and streams them on Twitch.',
-  ogDesc: 'Competitive Warzone tournaments, hosted in The Last Safe’s Discord and streamed on Twitch.',
   newTab: '(opens in a new tab)',
   twTitleNone: 'Past matches on Twitch',
   twNoneH: 'Every past broadcast is on Twitch',

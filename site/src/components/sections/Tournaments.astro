@@ -55,6 +55,9 @@ const circuits = [
         <p class="t-count" id="tCount" role="status"></p>
       </div>
       <ol class="t-board" id="tBoard"></ol>
+      <button class="t-more" id="tMore" type="button" aria-controls="tBoard" aria-expanded="false" hidden>
+        Show all results
+      </button>
     </div>
 
     <p class="t-source" id="tSource" hidden>
@@ -184,7 +187,7 @@ const circuits = [
     justify-items: start;
   }
   .tourneys :global(.t-next h3) {
-    font-size: clamp(26px, 3.4vw, 44px);
+    font-size: clamp(22px, 2.4vw, 32px);
     line-height: 1.02;
     letter-spacing: -0.01em;
     text-wrap: balance;
@@ -394,6 +397,29 @@ const circuits = [
     outline-offset: 3px;
   }
 
+  .t-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 16px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    color: var(--ink);
+    font: 600 13px/1 var(--head);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .t-more:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .t-more:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+  }
   .t-source {
     margin: 18px 0 0;
     font-size: 13px;

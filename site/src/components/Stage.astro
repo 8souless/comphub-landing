@@ -5,8 +5,9 @@
 //
 // Every picture layer shares one 16:9 frame scaled to cover the viewport, and is placed in percentages of the
 // 1280×720 film frame (CONFIG.intro), so the lockup and the cut-out line up with the video at every size.
-// States on #hero (data-state): "intro" while the clip plays, "rest" once it has stopped (or straight away under
-// reduced motion, Data Saver or a playback failure).
+// States on #hero (data-state): "intro" while the doors open, "open" once they are apart (lockup and metadata come up),
+// "rest" once the clip has stopped and the cut-out fades in (or straight away under Data Saver, on a page opened
+// scrolled down, or when playback fails).
 import { CONFIG } from '../scripts/config';
 import HeroLayers from './HeroLayers.astro';
 import Split from './Split.astro';
@@ -38,6 +39,11 @@ const lockupStyle = `left:${pct(intro.lockup.x, FRAME_W)};top:${pct(intro.lockup
       disableRemotePlayback
     ></video>
     <picture class="lockup" style={lockupStyle}>
+      <!-- Hidden on near-square and portrait screens: a 1 px stand-in there, so the real file is never fetched. -->
+      <source
+        media="(max-aspect-ratio: 11/10)"
+        srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+      />
       <source
         srcset="/media/brand/lockup.webp 720w, /media/brand/lockup@2x.webp 1440w, /media/brand/lockup@3x.webp 1853w"
         sizes="calc(max(100vw, 100svh * 1.7778) * 0.578)"
@@ -45,13 +51,23 @@ const lockupStyle = `left:${pct(intro.lockup.x, FRAME_W)};top:${pct(intro.lockup
       />
       <img src="/media/brand/lockup.png" alt="" width="720" height="174" decoding="async" />
     </picture>
-    <img class="matte" style={matteStyle} src={intro.matte} alt="" width={m.w} height={m.h} decoding="async" />
+    <picture>
+      <source
+        media="(max-aspect-ratio: 11/10)"
+        srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+      />
+      <img class="matte" style={matteStyle} src={intro.matte} alt="" width={m.w} height={m.h} decoding="async" />
+    </picture>
   </div>
   <div class="shade" aria-hidden="true"></div>
   <Split />
 
   <!-- Near-square and portrait screens crop the frame's sides away, so the lockup sits on its own above the head. -->
   <picture class="lockup-solo" aria-hidden="true">
+    <source
+      media="(min-aspect-ratio: 1101/1000)"
+      srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+    />
     <source
       srcset="/media/brand/lockup.webp 720w, /media/brand/lockup@2x.webp 1440w, /media/brand/lockup@3x.webp 1853w"
       sizes="min(76vw, 420px)"
@@ -111,16 +127,18 @@ const lockupStyle = `left:${pct(intro.lockup.x, FRAME_W)};top:${pct(intro.lockup
     height: auto;
     filter: drop-shadow(0 6px 28px rgba(0, 0, 0, 0.45));
   }
+  /* The Operator's cut-out fades in front of the lockup once the camera has settled on the frame it was cut from. */
   .matte {
     max-width: none;
     height: auto;
-    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.45s ease-out;
   }
   .hero[data-state='rest'] .matte {
-    visibility: visible;
+    opacity: 1;
   }
 
-  /* The lockup rises out of a soft blur into the sky once the clip has come to rest. */
+  /* The lockup rises out of a soft blur into the sky once the doors are apart (data-state open, then rest). */
   .lockup,
   .lockup-solo {
     opacity: 0;
@@ -133,12 +151,11 @@ const lockupStyle = `left:${pct(intro.lockup.x, FRAME_W)};top:${pct(intro.lockup
   .lockup {
     transform: translateY(6%);
   }
-  .hero[data-state='rest'] .lockup,
-  .hero[data-state='rest'] .lockup-solo {
+  .hero:is([data-state='open'], [data-state='rest']) :is(.lockup, .lockup-solo) {
     opacity: 1;
     filter: none;
   }
-  .hero[data-state='rest'] .lockup {
+  .hero:is([data-state='open'], [data-state='rest']) .lockup {
     transform: none;
   }
 
@@ -181,7 +198,7 @@ const lockupStyle = `left:${pct(intro.lockup.x, FRAME_W)};top:${pct(intro.lockup
       height: auto;
       filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.5));
     }
-    .hero[data-state='rest'] .lockup-solo {
+    .hero:is([data-state='open'], [data-state='rest']) .lockup-solo {
       transform: translate(-50%, 0);
     }
   }

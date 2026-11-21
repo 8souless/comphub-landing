@@ -95,7 +95,7 @@ const twitchPath =
     padding-block: clamp(72px, 9vw, 128px);
     background:
       radial-gradient(50% 60% at 50% 18%, rgba(25, 211, 255, 0.12), transparent 70%),
-      linear-gradient(180deg, var(--ground), var(--bg));
+      linear-gradient(180deg, var(--ground), var(--ground));
   }
   .cta-inner {
     display: flex;
@@ -124,10 +124,9 @@ const twitchPath =
   }
 
   .cta h2 {
-    font-size: clamp(36px, 6vw, 80px);
+    font-size: clamp(36px, 5.6vw, 72px);
     line-height: 0.98;
     letter-spacing: -0.02em;
-    text-transform: uppercase;
     text-wrap: balance;
     max-width: 16ch;
   }
@@ -149,10 +148,10 @@ const twitchPath =
 
   /* 3D key: a darker base under a raised cap; the cap rises on hover and presses down on click. */
   .btn3d {
-    --cap: var(--cyan);
-    --base: var(--cyan-deep);
-    --on: #021018;
-    --sub: rgba(2, 16, 24, 0.86); /* ≥ 8:1 on the cyan cap */
+    --cap: var(--pearl);
+    --base: #8ea4b0;
+    --on: #061019;
+    --sub: rgba(6, 16, 25, 0.86); /* ≥ 11:1 on the pearl cap */
     display: block;
     border-radius: 14px;
     background: var(--base);
@@ -160,11 +159,18 @@ const twitchPath =
     text-decoration: none;
     box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.7);
   }
+  .btn3d.discord:hover {
+    --cap: var(--cyan);
+    --base: var(--cyan-deep);
+  }
   .btn3d.twitch {
-    --cap: var(--ink);
-    --base: #8ea4b0;
-    --on: #061019;
-    --sub: rgba(6, 16, 25, 0.86); /* ≥ 11:1 on the pearl cap */
+    --cap: #1c2730;
+    --base: #0b1117;
+    --on: var(--pearl);
+    --sub: rgba(244, 247, 249, 0.78); /* ≥ 9:1 on the dark cap */
+  }
+  .btn3d.twitch:hover {
+    --cap: #26343e;
   }
   .btn3d .cap {
     display: flex;
@@ -187,9 +193,8 @@ const twitchPath =
     gap: 5px;
   }
   .btn3d .face {
-    font: 700 16px/1.1 var(--head);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 700 17px/1.1 var(--head);
+    letter-spacing: 0.02em;
   }
   .btn3d .sub {
     font-size: 13px;

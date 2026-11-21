@@ -58,7 +58,7 @@ We'll know we're right when **clicks from the page to tournament pages and to Th
 | 2 | Tournament hub | TLS and Beru Scrims tournaments, upcoming and recent, each linking out, branded as The Last Safe | done | `.claude/plans/comphub-tournament-hub.plan.md` |
 | 3 | The Last Safe on the monitor | Last broadcast playing convincingly inside the curved monitor, plus live status and follow action | done | `.claude/plans/comphub-tls-monitor.plan.md` |
 | 4 | Warzone updates | Current official Warzone headlines with source links | done | `.claude/plans/comphub-warzone-updates.plan.md` |
-| 5 | Copy and polish | Humanized copy in five languages; apple-design review passed; performance and accessibility targets met | pending | — |
+| 5 | Copy and polish | Humanized copy in five languages; apple-design review passed; performance and accessibility targets met | done | — |
 
 ## Open Questions
 - [x] **How do teams enter a TLS or Beru Scrims tournament?** Resolved (user, 2026-11-21): the page sends them to **The Last Safe's Discord** to find out more and enter, and the **streams playing** on the page are the hook. Discord is the main call to action; following on Twitch is the second.
@@ -79,4 +79,4 @@ We'll know we're right when **clicks from the page to tournament pages and to Th
 | Heavy motion hurts phones and accessibility | Medium | Medium | Performance budget and reduced-motion behaviour as acceptance criteria |
 
 ---
-*Status: DRAFT — requirements only. Implementation planning pending via /plan.*
+*Status: all five milestones built (2026-11-21); open questions above remain for launch.*

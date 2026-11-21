@@ -11,6 +11,8 @@ export const es: Dict = {
   // Live status and the monitor section
   liveTitle: 'En directo en Twitch',
   lastTitle: 'Última emisión',
+  twTitle: 'Ponte al día con la última emisión',
+  wzBody: 'Notas del parche y noticias del blog oficial de Call of Duty.',
   openTwitch: 'Abrir en Twitch',
 
   // Shared links and the dock
@@ -20,7 +22,6 @@ export const es: Dict = {
   lang: 'Idioma',
 
   // Last broadcast (Twitch section)
-  twTitle: '¿Te lo perdiste? Mira la última emisión',
   twFollow: 'Seguir en Twitch',
   twStatusLive: 'En directo',
   twStatusOff: 'Desconectado',
@@ -44,7 +45,6 @@ export const es: Dict = {
   tCount: '{n} resultados',
   tNoResults: 'Todavía no hay resultados en este circuito.',
   wzTitle: 'Lo último de Warzone',
-  wzBody: 'Notas del parche y noticias, directamente del blog oficial de Call of Duty.',
   wzPatch: 'Notas del parche',
   wzNews: 'Noticias',
   wzAll: 'Todas las noticias de Warzone',
@@ -87,10 +87,14 @@ export const es: Dict = {
   // Partnership
   secPartnerTitle: 'CompHub × The Last Safe',
   secPartnerBody:
-    'CompHub organiza los torneos. The Last Safe los aloja en su servidor de Discord y los retransmite en su canal de Twitch.',
-  secRoomAlt: 'El Operator de CompHub en la sala de mando, con la ciudad portuaria al atardecer tras el ventanal',
-  secRoleCompHub: 'Organiza los torneos',
-  secRoleTls: 'Los aloja en Discord y retransmite cada partida',
+    'CompHub crea los torneos. The Last Safe los gestiona en su plataforma de torneos y en su Discord, y retransmite cada partida en Twitch.',
+  secRoleCompHub: 'Crea los torneos',
+  secRoleTls: 'Los gestiona y retransmite cada partida',
+  metaDesc:
+    'CompHub crea torneos competitivos de Call of Duty: Warzone. The Last Safe los gestiona en su Discord y retransmite cada partida en Twitch.',
+  ogDesc: 'Torneos competitivos de Warzone, gestionados por The Last Safe y retransmitidos en Twitch.',
+  tShowAll: 'Ver todos los resultados',
+  tShowLess: 'Ver menos',
 
   // Call to action and player hub
   secCtaTitle: 'Juega el próximo torneo o míralo en directo',
@@ -111,9 +115,6 @@ export const es: Dict = {
   skipT: 'Ir a los torneos',
   h1: 'CompHub, torneos competitivos de Call of Duty: Warzone',
   metaTitle: 'CompHub · Torneos competitivos de Warzone',
-  metaDesc:
-    'CompHub organiza torneos competitivos de Call of Duty: Warzone. The Last Safe los aloja en su Discord y los retransmite en Twitch.',
-  ogDesc: 'Torneos competitivos de Warzone, alojados en el Discord de The Last Safe y retransmitidos en Twitch.',
   newTab: '(se abre en una pestaña nueva)',
   twTitleNone: 'Partidas anteriores en Twitch',
   twNoneH: 'Todas las emisiones anteriores están en Twitch',

@@ -40,8 +40,7 @@ export function initMonitor(): void {
     inside = playsInside(quadWidth(CONFIG.monitor.quad, fit.scale));
     scene.dataset.inside = String(inside);
   };
-  new ResizeObserver(layout).observe(scene);
-  layout();
+  new ResizeObserver(layout).observe(scene); // its first callback does the initial layout
 
   new IntersectionObserver(
     ([entry], io) => {

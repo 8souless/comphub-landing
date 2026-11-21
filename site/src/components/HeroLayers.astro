@@ -1,6 +1,6 @@
 ---
 // Hero metadata: what the page is, who hosts it, the two circuits, and the two actions (Discord first, Twitch second).
-// It fades up in a short stagger once #hero reaches data-state="rest" (each item's --i sets its delay).
+// It fades up in a short stagger once the doors are apart (#hero data-state open, then rest; --i sets each delay).
 // Sits on the floor of the frame under the .shade scrim, so the type reads at 4.5:1 or better on any frame.
 // Circuit names are proper nouns: the same in every language.
 ---
@@ -80,7 +80,7 @@
     transition-delay: calc(0.35s + var(--i) * 0.08s);
   }
   /* Keyboard focus during the clip shows the layer at once, so focus never lands on something invisible. */
-  :global(#hero[data-state='rest']) :is(.kick, .host, .circuits, .actions, .next),
+  :global(#hero:is([data-state='open'], [data-state='rest'])) :is(.kick, .host, .circuits, .actions, .next),
   .meta:focus-within :is(.kick, .host, .circuits, .actions),
   .next:focus-visible {
     opacity: 1;
