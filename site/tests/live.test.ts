@@ -400,6 +400,6 @@ describe('GET /api/live', () => {
     expect(res.headers.get('content-type')).toBe('application/json; charset=utf-8');
     expect(res.headers.get('cache-control')).toBe('s-maxage=60, stale-while-revalidate=300');
     const body = await res.json();
-    expect(Object.keys(body).sort()).toEqual(['channels', 'tournaments', 'updatedAt']);
+    expect(Object.keys(body).sort()).toEqual(['channels', 'news', 'tournaments', 'updatedAt']);
   });
 });

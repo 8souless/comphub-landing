@@ -8,10 +8,12 @@ import { startHero } from './hero-intro';
 import { applyTexts, pickLang, rememberLang } from './i18n';
 import { fetchLive, renderLive } from './live';
 import { renderTournaments } from './tournaments';
+import { renderUpdates } from './updates';
 
 function applyLang(l: Lang): void {
   applyTexts(l);
   renderTournaments();
+  renderUpdates();
   renderLive();
 }
 

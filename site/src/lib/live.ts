@@ -1,10 +1,12 @@
-// Server logic for GET /api/live: live Twitch status + last broadcast, and WZLabs tournaments, as one small JSON.
+// Server logic for GET /api/live: live Twitch status + last broadcast, the tournament platform's events and the
+// newest official Warzone headlines (src/lib/warzone-news.ts), as one small JSON.
 // Uses global fetch only. Every upstream call times out after ~5 s; a failing source gives partial data, never a failed response.
 //
 // Env (set in the Vercel dashboard, never in these files):
 //   TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET  optional. Missing = channels come back with live: null, no error.
 //   TWITCH_CHANNELS                         optional, comma-separated logins. Default: thelastsafe.
 import type { ChannelStatus, Circuit, LiveResponse, TopTeam, Tournament, Tournaments } from './live-types';
+import { warzoneNews } from './warzone-news';
 
 export type Env = Record<string, string | undefined>;
 
@@ -319,15 +321,17 @@ async function tournaments(): Promise<Tournaments> {
 }
 
 export async function buildLive(env: Env = process.env): Promise<LiveResponse> {
-  const [channels, tours] = await Promise.all([
+  const [channels, tours, news] = await Promise.all([
     twitch(env).catch(() => blankChannels(env)),
     tournaments().catch(() => ({ upcoming: [], past: [] })),
+    warzoneNews().catch(() => []),
   ]);
-  return { channels, tournaments: tours, updatedAt: new Date().toISOString() };
+  return { channels, tournaments: tours, news, updatedAt: new Date().toISOString() };
 }
 
 export const emptyLive = (): LiveResponse => ({
   channels: [],
   tournaments: { upcoming: [], past: [] },
+  news: [],
   updatedAt: new Date().toISOString(),
 });

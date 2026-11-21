@@ -57,13 +57,13 @@ We'll know we're right when **clicks from the page to tournament pages and to Th
 | 1 | Auto-reveal hero | Doors open on load and settle on the hero with editorial type; film scrub and map bands gone | done (60e1d87) | `.claude/plans/comphub-tournament-page.plan.md` |
 | 2 | Tournament hub | TLS and Beru Scrims tournaments, upcoming and recent, each linking out, branded as The Last Safe | done | `.claude/plans/comphub-tournament-hub.plan.md` |
 | 3 | The Last Safe on the monitor | Last broadcast playing convincingly inside the curved monitor, plus live status and follow action | done | `.claude/plans/comphub-tls-monitor.plan.md` |
-| 4 | Warzone updates | Current official Warzone headlines with source links | pending | — |
+| 4 | Warzone updates | Current official Warzone headlines with source links | done | `.claude/plans/comphub-warzone-updates.plan.md` |
 | 5 | Copy and polish | Humanized copy in five languages; apple-design review passed; performance and accessibility targets met | pending | — |
 
 ## Open Questions
 - [x] **How do teams enter a TLS or Beru Scrims tournament?** Resolved (user, 2026-11-21): the page sends them to **The Last Safe's Discord** to find out more and enter, and the **streams playing** on the page are the hook. Discord is the main call to action; following on Twitch is the second.
 - [x] **Tournament links:** Resolved (user, 2026-11-21): each event links out to its standings page, labelled "Standings"; the provider is never named in page text.
-- [ ] **Source for "latest Warzone updates":** auto-pulled official news and patch notes, or a hand-curated list? Is an official feed reachable server-side and allowed to be shown as headlines with links?
+- [x] **Source for "latest Warzone updates":** Resolved (user, 2026-11-21): auto-pulled on the server from the official Warzone blog listing (robots.txt allows it; no feed exists), headline + date + link only, with a hand-edited fallback list; placed after the tournaments.
 - [ ] **Data use:** the tournament data has no published terms. Do we have the provider's OK to show it?
 - [x] **"Subscribe":** Resolved (user, 2026-11-21): joining The Last Safe's Discord to find out more, with the streams on the page. No new notification feature.
 - [ ] **Hero wordmark:** "COMPHUB", or a tournament word, as the giant display word?

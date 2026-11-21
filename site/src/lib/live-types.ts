@@ -56,8 +56,22 @@ export interface Tournaments {
   past: Tournament[];
 }
 
+export type NewsKind = 'patch' | 'news';
+
+/** One official Warzone headline: shown as text, linking to the official article. */
+export interface NewsItem {
+  title: string;
+  /** Publication day, YYYY-MM-DD. */
+  date: string;
+  kind: NewsKind;
+  /** https://www.callofduty.com/blog/… or /patchnotes/… */
+  url: string;
+}
+
 export interface LiveResponse {
   channels: ChannelStatus[];
   tournaments: Tournaments;
+  /** Newest official Warzone headlines; [] when the source cannot be read (the page then uses its own list). */
+  news: NewsItem[];
   updatedAt: string;
 }

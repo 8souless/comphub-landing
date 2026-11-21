@@ -1,10 +1,12 @@
 // Live status and last broadcast from /api/live, for The Last Safe's channel (the first in CONFIG.channels).
-// Feeds the monitor section (src/scripts/last-broadcast.ts) and the tournament board (src/scripts/tournaments.ts).
+// Feeds the monitor section (src/scripts/last-broadcast.ts), the tournament board (src/scripts/tournaments.ts) and the
+// Warzone updates (src/scripts/updates.ts).
 import type { ChannelStatus, LiveResponse } from '../lib/live-types';
 import { CONFIG, mainChannel } from './config';
 import { renderLastBroadcast } from './last-broadcast';
 import { liveStateOf } from './live-screen';
 import { takeTournaments } from './tournaments';
+import { takeNews } from './updates';
 
 let liveData: Partial<LiveResponse> | null = null;
 
@@ -23,6 +25,7 @@ function takeLive(d: unknown): void {
   if (!d || typeof d !== 'object') return;
   liveData = d as Partial<LiveResponse>;
   takeTournaments(liveData.tournaments);
+  takeNews(liveData.news);
   renderLive();
 }
 

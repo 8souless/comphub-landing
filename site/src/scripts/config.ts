@@ -1,5 +1,6 @@
 // Settings you may edit. Everything the page's client scripts are configured with lives here.
 import type { FilmSources } from './film-media';
+import type { NewsItem } from '../lib/live-types';
 import type { Quad } from './screen-quad';
 
 export interface ScreenRect {
@@ -32,6 +33,7 @@ export interface SiteConfig {
   intro: HeroIntro;
   liveApi: string;
   monitor: Monitor;
+  newsFallback: readonly NewsItem[];
 }
 
 /** The desk scene: the plate, and the monitor panel the broadcast is projected onto. */
@@ -72,6 +74,28 @@ export const CONFIG: SiteConfig = {
   liveApi: '/api/live',
   // The Last Safe on the monitor: the broadcast is projected onto the curved monitor's panel in the film's last frame.
   // Corners measured on the plate's grey panel; if a new cut moves the monitor, measure again and change only these.
+  // Warzone updates: /api/live reads the newest headlines from the official Warzone blog. This list is shown only when
+  // it cannot (static preview, the source is down or changed). Keep it short and real; links must be callofduty.com.
+  newsFallback: [
+    {
+      title: 'Call of Duty: Warzone Season 1 Patch Notes',
+      date: '2026-11-16',
+      kind: 'patch',
+      url: 'https://www.callofduty.com/patchnotes/2026/11/call-of-duty-mw4-warzone-season-1-patch-notes',
+    },
+    {
+      title: 'Call of Duty: Warzone Season 1: Full Intel',
+      date: '2026-11-02',
+      kind: 'news',
+      url: 'https://www.callofduty.com/blog/2026/11/call-of-duty-modern-warfare-4-warzone-season-1',
+    },
+    {
+      title: 'Modern Warfare 4 Season 1: Full Intel',
+      date: '2026-10-28',
+      kind: 'news',
+      url: 'https://www.callofduty.com/blog/2026/10/call-of-duty-modern-warfare-4-warzone-season-1-announcement',
+    },
+  ],
   monitor: {
     plate: '/media/desk/desk.webp',
     quad: [
