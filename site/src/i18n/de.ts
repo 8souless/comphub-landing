@@ -8,9 +8,8 @@ export const de: Dict = {
   heroJoin: 'The Last Safe auf Discord beitreten',
   heroNext: 'Zu den Turnieren',
 
-  // Live layer at the end of the film
+  // Live status and the monitor section
   liveTitle: 'Live auf Twitch',
-  chSwitch: 'Kanal',
   lastTitle: 'Letzte Übertragung',
   openTwitch: 'Auf Twitch öffnen',
 
@@ -22,17 +21,19 @@ export const de: Dict = {
 
   // Last broadcast (Twitch section)
   twTitle: 'Verpasst? Sieh dir die letzte Übertragung an',
+  twFollow: 'Auf Twitch folgen',
+  twStatusLive: 'Jetzt live',
+  twStatusOff: 'Offline',
+  twWatchLive: 'Hier live ansehen',
+  twClose: 'Player schließen',
   twWhenB:
-    'Turniere laufen live auf dem Kanal von The Last Safe. Folge dem Kanal auf Twitch, um benachrichtigt zu werden, wenn ein Match live geht.',
-  twLiveNow: 'The Last Safe ist gerade live.',
-  twLiveGo: 'Im Player weiter oben ansehen',
+    'The Last Safe richtet die Turniere von CompHub aus und streamt jedes Match auf seinem Twitch-Kanal. Folge ihm, um benachrichtigt zu werden, wenn das nächste live geht.',
   twPlayer: 'Twitch-Player',
   twPlay: 'Hier abspielen',
   twReplay: 'Wiederholung',
   twReplayTitle: 'Eine Wiederholung vom Kanal von The Last Safe',
   twDateL: 'Gestreamt',
   twLengthL: 'Länge',
-  twChannelL: 'Kanal',
   allVideos: 'Alle Videos auf Twitch',
 
   // Tournaments
@@ -112,8 +113,4 @@ export const de: Dict = {
   twNoneNote: 'The Last Safe hebt seine gestreamten Matches auf der Videoseite seines Twitch-Kanals auf.',
 
   // --- wave2 ---
-  liveOffTitle: 'Gerade nicht live. Das nächste Match wird im Discord angekündigt',
-  liveUnknownTitle: 'Die Matches laufen live auf Twitch',
-  liveLoad: 'Twitch-Player laden',
-  liveChecking: 'Kanal wird geprüft…',
 };

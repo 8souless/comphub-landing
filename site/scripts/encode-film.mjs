@@ -9,6 +9,8 @@
 //   intro.mp4          the door opening, 0 → CONFIG.intro.end s, 1280×720
 //   intro-mobile.mp4   the same at 854×480, for phones, Data Saver and slow connections
 //   hold.webp          the clip's last frame, 1280×720: the hero rests on it, and reduced motion shows only it
+//   ../desk/desk.webp  the cut's very last frame (front-on desk), 1280×720: the plate the broadcast is projected on;
+//                      if a new cut changes it, measure the panel corners again for CONFIG.monitor.quad
 //
 // Both videos are H.264, no audio, +faststart (playback starts before the whole file has arrived).
 // Targets: intro ≲ 2 MB, intro-mobile ≲ 1 MB. If a new cut runs over, raise the CRF by 1 and re-run.
@@ -28,7 +30,7 @@ const HOLD_QUALITY = 84;
 const LAST_FRAME = Math.round(CONFIG.intro.end * FPS) - 1;
 
 function parseArgs(argv) {
-  const args = { input: '', out: 'public/media/hero', only: ['hold', 'mobile', 'desktop'] };
+  const args = { input: '', out: 'public/media/hero', only: ['hold', 'desk', 'mobile', 'desktop'] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--out') args.out = argv[++i] ?? args.out;
@@ -75,15 +77,29 @@ function extractHold(input, outDir) {
   console.log(`hold.webp (frame ${LAST_FRAME}, ${(LAST_FRAME / FPS).toFixed(2)} s): ${size(target)}`);
 }
 
+function extractDesk(input, outDir) {
+  const dir = join(outDir, '..', 'desk');
+  mkdirSync(dir, { recursive: true });
+  const target = join(dir, 'desk.webp');
+  // prettier-ignore
+  ffmpeg([
+    '-sseof', '-0.05', '-i', input, '-frames:v', '1',
+    '-c:v', 'libwebp', '-quality', String(HOLD_QUALITY),
+    target,
+  ]);
+  console.log(`desk/desk.webp (last frame): ${size(target)}`);
+}
+
 const { input, out, only } = parseArgs(process.argv.slice(2));
 if (!input || !existsSync(input)) {
   console.error(
-    'Usage: node scripts/encode-film.mjs <master.mp4> [--out public/media/hero] [--only hold,mobile,desktop]',
+    'Usage: node scripts/encode-film.mjs <master.mp4> [--out public/media/hero] [--only hold,desk,mobile,desktop]',
   );
   process.exit(1);
 }
 const outDir = resolve(out);
 mkdirSync(outDir, { recursive: true });
 if (only.includes('hold')) extractHold(input, outDir);
+if (only.includes('desk')) extractDesk(input, outDir);
 if (only.includes('mobile')) encodeVideo(input, outDir, ENCODES.mobile);
 if (only.includes('desktop')) encodeVideo(input, outDir, ENCODES.desktop);

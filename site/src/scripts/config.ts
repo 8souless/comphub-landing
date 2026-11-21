@@ -1,5 +1,6 @@
 // Settings you may edit. Everything the page's client scripts are configured with lives here.
 import type { FilmSources } from './film-media';
+import type { Quad } from './screen-quad';
 
 export interface ScreenRect {
   x: number;
@@ -30,7 +31,17 @@ export interface SiteConfig {
   fallbackVod: string;
   intro: HeroIntro;
   liveApi: string;
-  screen: ScreenRect;
+  monitor: Monitor;
+}
+
+/** The desk scene: the plate, and the monitor panel the broadcast is projected onto. */
+export interface Monitor {
+  /** The film's last frame (1280×720), made by scripts/encode-film.mjs. */
+  plate: string;
+  /** The panel's corners in plate pixels: top left, top right, bottom right, bottom left. */
+  quad: Quad;
+  /** The point kept nearest the middle when the plate is cropped (narrow screens): the monitor's centre. */
+  focus: { x: number; y: number };
 }
 
 /** Twitch login names: 3–25 lowercase letters, digits or underscores. */
@@ -39,9 +50,7 @@ export const DEFAULT_CHANNEL = 'thelastsafe';
 
 export const CONFIG: SiteConfig = {
   discord: 'https://discord.com/invite/PmqbyY7yVA', // The Last Safe's Discord invite. Empty = button shows "coming soon".
-  // Twitch logins shown in the channel switcher; the first one is the default.
-  // WZLabs' own Twitch channel name is still unconfirmed: add it here (and to TWITCH_CHANNELS on Vercel) once known.
-  // Channels listed in TWITCH_CHANNELS are added to the switcher automatically too.
+  // Twitch logins; the first one is the channel shown on the monitor (The Last Safe).
   channels: ['thelastsafe'],
   // Manual fallback: a Twitch VOD id (digits only, e.g. '2301234567') to play on the default channel when it is offline
   // and /api/live has no Twitch keys. Empty = Twitch's own offline screen. With keys, the last broadcast is found automatically.
@@ -61,11 +70,18 @@ export const CONFIG: SiteConfig = {
   // JSON: { channels: [{ name, live, title, viewers, lastVod }], tournaments: { upcoming, past }, updatedAt }.
   // If the request fails (e.g. plain static preview), the page quietly keeps its neutral copy and example cards.
   liveApi: '/api/live',
-  // Parked until milestone 3 (the last broadcast inside the monitor): rect of the in-film screen on the desk shot,
-  // in pixels of the 1280×720 film frame.
-  // Largest rectangle inside the curved monitor's screen (corners TL 128,165 · TR 716,204 · BR 716,466 · BL 128,486).
-  // When a new cut moves the screen, change only these four numbers; the player, poster and labels follow them.
-  screen: { x: 128, y: 204, w: 588, h: 262 },
+  // The Last Safe on the monitor: the broadcast is projected onto the curved monitor's panel in the film's last frame.
+  // Corners measured on the plate's grey panel; if a new cut moves the monitor, measure again and change only these.
+  monitor: {
+    plate: '/media/desk/desk.webp',
+    quad: [
+      [128, 165],
+      [716, 206],
+      [716, 464],
+      [129, 486],
+    ],
+    focus: { x: 422, y: 330 },
+  },
 };
 
 /** Lowercased, valid, de-duplicated channel logins; falls back to the default channel. */

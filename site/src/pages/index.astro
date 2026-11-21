@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Dock from '../components/Dock.astro';
-import LiveLayer from '../components/LiveLayer.astro';
 import Stage from '../components/Stage.astro';
 import Cta from '../components/sections/Cta.astro';
 import Footer from '../components/sections/Footer.astro';
@@ -18,14 +17,6 @@ import Twitch from '../components/sections/Twitch.astro';
 
   <main id="top">
     <Stage />
-
-    <!--
-      Parked until milestone 3 rebuilds the last broadcast inside the desk monitor. Kept in the markup (hidden) so the
-      live status scripts keep their targets; nothing in it is shown or focusable.
-    -->
-    <div hidden>
-      <LiveLayer />
-    </div>
 
     <div id="after">
       <Tournaments />

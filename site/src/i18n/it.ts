@@ -8,9 +8,8 @@ export const it: Dict = {
   heroJoin: 'Entra nel Discord di The Last Safe',
   heroNext: 'Vedi i tornei',
 
-  // Live layer at the end of the film
+  // Live status and the monitor section
   liveTitle: 'In diretta su Twitch',
-  chSwitch: 'Canale',
   lastTitle: 'Ultima diretta',
   openTwitch: 'Apri su Twitch',
 
@@ -22,17 +21,19 @@ export const it: Dict = {
 
   // Last broadcast (Twitch section)
   twTitle: 'Te la sei persa? Guarda l’ultima diretta',
+  twFollow: 'Segui su Twitch',
+  twStatusLive: 'In diretta ora',
+  twStatusOff: 'Offline',
+  twWatchLive: 'Guarda in diretta qui',
+  twClose: 'Chiudi il player',
   twWhenB:
-    'I tornei sono in diretta sul canale di The Last Safe. Segui il canale su Twitch per ricevere una notifica quando una partita va in diretta.',
-  twLiveNow: 'The Last Safe è in diretta adesso.',
-  twLiveGo: 'Guarda nel player qui sopra',
+    'The Last Safe gestisce i tornei di CompHub e trasmette ogni partita sul suo canale Twitch. Seguilo per ricevere un avviso quando parte la prossima.',
   twPlayer: 'Player di Twitch',
   twPlay: 'Riproduci qui',
   twReplay: 'Replica',
   twReplayTitle: 'Una replica dal canale di The Last Safe',
   twDateL: 'Trasmessa',
   twLengthL: 'Durata',
-  twChannelL: 'Canale',
   allVideos: 'Tutti i video su Twitch',
 
   // Tournaments
@@ -112,8 +113,4 @@ export const it: Dict = {
   twNoneNote: 'The Last Safe conserva le partite trasmesse nella pagina dei video del suo canale Twitch.',
 
   // --- wave2 ---
-  liveOffTitle: 'Non in onda. Il prossimo match viene annunciato su Discord',
-  liveUnknownTitle: 'I match vanno in diretta su Twitch',
-  liveLoad: 'Carica il player di Twitch',
-  liveChecking: 'Controllo del canale…',
 };

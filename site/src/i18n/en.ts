@@ -9,9 +9,8 @@ export const en = {
   heroJoin: 'Join The Last Safe on Discord',
   heroNext: 'See the tournaments',
 
-  // Live layer at the end of the film
+  // Live status and the monitor section
   liveTitle: 'Live on Twitch',
-  chSwitch: 'Channel',
   lastTitle: 'Last broadcast',
   openTwitch: 'Open on Twitch',
 
@@ -23,17 +22,19 @@ export const en = {
 
   // Last broadcast (Twitch section)
   twTitle: 'Missed it? Catch the last broadcast',
+  twFollow: 'Follow on Twitch',
+  twStatusLive: 'Live now',
+  twStatusOff: 'Offline',
+  twWatchLive: 'Watch live here',
+  twClose: 'Close player',
   twWhenB:
-    'Tournaments stream live on The Last Safe’s channel. Follow the channel on Twitch to get a notification when a match goes live.',
-  twLiveNow: 'The Last Safe is live right now.',
-  twLiveGo: 'Watch in the player above',
+    'The Last Safe runs CompHub’s tournaments and streams every match on its Twitch channel. Follow it to get a ping when the next one goes live.',
   twPlayer: 'Twitch player',
   twPlay: 'Play here',
   twReplay: 'Replay',
   twReplayTitle: 'A replay from The Last Safe’s channel',
   twDateL: 'Streamed',
   twLengthL: 'Length',
-  twChannelL: 'Channel',
   allVideos: 'All videos on Twitch',
 
   // Tournaments
@@ -112,10 +113,6 @@ export const en = {
   twNoneNote: 'The Last Safe keeps its streamed matches on its Twitch videos page.',
 
   // --- wave2 ---
-  liveOffTitle: 'Off air. The next match is announced in Discord',
-  liveUnknownTitle: 'Matches stream live on Twitch',
-  liveLoad: 'Load the Twitch player',
-  liveChecking: 'Checking the channel…',
 };
 
 export type Dict = Record<keyof typeof en, string>;

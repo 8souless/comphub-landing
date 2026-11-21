@@ -6,7 +6,7 @@ import { $, $$ } from './dom';
 import { watchDock } from './dock';
 import { startHero } from './hero-intro';
 import { applyTexts, pickLang, rememberLang } from './i18n';
-import { fetchLive, initSwitcher, renderLive } from './live';
+import { fetchLive, renderLive } from './live';
 import { renderTournaments } from './tournaments';
 
 function applyLang(l: Lang): void {
@@ -38,7 +38,6 @@ $<HTMLSelectElement>('#langSel').addEventListener('change', (e) => {
 startHero();
 watchDock();
 initLinks();
-initSwitcher();
 fetchLive();
 applyLang(pickLang());
 $('#yr').textContent = String(new Date().getFullYear());

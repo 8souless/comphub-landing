@@ -34,12 +34,13 @@ describe('CONFIG', () => {
     expect(end).toBeGreaterThan(0);
   });
 
-  it('keeps the in-film screen rect inside the 1280×720 frame', () => {
-    const { x, y, w, h } = CONFIG.screen;
-    expect(x).toBeGreaterThanOrEqual(0);
-    expect(y).toBeGreaterThanOrEqual(0);
-    expect(x + w).toBeLessThanOrEqual(1280);
-    expect(y + h).toBeLessThanOrEqual(720);
+  it('points the monitor scene at a plate that exists, with its focus inside the frame', () => {
+    const { plate, focus } = CONFIG.monitor;
+    expect(existsSync(publicFile(plate)), plate).toBe(true);
+    expect(focus.x).toBeGreaterThan(0);
+    expect(focus.x).toBeLessThan(1280);
+    expect(focus.y).toBeGreaterThan(0);
+    expect(focus.y).toBeLessThan(720);
   });
 });
 

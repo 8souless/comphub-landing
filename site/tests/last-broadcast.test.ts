@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChannelStatus } from '../src/lib/live-types';
 import { fmtDuration, isoDuration } from '../src/scripts/format';
-import { pickBroadcast, vodPlayerSrc } from '../src/scripts/last-broadcast';
+import { pickBroadcast } from '../src/scripts/last-broadcast';
 
 const channel = (over: Partial<ChannelStatus> = {}): ChannelStatus => ({
   name: 'thelastsafe',
@@ -31,14 +31,6 @@ describe('pickBroadcast', () => {
   it('shows nothing when there is no data and no valid fallback', () => {
     expect(pickBroadcast(null, '')).toEqual({ kind: 'none', vod: null });
     expect(pickBroadcast(channel({ live: true }), 'v123')).toEqual({ kind: 'none', vod: null });
-  });
-});
-
-describe('vodPlayerSrc', () => {
-  it('builds the Twitch VOD embed with the page host as parent', () => {
-    expect(vodPlayerSrc('111', 'comphub.example')).toBe(
-      'https://player.twitch.tv/?video=v111&parent=comphub.example&autoplay=true',
-    );
   });
 });
 

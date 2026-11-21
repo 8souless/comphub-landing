@@ -1,34 +1,49 @@
-// What the in-film screen shows, decided from the channel's live state. Pure, so it is tested without a DOM.
-// Rule: the Twitch player is only mounted when the channel is known to be live, or after the visitor asks for it
-// while the state is unknown. An offline channel never mounts Twitch (whose own offline card would end up in the film).
+// What the monitor shows and plays, decided from The Last Safe's live state. Pure, so it is tested without a DOM.
+// Rule: nothing from Twitch loads as a player until the visitor presses Play; the picture on the monitor before that
+// is a still (the live preview, the last broadcast's thumbnail, or the command-room still).
 import type { DictKey } from '../i18n';
 
 export type LiveState = 'live' | 'offline' | 'unknown';
-/** player: Twitch iframe · poster: in-world still only · poster-load: still plus a "Load the Twitch player" button */
-export type ScreenMode = 'player' | 'poster' | 'poster-load';
 
-/** State from /api/live (`live` true/false/null) and, failing that, what the Twitch player itself reported. */
-export function liveStateOf(api: boolean | null | undefined, seen?: boolean): LiveState {
-  const v = typeof api === 'boolean' ? api : seen;
-  return v === true ? 'live' : v === false ? 'offline' : 'unknown';
+/** State from /api/live (`live` true/false/null). */
+export function liveStateOf(api: boolean | null | undefined): LiveState {
+  return api === true ? 'live' : api === false ? 'offline' : 'unknown';
 }
 
-/** small: the screen is too small for Twitch's 400×300 minimum (phones). requested: the visitor clicked "Load". */
-export function screenMode(state: LiveState, small: boolean, requested: boolean): ScreenMode {
-  if (small || state === 'offline') return 'poster';
-  if (state === 'live') return 'player';
-  return requested ? 'player' : 'poster-load';
-}
-
-/** Heading over the screen: only claims "live" when the channel is. */
-export function headingKey(state: LiveState): DictKey {
-  return state === 'live' ? 'liveTitle' : state === 'offline' ? 'liveOffTitle' : 'liveUnknownTitle';
-}
-
-/** In-world command-room still used when no broadcast thumbnail is known. */
+/** In-world command-room still used when there is nothing better to show. */
 export const ROOM_POSTER = '/media/stills/command-room-960.webp';
 
-/** Poster for the screen: the last broadcast's thumbnail when off air, else the command-room still. */
-export function posterSrc(state: LiveState, lastVodThumb: string | null | undefined): string {
-  return state !== 'live' && lastVodThumb && /^https:\/\//.test(lastVodThumb) ? lastVodThumb : ROOM_POSTER;
+const LOGIN = /^[a-z0-9_]{3,25}$/;
+const HTTPS = /^https:\/\//;
+
+/** The picture on the monitor: the live preview while live, else the last broadcast's thumbnail, else the room. */
+export function screenPicture(state: LiveState, channel: string, vodThumb: string | null | undefined): string {
+  if (state === 'live' && LOGIN.test(channel))
+    return `https://static-cdn.jtvnw.net/previews-ttv/live_user_${channel}-1280x720.jpg`;
+  return vodThumb && HTTPS.test(vodThumb) ? vodThumb : ROOM_POSTER;
+}
+
+const PLAYER = 'https://player.twitch.tv/';
+
+/**
+ * The Twitch embed Play loads: the live channel while live, else the last broadcast, else nothing. `parent` must be
+ * the page's own host. Autoplay with sound is fine: the visitor just pressed Play.
+ */
+export function playerSrc(state: LiveState, channel: string, vodId: string | null, host: string): string | null {
+  const parent = `&parent=${encodeURIComponent(host)}&autoplay=true`;
+  if (state === 'live' && LOGIN.test(channel)) return `${PLAYER}?channel=${encodeURIComponent(channel)}${parent}`;
+  if (vodId && /^\d+$/.test(vodId)) return `${PLAYER}?video=v${encodeURIComponent(vodId)}${parent}`;
+  return null;
+}
+
+/** Below this projected width (CSS px) the player opens out of the monitor instead of playing on it. */
+export const INSIDE_MIN_WIDTH = 560;
+
+/** Whether the player plays on the monitor itself at this projected width. */
+export const playsInside = (projectedWidth: number): boolean => projectedWidth >= INSIDE_MIN_WIDTH;
+
+/** The section heading: "live" only when the channel is; never promises a broadcast there is none of. */
+export function headingKey(state: LiveState, hasVod: boolean): DictKey {
+  if (state === 'live') return 'liveTitle';
+  return hasVod ? 'twTitle' : 'twTitleNone';
 }

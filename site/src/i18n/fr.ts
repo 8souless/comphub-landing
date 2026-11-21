@@ -8,9 +8,8 @@ export const fr: Dict = {
   heroJoin: 'Rejoindre The Last Safe sur Discord',
   heroNext: 'Voir les tournois',
 
-  // Live layer at the end of the film
+  // Live status and the monitor section
   liveTitle: 'En direct sur Twitch',
-  chSwitch: 'Chaîne',
   lastTitle: 'Dernier live',
   openTwitch: 'Ouvrir sur Twitch',
 
@@ -22,17 +21,19 @@ export const fr: Dict = {
 
   // Last broadcast (Twitch section)
   twTitle: 'Vous l’avez manqué ? Revoyez le dernier live',
+  twFollow: 'Suivre sur Twitch',
+  twStatusLive: 'En direct',
+  twStatusOff: 'Hors ligne',
+  twWatchLive: 'Regarder en direct ici',
+  twClose: 'Fermer le lecteur',
   twWhenB:
-    'Les tournois sont diffusés en direct sur la chaîne de The Last Safe. Suivez la chaîne sur Twitch pour être averti quand un match commence.',
-  twLiveNow: 'The Last Safe est en live en ce moment.',
-  twLiveGo: 'Regarder dans le lecteur ci-dessus',
+    'The Last Safe gère les tournois de CompHub et diffuse chaque match sur sa chaîne Twitch. Suivez-la pour être prévenu quand le prochain passe en direct.',
   twPlayer: 'Lecteur Twitch',
   twPlay: 'Lire ici',
   twReplay: 'Rediffusion',
   twReplayTitle: 'Une rediffusion de la chaîne The Last Safe',
   twDateL: 'Diffusé le',
   twLengthL: 'Durée',
-  twChannelL: 'Chaîne',
   allVideos: 'Toutes les vidéos sur Twitch',
 
   // Tournaments
@@ -113,8 +114,4 @@ export const fr: Dict = {
   twNoneNote: 'The Last Safe garde ses matchs diffusés sur la page Vidéos de sa chaîne Twitch.',
 
   // --- wave2 ---
-  liveOffTitle: 'Hors antenne. Le prochain match est annoncé sur Discord',
-  liveUnknownTitle: 'Les matchs sont diffusés en direct sur Twitch',
-  liveLoad: 'Charger le lecteur Twitch',
-  liveChecking: 'Vérification de la chaîne…',
 };

@@ -56,7 +56,7 @@ We'll know we're right when **clicks from the page to tournament pages and to Th
 |---|---|---|---|---|
 | 1 | Auto-reveal hero | Doors open on load and settle on the hero with editorial type; film scrub and map bands gone | done (60e1d87) | `.claude/plans/comphub-tournament-page.plan.md` |
 | 2 | Tournament hub | TLS and Beru Scrims tournaments, upcoming and recent, each linking out, branded as The Last Safe | done | `.claude/plans/comphub-tournament-hub.plan.md` |
-| 3 | The Last Safe on the monitor | Last broadcast playing convincingly inside the curved monitor, plus live status and follow action | pending | — |
+| 3 | The Last Safe on the monitor | Last broadcast playing convincingly inside the curved monitor, plus live status and follow action | done | `.claude/plans/comphub-tls-monitor.plan.md` |
 | 4 | Warzone updates | Current official Warzone headlines with source links | pending | — |
 | 5 | Copy and polish | Humanized copy in five languages; apple-design review passed; performance and accessibility targets met | pending | — |
 
