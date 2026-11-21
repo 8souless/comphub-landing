@@ -1,12 +1,18 @@
 ---
-// Top island: transparent glass pill (Summit pattern). The brand lockup flies into #dockSlot from the hero
-// (src/scripts/film-scrub.ts). #dockSlot is the one keyboard link home (#brand is pointer-only). Hooks kept for scripts: #dock(.on), #dockSlot, #langSel, [data-link], .disabled.
+// Top island: transparent glass pill (Summit pattern). It shows once the hero has scrolled mostly out of view
+// (src/scripts/dock.ts adds .on), and at once on keyboard focus. #dockSlot holds the lockup and links home.
+// Hooks kept for scripts: #dock(.on), #dockSlot, #langSel, [data-link], .disabled.
 import { LANGS } from '../i18n';
 ---
 
 <header id="dock">
   <nav class="island" aria-label="Primary">
-    <a class="dock-slot" id="dockSlot" href="#top" aria-label="CompHub"></a>
+    <a class="dock-slot" id="dockSlot" href="#top" aria-label="CompHub">
+      <picture>
+        <source srcset="/media/brand/lockup.webp" type="image/webp" />
+        <img src="/media/brand/lockup.png" alt="" width="720" height="174" decoding="async" loading="lazy" />
+      </picture>
+    </a>
     <div class="island-links">
       <a class="pill-link tw" data-link="twitch" href="#" target="_blank" rel="noopener">
         <span class="dot" aria-hidden="true"></span>
@@ -108,9 +114,16 @@ import { LANGS } from '../i18n';
     height: 30px;
     border-radius: 6px;
   }
-  /* Focused before the brand has flown in: draw the lockup in the slot so the focused link is not an empty box. */
-  #dock:not(.on) .dock-slot:focus-visible {
-    background: url('/media/brand/lockup.webp') left center / contain no-repeat;
+  .dock-slot picture {
+    display: block;
+    height: 100%;
+  }
+  .dock-slot img {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
   }
   .island-links {
     display: flex;

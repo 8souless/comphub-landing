@@ -1,17 +1,12 @@
 // English: the reference dictionary. Every other language must have exactly these keys (enforced by the Dict type and tests/i18n.test.ts).
 // Keep facts only: CompHub organises, The Last Safe hosts (Discord + WZLabs bot) and streams on Twitch.
 export const en = {
-  // Loader and hero film
-  loading: 'Loading the drop',
-  scroll: 'Scroll to drop in',
+  // Hero
   heroTag: 'Competitive Call of Duty: Warzone tournaments',
-  intro: 'CompHub organises competitive Warzone tournaments, hosted in The Last Safe’s Discord and streamed on Twitch.',
-  mapBR: 'Battle royale map',
-  mapRes: 'Resurgence map',
-  hajin: 'Hajin',
-  rebirth: 'Rebirth Island',
-  zodiac: 'Zodiac',
-  routeDone: 'Route scouted. The match is going live.',
+  heroHost: 'Hosted by The Last Safe',
+  heroCircuits: 'Circuits',
+  heroJoin: 'Join The Last Safe on Discord',
+  heroNext: 'See the tournaments',
 
   // Live layer at the end of the film
   liveTitle: 'Live on Twitch',

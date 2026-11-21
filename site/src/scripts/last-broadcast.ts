@@ -84,6 +84,8 @@ export function renderLastBroadcast(main: ChannelStatus | null): void {
   $('#twitch').dataset.state = kind;
   $('#twT').textContent = kind === 'none' ? t.twTitleNone : t.twTitle; // never promise a broadcast we cannot show
   $('#twLive').hidden = !(main && main.live === true);
+  // The in-page live player is parked until milestone 3: offer the jump only when its layer is on the page.
+  $('#twLiveGo').hidden = $('#live').closest('[hidden]') !== null;
 
   $('#vodBadge').textContent = kind === 'replay' ? t.twReplay : t.lastTitle;
   $('#vodTitle').textContent = !vod ? t.twNoneH : vod.title || (kind === 'replay' ? t.twReplayTitle : t.lastTitle);

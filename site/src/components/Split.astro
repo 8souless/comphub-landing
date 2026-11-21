@@ -1,6 +1,7 @@
 ---
-// CH split riding the doors: the real CH mark, cut at its seam into two halves that slide apart over the first 60 vh.
-// film-scrub.ts writes `translate(x, -50%)` on #split .c / .h, so horizontal placement lives in left/margin, not transform.
+// CH split riding the doors: the real CH mark, cut at its seam into two halves that slide apart as the doors open.
+// hero-intro.ts writes `translate(x, -50%)` on #split .c / .h from the clip's time, so horizontal placement lives in
+// left/margin, not transform. It sits inside #hero, centred on the door seam (the frame's centre line).
 // Drawn up to 300 CSS px tall, so 3× screens need ~900 px: the WebPs are cut from assets/brand/CH-mark-transparent.png (1024 px).
 const SRCSET = [
   '/media/brand/mark.webp 256w',
@@ -28,7 +29,7 @@ const SIZES = 'calc(min(38vh, 300px) * 0.974)';
     --mark-h: min(38vh, 300px);
     /* mark.png is 256 × 263; the C/H seam sits on its vertical centre line */
     --mark-w: calc(var(--mark-h) * 256 / 263);
-    position: fixed;
+    position: absolute;
     inset: 0;
     z-index: 11;
     pointer-events: none;

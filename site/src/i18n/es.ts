@@ -1,18 +1,12 @@
 import type { Dict } from './en';
 
 export const es: Dict = {
-  // Loader and hero film
-  loading: 'Cargando el salto',
-  scroll: 'Desplázate para saltar',
+  // Hero
   heroTag: 'Torneos competitivos de Call of Duty: Warzone',
-  intro:
-    'CompHub organiza torneos competitivos de Warzone, alojados en el Discord de The Last Safe y retransmitidos en Twitch.',
-  mapBR: 'Mapa battle royale',
-  mapRes: 'Mapa Resurgimiento',
-  hajin: 'Hajin',
-  rebirth: 'Rebirth Island',
-  zodiac: 'Zodiac',
-  routeDone: 'Ruta explorada. La partida sale en directo.',
+  heroHost: 'Con The Last Safe como anfitrión',
+  heroCircuits: 'Circuitos',
+  heroJoin: 'Únete a The Last Safe en Discord',
+  heroNext: 'Ver los torneos',
 
   // Live layer at the end of the film
   liveTitle: 'En directo en Twitch',

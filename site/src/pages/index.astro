@@ -1,13 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import Brand from '../components/Brand.astro';
 import Dock from '../components/Dock.astro';
-import HeroLayers from '../components/HeroLayers.astro';
 import LiveLayer from '../components/LiveLayer.astro';
-import Loader from '../components/Loader.astro';
-import MapBand from '../components/MapBand.astro';
-import RouteLayer from '../components/RouteLayer.astro';
-import Split from '../components/Split.astro';
 import Stage from '../components/Stage.astro';
 import Cta from '../components/sections/Cta.astro';
 import Footer from '../components/sections/Footer.astro';
@@ -20,29 +14,22 @@ import Twitch from '../components/sections/Twitch.astro';
   <a class="skip" href="#tournaments" data-i18n="skipT">
     Skip to tournaments
   </a>
-  <Stage />
-  <Loader />
   <Dock />
-  <Split />
-  <Brand />
 
   <main id="top">
-    <h1 class="sr" data-i18n="h1">
-      CompHub, competitive Call of Duty: Warzone tournaments
-    </h1>
-    <HeroLayers />
-    <MapBand map="hajin" headingId="m1" in={270} out={362} kicker="mapBR" title="Hajin" />
-    <MapBand map="rebirth" headingId="m2" in={366} out={450} kicker="mapRes" title="Rebirth Island" />
-    <MapBand map="zodiac" headingId="m3" in={454} out={522} kicker="mapRes" title="Zodiac" />
-    <RouteLayer />
-    <LiveLayer />
+    <Stage />
 
-    <div id="track" aria-hidden="true"></div>
+    <!--
+      Parked until milestone 3 rebuilds the last broadcast inside the desk monitor. Kept in the markup (hidden) so the
+      live status scripts keep their targets; nothing in it is shown or focusable.
+    -->
+    <div hidden>
+      <LiveLayer />
+    </div>
 
-    <!-- Everything after the film: normal sections on one ground and gutter -->
     <div id="after">
-      <Twitch />
       <Tournaments />
+      <Twitch />
       <How />
       <Cta />
     </div>
@@ -56,7 +43,7 @@ import Twitch from '../components/sections/Twitch.astro';
 </Base>
 
 <style>
-  /* Skip link: the first Tab stop, past the film to the first section people act on. */
+  /* Skip link: the first Tab stop, past the hero to the first section people act on. */
   .skip {
     position: fixed;
     z-index: 60;
@@ -80,9 +67,8 @@ import Twitch from '../components/sections/Twitch.astro';
   }
   #after {
     position: relative;
-    z-index: 35;
+    z-index: 1;
     background: var(--ground);
     border-top: 1px solid var(--hair);
-    box-shadow: 0 -40px 80px rgba(0, 0, 0, 0.6);
   }
 </style>

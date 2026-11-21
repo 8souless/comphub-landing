@@ -1,129 +1,263 @@
 ---
-// Hero and film text layers (data-in / data-out are scroll positions in vh; see KP in src/scripts/film-scrub.ts).
-// Every line sits on its own scrim, so it reads at 4.5:1 or better over any frame it rides on.
-// Landscape: tag in the sky top-left, intro in the left third, both clear of the operator in the centre.
-// Portrait: both anchored to the bottom under a full-width gradient.
+// Hero metadata: what the page is, who hosts it, the two circuits, and the two actions (Discord first, Twitch second).
+// It fades up in a short stagger once #hero reaches data-state="rest" (each item's --i sets its delay).
+// Sits on the floor of the frame under the .shade scrim, so the type reads at 4.5:1 or better on any frame.
+// Circuit names are proper nouns: the same in every language.
 ---
 
-<div class="layer hint" data-in="0" data-out="35">
-  <span data-i18n="scroll">Scroll to drop in</span>
-  <i class="chev"></i>
+<h1 id="heroT" class="sr" data-i18n="h1">
+  CompHub, competitive Call of Duty: Warzone tournaments
+</h1>
+
+<div class="meta">
+  <div class="meta-l">
+    <p class="kick" style="--i: 0" data-i18n="heroTag">
+      Competitive Call of Duty: Warzone tournaments
+    </p>
+    <p class="host" style="--i: 1" data-i18n="heroHost">
+      Hosted by The Last Safe
+    </p>
+    <p class="circuits" style="--i: 2">
+      <span class="lbl" data-i18n="heroCircuits">
+        Circuits
+      </span>
+      <span class="names">
+        TLS <i aria-hidden="true"></i> Beru Scrims
+      </span>
+    </p>
+  </div>
+
+  <div class="actions" style="--i: 3">
+    <a class="act primary" data-link="discord" href="#" target="_blank" rel="noopener">
+      <span class="face" data-i18n="heroJoin">
+        Join The Last Safe on Discord
+      </span>
+    </a>
+    <a class="act ghost" data-link="twitch" href="#" target="_blank" rel="noopener">
+      <span class="dot" aria-hidden="true"></span>
+      <span data-i18n="watch">Watch on Twitch</span>
+    </a>
+  </div>
 </div>
-<p class="layer tag" data-in="75" data-out="150" data-i18n="heroTag">
-  Competitive Call of Duty: Warzone tournaments
-</p>
-<p class="layer intro" data-in="190" data-out="265" data-i18n="intro"></p>
+
+<a class="next" href="#tournaments" style="--i: 4">
+  <span data-i18n="heroNext">See the tournaments</span>
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M3.5 6 8 10.5 12.5 6"></path>
+  </svg>
+</a>
 
 <style>
-  .hint {
-    left: 50%;
-    bottom: 9vh;
-    transform: translateX(-50%);
+  .meta {
+    position: absolute;
+    z-index: 20;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: calc(max(28px, 4.5svh) + 52px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .meta-l {
+    max-width: 30rem;
+  }
+  .meta p {
+    margin: 0;
+  }
+
+  /* Fade-up stagger after the clip rests: opacity and transform only. */
+  .kick,
+  .host,
+  .circuits,
+  .actions,
+  .next {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.7s var(--ease-out),
+      transform 0.9s var(--ease-out);
+    transition-delay: calc(0.35s + var(--i) * 0.08s);
+  }
+  /* Keyboard focus during the clip shows the layer at once, so focus never lands on something invisible. */
+  :global(#hero[data-state='rest']) :is(.kick, .host, .circuits, .actions, .next),
+  .meta:focus-within :is(.kick, .host, .circuits, .actions),
+  .next:focus-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .kick {
+    font: 600 12px/1.4 var(--head);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+  }
+  .meta .host {
+    margin-top: 10px;
+    font: 600 clamp(24px, 2.6vw, 38px) / 1.06 var(--head);
+    letter-spacing: -0.005em;
+    color: var(--pearl);
+    text-wrap: balance;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+  }
+  .meta .circuits {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    padding: 0 18px 0 20px;
-    border-radius: 999px;
-    background: rgba(5, 8, 11, 0.76);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-    font: 600 12px/1 var(--head);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    gap: 14px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    font: 500 14px/1 var(--head);
+    letter-spacing: 0.08em;
     color: var(--pearl);
+  }
+  .circuits .lbl {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .names {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .names i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--cyan);
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex: none;
+  }
+  .act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    font: 600 14px/1 var(--head);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      scale 0.2s var(--ease-out);
+  }
+  .act:active {
+    scale: 0.97;
+  }
+  .primary {
+    background: var(--pearl);
+    color: var(--charcoal);
+  }
+  .primary:hover {
+    background: var(--cyan);
+  }
+  .ghost {
+    color: var(--pearl);
+    background: var(--glass-fallback);
+    box-shadow: inset 0 0 0 1px var(--glass-ring);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ghost {
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      backdrop-filter: blur(var(--glass-blur));
+    }
+  }
+  .ghost:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 3px rgba(255, 59, 92, 0.22);
+  }
+  .act.disabled {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .next {
+    position: absolute;
+    z-index: 20;
+    left: 50%;
+    bottom: max(14px, 2.5svh);
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    font: 600 11px/1 var(--head);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--nav-text);
+    text-decoration: none;
     white-space: nowrap;
   }
-  .chev {
-    width: 9px;
-    height: 9px;
-    margin-top: -4px;
-    border-right: 2px solid var(--cyan);
-    border-bottom: 2px solid var(--cyan);
-    transform: rotate(45deg);
-    animation: bob 1.8s ease-in-out infinite;
-  }
-  @keyframes bob {
-    50% {
-      transform: translateY(4px) rotate(45deg);
-    }
-  }
-
-  /* Local scrim: a soft dark field behind the words, darkest where the text sits. */
-  .tag,
-  .intro {
+  .next:hover {
     color: var(--pearl);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   }
-  .tag::before,
-  .intro::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: -22px -32px;
-    border-radius: 28px;
-    background: rgba(5, 8, 11, 0.66);
-    filter: blur(18px);
+  .next svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--cyan);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  .tag {
-    left: var(--gutter);
-    top: calc(var(--island-h) + 10vh);
-    max-width: min(30vw, 21rem);
-    font: 600 clamp(14px, 1.15vw, 17px)/1.45 var(--head);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    text-wrap: balance;
-  }
-  .intro {
-    left: var(--gutter);
-    top: 30vh;
-    max-width: min(24ch, 25vw);
-    font: 500 clamp(19px, 1.6vw, 24px)/1.32 var(--head);
-    text-wrap: pretty;
-  }
-
-  /* Portrait (phones, tablets upright): the operator fills the middle, so the lines drop to the bottom. */
-  @media (max-aspect-ratio: 5/4) {
-    .tag,
-    .intro {
-      left: 0;
-      right: 0;
-      top: auto;
-      bottom: 0;
-      max-width: none;
-      padding: 26vh var(--gutter) calc(96px + env(safe-area-inset-bottom));
-      background: linear-gradient(
-        to top,
-        rgba(5, 8, 11, 0.9) 0,
-        rgba(5, 8, 11, 0.82) 45%,
-        rgba(5, 8, 11, 0.5) 72%,
-        transparent
-      );
+  /* Narrow and portrait: everything stacks on the floor, the two actions share a row. */
+  @media (max-width: 900px), (max-aspect-ratio: 11/10) {
+    .meta {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 22px;
+      bottom: calc(max(20px, 3svh) + 48px + env(safe-area-inset-bottom));
     }
-    .tag::before,
-    .intro::before {
-      content: none;
+    .actions {
+      flex-wrap: wrap;
     }
-    .tag {
-      font-size: 15px;
-    }
-    .intro {
-      font-size: clamp(19px, 5.2vw, 24px);
-    }
-    .intro,
-    .tag {
-      text-wrap: pretty;
+    .act {
+      flex: 1 1 0;
+      padding: 0 18px;
     }
   }
-  @media (max-aspect-ratio: 5/4) and (min-width: 600px) {
-    .intro {
-      padding-right: 30vw;
+  @media (max-width: 420px) {
+    .act {
+      flex-basis: 100%;
+    }
+    .meta .host {
+      font-size: 24px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .chev {
-      animation: none;
+    .kick,
+    .host,
+    .circuits,
+    .actions,
+    .next {
+      transform: none;
+      transition: opacity 0.3s linear;
+      transition-delay: 0s;
+    }
+    .act {
+      transition: none;
     }
   }
 </style>
