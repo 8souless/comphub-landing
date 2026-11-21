@@ -46,7 +46,6 @@ We'll know we're right when **clicks from the page to tournament pages and to Th
 - Regenerating backgrounds, renders or the film. Existing frames, stills and clips are used as they are.
 - Any other circuit (Pullze Check, EWC 2026, Atlanta, and others).
 - Team registration or accounts on CompHub's page. The Last Safe's platform runs entry.
-- Community or Discord join as the main action. It stays secondary at most (see Open Questions).
 - Naming the tournament provider anywhere on the page.
 - Prize pools, entry fees, "free" or "paid" wording (Activision rules; earlier decision).
 - Official Call of Duty / Hajin artwork, and copying the Deadpool page's layout, assets or wording.
@@ -55,18 +54,18 @@ We'll know we're right when **clicks from the page to tournament pages and to Th
 ## Delivery Milestones
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
-| 1 | Auto-reveal hero | Doors open on load and settle on the hero with editorial type; film scrub and map bands gone | pending | — |
+| 1 | Auto-reveal hero | Doors open on load and settle on the hero with editorial type; film scrub and map bands gone | in-progress | `.claude/plans/comphub-tournament-page.plan.md` |
 | 2 | Tournament hub | TLS and Beru Scrims tournaments, upcoming and recent, each linking out, branded as The Last Safe | pending | — |
 | 3 | The Last Safe on the monitor | Last broadcast playing convincingly inside the curved monitor, plus live status and follow action | pending | — |
 | 4 | Warzone updates | Current official Warzone headlines with source links | pending | — |
 | 5 | Copy and polish | Humanized copy in five languages; apple-design review passed; performance and accessibility targets met | pending | — |
 
 ## Open Questions
-- [ ] **How do teams enter a TLS or Beru Scrims tournament?** The public tournament site shows no sign-up. Is it a bot in The Last Safe's Discord, or a link per tournament? This decides the main call to action.
+- [x] **How do teams enter a TLS or Beru Scrims tournament?** Resolved (user, 2026-11-21): the page sends them to **The Last Safe's Discord** to find out more and enter, and the **streams playing** on the page are the hook. Discord is the main call to action; following on Twitch is the second.
 - [ ] **Tournament links:** can each tournament link to its public standings page, even though that page sits on the provider's domain, or should it stay on CompHub's page?
 - [ ] **Source for "latest Warzone updates":** auto-pulled official news and patch notes, or a hand-curated list? Is an official feed reachable server-side and allowed to be shown as headlines with links?
 - [ ] **Data use:** the tournament data has no published terms. Do we have the provider's OK to show it?
-- [ ] **"Subscribe":** does it mean following on Twitch, getting notified of new tournaments (a new feature), or both?
+- [x] **"Subscribe":** Resolved (user, 2026-11-21): joining The Last Safe's Discord to find out more, with the streams on the page. No new notification feature.
 - [ ] **Hero wordmark:** "COMPHUB", or a tournament word, as the giant display word?
 
 ## Risks
