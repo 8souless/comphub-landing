@@ -55,14 +55,14 @@ We'll know we're right when **clicks from the page to tournament pages and to Th
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
 | 1 | Auto-reveal hero | Doors open on load and settle on the hero with editorial type; film scrub and map bands gone | done (60e1d87) | `.claude/plans/comphub-tournament-page.plan.md` |
-| 2 | Tournament hub | TLS and Beru Scrims tournaments, upcoming and recent, each linking out, branded as The Last Safe | in-progress | `.claude/plans/comphub-tournament-hub.plan.md` |
+| 2 | Tournament hub | TLS and Beru Scrims tournaments, upcoming and recent, each linking out, branded as The Last Safe | done | `.claude/plans/comphub-tournament-hub.plan.md` |
 | 3 | The Last Safe on the monitor | Last broadcast playing convincingly inside the curved monitor, plus live status and follow action | pending | — |
 | 4 | Warzone updates | Current official Warzone headlines with source links | pending | — |
 | 5 | Copy and polish | Humanized copy in five languages; apple-design review passed; performance and accessibility targets met | pending | — |
 
 ## Open Questions
 - [x] **How do teams enter a TLS or Beru Scrims tournament?** Resolved (user, 2026-11-21): the page sends them to **The Last Safe's Discord** to find out more and enter, and the **streams playing** on the page are the hook. Discord is the main call to action; following on Twitch is the second.
-- [ ] **Tournament links:** can each tournament link to its public standings page, even though that page sits on the provider's domain, or should it stay on CompHub's page?
+- [x] **Tournament links:** Resolved (user, 2026-11-21): each event links out to its standings page, labelled "Standings"; the provider is never named in page text.
 - [ ] **Source for "latest Warzone updates":** auto-pulled official news and patch notes, or a hand-curated list? Is an official feed reachable server-side and allowed to be shown as headlines with links?
 - [ ] **Data use:** the tournament data has no published terms. Do we have the provider's OK to show it?
 - [x] **"Subscribe":** Resolved (user, 2026-11-21): joining The Last Safe's Discord to find out more, with the streams on the page. No new notification feature.

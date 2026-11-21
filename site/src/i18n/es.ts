@@ -38,21 +38,30 @@ export const es: Dict = {
   // Tournaments
   tTitle: 'Torneos',
   tBody:
-    'Los torneos se anuncian con el bot de WZLabs en el Discord de The Last Safe. Aparecen aquí en cuanto se publican.',
-  tUpcomingH: 'Próximos',
+    'Dos circuitos, los dos organizados por The Last Safe. Las nuevas fechas salen primero en su Discord y los resultados llegan aquí al terminar la última partida.',
   tPastH: 'Resultados recientes',
-  tNoUpcoming: 'No hay torneos programados ahora mismo. Únete al Discord para enterarte del próximo antes que nadie.',
-  stUpcoming: 'Próximo',
+  tCount: '{n} resultados',
+  tNoResults: 'Todavía no hay resultados en este circuito.',
+  tNoUpcoming: 'Todavía no hay fecha. La próxima sale primero en el Discord de The Last Safe.',
   stLive: 'En directo',
-  stDone: 'Terminado',
-  tWhenL: 'Fecha',
-  tHostL: 'Organizador',
-  tWinnerL: 'Ganador',
-  tTopL: 'Mejores equipos',
   tPts: 'pts',
-  tResults: 'Resultados',
-  tDetails: 'Detalles en WZLabs',
-  tSource: 'Calendario y clasificaciones de WZLabs.',
+  tResults: 'Clasificación',
+  tDetails: 'Página del torneo',
+  tSource: 'Calendarios y clasificaciones de la plataforma de torneos de The Last Safe.',
+  tFilter: 'Mostrar circuito',
+  tAll: 'Todos',
+  tNextH: 'Próximo',
+  tWonBy: 'Ganador',
+  tlsDesc: 'Los eventos de The Last Safe: la Privata dei Soldati y los duelos con otras orgs italianas.',
+  beruDesc: 'Los scrims con Beru, incluida la serie BNC y los scrims entre orgs italianas.',
+  fmtSolos: 'Solos',
+  fmtDuos: 'Dúos',
+  fmtTrios: 'Tríos',
+  fmtQuads: 'Cuartetos',
+  fmtGames: '{n} partidas',
+  fmtTeams: '{n} equipos',
+  fmtMp: 'Match point {n}',
+  tEnter: 'Inscríbete en el Discord',
 
   // How it works
   secHowTitle: 'Del Discord a la clasificación',
@@ -62,11 +71,12 @@ export const es: Dict = {
   secStep1B: 'Únete al servidor de The Last Safe. Los nuevos torneos se anuncian allí primero.',
   secStep2T: 'Inscribe a tu equipo',
   secStep2B:
-    'Tu capitán inscribe al equipo con el bot de WZLabs. Cuando el staff lo acepta, recibes un ticket privado del equipo.',
+    'Tu capitán inscribe al equipo en el Discord. Cuando el staff lo acepta, recibes un ticket privado del equipo.',
   secStep3T: 'Juega',
   secStep3B: 'Los códigos de la sala llegan al ticket del equipo antes de cada partida. Entra y juega.',
   secStep4T: 'Resultados y clasificación',
-  secStep4B: 'Los resultados se envían con el bot y la clasificación se publica en el leaderboard de WZLabs.',
+  secStep4B:
+    'Los resultados llegan después de cada partida y la clasificación final se publica en la página del torneo.',
 
   // Partnership
   secPartnerTitle: 'CompHub × The Last Safe',
@@ -75,7 +85,6 @@ export const es: Dict = {
   secRoomAlt: 'El Operator de CompHub en la sala de mando, con la ciudad portuaria al atardecer tras el ventanal',
   secRoleCompHub: 'Organiza los torneos',
   secRoleTls: 'Los aloja en Discord y retransmite cada partida',
-  secRoleWzl: 'Su bot recoge inscripciones y resultados, y su web muestra la clasificación',
 
   // Call to action and player hub
   secCtaTitle: 'Juega el próximo torneo o míralo en directo',
@@ -100,7 +109,6 @@ export const es: Dict = {
     'CompHub organiza torneos competitivos de Call of Duty: Warzone. The Last Safe los aloja en su Discord y los retransmite en Twitch.',
   ogDesc: 'Torneos competitivos de Warzone, alojados en el Discord de The Last Safe y retransmitidos en Twitch.',
   newTab: '(se abre en una pestaña nueva)',
-  tEmptyNews: 'Los nuevos torneos se anuncian en el Discord de The Last Safe',
   twTitleNone: 'Partidas anteriores en Twitch',
   twNoneH: 'Todas las emisiones anteriores están en Twitch',
   twNoneNote: 'The Last Safe guarda sus partidas retransmitidas en la página de vídeos de su canal de Twitch.',

@@ -1,5 +1,6 @@
 // English: the reference dictionary. Every other language must have exactly these keys (enforced by the Dict type and tests/i18n.test.ts).
-// Keep facts only: CompHub organises, The Last Safe hosts (Discord + WZLabs bot) and streams on Twitch.
+// Keep facts only: CompHub organises, The Last Safe runs the tournaments (its Discord and platform) and streams them.
+// Never name the tournament platform's provider on the page.
 export const en = {
   // Hero
   heroTag: 'Competitive Call of Duty: Warzone tournaments',
@@ -38,21 +39,30 @@ export const en = {
   // Tournaments
   tTitle: 'Tournaments',
   tBody:
-    'Tournaments are announced through the WZLabs bot in The Last Safe’s Discord. They appear here as soon as they are posted.',
-  tUpcomingH: 'Upcoming',
+    'Two circuits, both run by The Last Safe. New dates go up in its Discord first, and results land here once the last game is played.',
   tPastH: 'Recent results',
-  tNoUpcoming: 'No upcoming tournaments posted right now. Join the Discord to hear about the next one first.',
-  stUpcoming: 'Upcoming',
+  tCount: '{n} results',
+  tNoResults: 'No results yet in this circuit.',
+  tNoUpcoming: 'No date is set yet. The next one goes up in The Last Safe’s Discord first.',
   stLive: 'Live',
-  stDone: 'Finished',
-  tWhenL: 'Date',
-  tHostL: 'Host',
-  tWinnerL: 'Winner',
-  tTopL: 'Top teams',
   tPts: 'pts',
-  tResults: 'Results',
-  tDetails: 'Details on WZLabs',
-  tSource: 'Schedule and standings from WZLabs.',
+  tResults: 'Standings',
+  tDetails: 'Event page',
+  tSource: 'Schedules and standings come from The Last Safe’s tournament platform.',
+  tFilter: 'Show circuit',
+  tAll: 'All',
+  tNextH: 'Next up',
+  tWonBy: 'Won by',
+  tlsDesc: 'The Last Safe’s own events: the Privata dei Soldati and matches with other Italian orgs.',
+  beruDesc: 'Scrims run with Beru, including the BNC series and the Italian org scrims.',
+  fmtSolos: 'Solos',
+  fmtDuos: 'Duos',
+  fmtTrios: 'Trios',
+  fmtQuads: 'Quads',
+  fmtGames: '{n} games',
+  fmtTeams: '{n} teams',
+  fmtMp: 'Match point {n}',
+  tEnter: 'Enter through the Discord',
 
   // How it works
   secHowTitle: 'From the Discord to the leaderboard',
@@ -60,12 +70,11 @@ export const en = {
   secStep1T: 'Join the Discord',
   secStep1B: 'Join The Last Safe’s server. New tournaments are announced there first.',
   secStep2T: 'Sign your team up',
-  secStep2B:
-    'Your captain registers the team through the WZLabs bot. Once staff accept it, you get a private team ticket.',
+  secStep2B: 'Your captain signs the team up in the Discord. Once staff accept it, you get a private team ticket.',
   secStep3T: 'Play',
   secStep3B: 'Lobby codes arrive in your team ticket before each match. Load in and play.',
   secStep4T: 'Results and leaderboard',
-  secStep4B: 'Results go in through the bot, and the standings are posted on the WZLabs leaderboard.',
+  secStep4B: 'Results come in after every game, and the final standings go up on the tournament page.',
 
   // Partnership
   secPartnerTitle: 'CompHub × The Last Safe',
@@ -74,7 +83,6 @@ export const en = {
   secRoomAlt: 'The CompHub Operator in the command room, with the harbour city at dusk behind the window',
   secRoleCompHub: 'Organises the tournaments',
   secRoleTls: 'Hosts them on Discord and streams every match',
-  secRoleWzl: 'Its bot takes sign-ups and results, and its site has the leaderboard',
 
   // Call to action and player hub
   secCtaTitle: 'Play in the next one, or watch it live',
@@ -99,7 +107,6 @@ export const en = {
     'CompHub organises competitive Call of Duty: Warzone tournaments. The Last Safe hosts them in its Discord and streams them on Twitch.',
   ogDesc: 'Competitive Warzone tournaments, hosted in The Last Safe’s Discord and streamed on Twitch.',
   newTab: '(opens in a new tab)',
-  tEmptyNews: 'New tournaments are announced in The Last Safe’s Discord',
   twTitleNone: 'Past matches on Twitch',
   twNoneH: 'Every past broadcast is on Twitch',
   twNoneNote: 'The Last Safe keeps its streamed matches on its Twitch videos page.',

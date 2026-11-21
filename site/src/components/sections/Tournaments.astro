@@ -1,302 +1,446 @@
 ---
-// Tournaments: real WZLabs data from /api/live. Without it, one honest empty state points to The Last Safe's Discord.
-// Cards are built by src/scripts/tournaments.ts, so their rules are wrapped in :global().
+// Tournaments: The Last Safe's two circuits, TLS and Beru Scrims, from /api/live. A filter (All · TLS · Beru Scrims),
+// the two circuits introduced, a "Next up" lead (or where the next date will appear), then a board of recent results.
+// Rows and the lead are built by src/scripts/tournaments.ts, so their rules are wrapped in :global().
+// The tournament platform is never named; its standings pages are linked as "Standings".
+import { CIRCUIT_NAME } from '../../scripts/tournament-view';
+
+const circuits = [
+  { id: 'tls', desc: 'tlsDesc' },
+  { id: 'beru', desc: 'beruDesc' },
+] as const;
 ---
 
 <section class="sec tourneys" id="tournaments" aria-labelledby="tT">
   <div class="wrap">
-    <header class="sec-head">
-      <h2 id="tT" data-i18n="tTitle">
-        Tournaments
-      </h2>
-      <p data-i18n="tBody"></p>
-    </header>
-    <div class="empty" id="tEmpty">
-      <h3 data-i18n="tEmptyNews">New tournaments are announced in The Last Safe’s Discord</h3>
-      <a class="empty-btn" data-link="discord" href="#" target="_blank" rel="noopener">
-        <span class="face" data-i18n="join">
-          Join the Discord
+    <header class="t-head">
+      <div class="sec-head">
+        <h2 id="tT" data-i18n="tTitle">
+          Tournaments
+        </h2>
+        <p data-i18n="tBody"></p>
+      </div>
+      <div class="t-filter" id="tFilter" role="group" aria-labelledby="tFilterL">
+        <span class="sr" id="tFilterL" data-i18n="tFilter">
+          Show circuit
         </span>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M6 3h7v7M13 3 4 12"></path>
-        </svg>
-      </a>
+        <button type="button" data-circuit="all" aria-pressed="true" data-i18n="tAll">
+          All
+        </button>
+        {circuits.map((c) => (
+          <button type="button" data-circuit={c.id} aria-pressed="false">
+            {CIRCUIT_NAME[c.id]}
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <ul class="t-circuits">
+      {circuits.map((c) => (
+        <li class={`t-circuit ${c.id}`}>
+          <span class="t-circuit-name">{CIRCUIT_NAME[c.id]}</span>
+          <p data-i18n={c.desc} />
+        </li>
+      ))}
+    </ul>
+
+    <div id="tNext"></div>
+
+    <div class="t-past" id="tPast" hidden>
+      <div class="t-past-top">
+        <h3 class="t-past-h" data-i18n="tPastH">
+          Recent results
+        </h3>
+        <!-- Announces what the filter now shows: "6 results · TLS", or that a circuit has none yet. -->
+        <p class="t-count" id="tCount" role="status"></p>
+      </div>
+      <ol class="t-board" id="tBoard"></ol>
     </div>
-    <div id="tLive"></div>
+
     <p class="t-source" id="tSource" hidden>
-      <span data-i18n="tSource">Schedule and standings from WZLabs.</span>
+      <span data-i18n="tSource">Schedules and standings come from The Last Safe’s tournament platform.</span>
     </p>
   </div>
 </section>
 
 <style>
-  .empty {
+  .t-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 16px 32px;
-    padding: clamp(24px, 3vw, 36px);
-    border: 1px dashed rgba(25, 211, 255, 0.35);
-    border-radius: 14px;
-    background: rgba(25, 211, 255, 0.04);
+    gap: 24px 48px;
+    margin-bottom: clamp(28px, 3.5vw, 44px);
   }
-  .empty h3 {
-    flex: 1 1 28ch;
-    max-width: 32ch;
-    font-size: clamp(20px, 2vw, 26px);
-    line-height: 1.2;
-    text-wrap: balance;
+  .t-head .sec-head {
+    margin-bottom: 0;
   }
-  .empty-btn {
+
+  /* Segmented control */
+  .t-filter {
     display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 48px;
-    padding: 0 22px;
+    padding: 4px;
+    gap: 2px;
     border-radius: 999px;
-    background: var(--cyan);
-    color: #031018;
-    text-decoration: none;
-    font: 700 13px/1 var(--head);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px var(--hair);
+  }
+  .t-filter button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--mute);
+    font: 600 13px/1 var(--head);
+    letter-spacing: 0.06em;
+    cursor: pointer;
     transition:
       background-color 0.2s,
-      transform 0.2s var(--ease-out);
+      color 0.2s;
   }
-  .empty-btn:hover {
-    background: var(--ink);
-    transform: translateY(-1px);
+  .t-filter button:hover {
+    color: var(--ink);
   }
-  .empty-btn:active {
-    transform: none;
+  .t-filter button[aria-pressed='true'] {
+    background: var(--pearl);
+    color: var(--charcoal);
   }
-  .empty-btn svg {
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .t-filter button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
   }
-  .empty-btn.disabled {
+
+  /* The two circuits */
+  .t-circuits {
+    list-style: none;
+    margin: 0 0 clamp(28px, 3.5vw, 44px);
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 1px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--hair);
+  }
+  .t-circuit {
+    padding: clamp(20px, 2.4vw, 28px);
+    background: var(--ground-2);
+  }
+  .t-circuit-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: 700 clamp(22px, 2.2vw, 28px) / 1 var(--head);
+    letter-spacing: 0.01em;
+  }
+  .t-circuit-name::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--c);
+  }
+  .t-circuit p {
+    margin: 10px 0 0;
+    max-width: 44ch;
+    color: var(--mute);
+    font-size: 15px;
+  }
+  .tls,
+  .tourneys :global(.t-tag.tls) {
+    --c: var(--cyan);
+  }
+  .beru,
+  .tourneys :global(.t-tag.beru) {
+    --c: #ffb547;
+  }
+
+  /* Next up */
+  .tourneys :global(.t-next) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 14px 32px;
+    padding: clamp(22px, 3vw, 36px);
+    margin-bottom: clamp(36px, 4.5vw, 56px);
+    border-radius: 20px;
+    background: radial-gradient(120% 140% at 0% 0%, rgba(25, 211, 255, 0.12), transparent 60%), var(--ground-2);
+    box-shadow: inset 0 0 0 1px rgba(25, 211, 255, 0.22);
+  }
+  .tourneys :global(.t-next > *) {
+    grid-column: 1;
+  }
+  .tourneys :global(.t-next-k) {
+    margin: 0;
+    font: 600 12px/1 var(--head);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .tourneys :global(.t-next-head) {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+  }
+  .tourneys :global(.t-next h3) {
+    font-size: clamp(26px, 3.4vw, 44px);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .tourneys :global(.t-next-when) {
+    margin: 0;
+    font: 500 18px/1.3 var(--head);
+  }
+  .tourneys :global(.t-next-none) {
+    margin: 0;
+    max-width: 36ch;
+    font: 600 clamp(20px, 2.2vw, 28px) / 1.2 var(--head);
+    text-wrap: balance;
+  }
+  .tourneys :global(.t-next-act),
+  .tourneys :global(.t-next.none .t-cta) {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: end;
+  }
+  .tourneys :global(.t-next-act) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .tourneys :global(.t-cta) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background: var(--pearl);
+    color: var(--charcoal);
+    font: 600 14px/1 var(--head);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+  }
+  .tourneys :global(.t-cta:hover) {
+    background: var(--cyan);
+  }
+  .tourneys :global(.t-cta.disabled) {
     opacity: 0.55;
     pointer-events: none;
   }
+
+  /* Tags and chips */
+  .tourneys :global(.t-tag) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 11px/1 var(--head);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .tourneys :global(.t-tag::before) {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--c);
+  }
+  .tourneys :global(.t-chips) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tourneys :global(.t-chips li) {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    font: 500 12px/1 var(--head);
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  /* Results board */
+  .t-past-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .t-count {
+    margin: 0;
+    font-size: 13px;
+    color: var(--mute);
+  }
+  .t-past-h {
+    margin: 0;
+    font: 600 12px/1 var(--head);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .t-board {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--hair);
+  }
+  .tourneys :global(.t-row) {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px 28px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .tourneys :global(.t-date) {
+    display: grid;
+    justify-items: start;
+    font-family: var(--head);
+    line-height: 1;
+    color: var(--mute);
+  }
+  .tourneys :global(.t-date b) {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .tourneys :global(.t-date span) {
+    margin-top: 4px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .tourneys :global(.t-date .t-wd) {
+    margin-top: 2px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .tourneys :global(.t-main) {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .tourneys :global(.t-main h4) {
+    margin: 0;
+    font: 600 19px/1.2 var(--head);
+    overflow-wrap: anywhere;
+  }
+  .tourneys :global(.t-result) {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .tourneys :global(.t-lbl) {
+    font: 600 11px/1 var(--head);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .tourneys :global(.t-win) {
+    font: 700 17px/1.2 var(--head);
+    overflow-wrap: anywhere;
+  }
+  .tourneys :global(.t-podium) {
+    margin: 4px 0 0;
+    padding-left: 22px;
+    display: grid;
+    gap: 2px;
+    font-size: 13px;
+    color: var(--mute);
+  }
+  .tourneys :global(.t-podium li) {
+    padding-left: 2px;
+  }
+  .tourneys :global(.t-podium em) {
+    margin-left: 8px;
+    font-style: normal;
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+  }
+  .tourneys :global(.t-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    color: var(--ink);
+    font: 600 13px/1 var(--head);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .tourneys :global(.t-link:hover) {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+  }
+  .tourneys :global(.t-link:focus-visible),
+  .tourneys :global(.t-cta:focus-visible) {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+  }
+
   .t-source {
     margin: 18px 0 0;
     font-size: 13px;
     color: var(--mute);
   }
 
-  /* Script-built cards and groups */
-  .tourneys :global(.t-grid) {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-    gap: 16px;
-  }
-  .tourneys :global(.t-card) {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 20px;
-    border: 1px solid var(--hair);
-    border-radius: 14px;
-    background: var(--ground-2);
-  }
-  .tourneys :global(.t-card h3) {
-    font-size: 19px;
-  }
-  .tourneys :global(.t-card dl) {
-    margin: 0;
-    display: grid;
-    gap: 6px;
-    font-size: 14px;
-    color: var(--mute);
-  }
-  .tourneys :global(.t-card dl div) {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .tourneys :global(.t-card dd) {
-    margin: 0;
-    color: var(--ink);
-    text-align: right;
-    overflow-wrap: anywhere;
-  }
-  .tourneys :global(.t-status) {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    border-radius: 999px;
-    font: 700 11px/1 var(--head);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    border: 1px solid currentColor;
-  }
-  .tourneys :global(.t-status::before) {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  .tourneys :global(.t-status.upcoming),
-  .tourneys :global(.t-status.signup) {
-    color: var(--cyan);
-  }
-  .tourneys :global(.t-status.checkin) {
-    color: #ffd36b;
-  }
-  .tourneys :global(.t-status.live) {
-    color: #ff6b84; /* lighter than --live: 6.9:1 on the card */
-  }
-  .tourneys :global(.t-status.finished),
-  .tourneys :global(.t-status.done) {
-    color: #8d9ca6;
-  }
-  .tourneys :global(.t-steps) {
-    list-style: none;
-    margin: 4px 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    font: 600 12px/1.2 var(--head);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--mute);
-  }
-  .tourneys :global(.t-steps li) {
-    display: grid;
-    justify-items: center;
-    gap: 6px;
-    text-align: center;
-    position: relative;
-  }
-  .tourneys :global(.t-steps li::before) {
-    content: '';
-    position: absolute;
-    top: 4px;
-    left: -50%;
-    right: 50%;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.14);
-  }
-  .tourneys :global(.t-steps li:first-child::before) {
-    display: none;
-  }
-  .tourneys :global(.t-steps i) {
-    position: relative;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #26323a;
-  }
-  .tourneys :global(.t-steps li.past i),
-  .tourneys :global(.t-steps li.past::before),
-  .tourneys :global(.t-steps li.now::before) {
-    background: var(--cyan);
-  }
-  .tourneys :global(.t-steps li.now i) {
-    background: var(--cyan);
-    box-shadow: 0 0 0 4px rgba(25, 211, 255, 0.25);
-  }
-  .tourneys :global(.t-steps li.now) {
-    color: var(--ink);
-  }
-  .tourneys :global(.t-act) {
-    margin-top: auto;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    height: 40px;
-    border-radius: 999px;
-    background: #fff;
-    color: #061019;
-    text-decoration: none;
-    font: 700 12px/1 var(--head);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-  .tourneys :global(.t-act.off) {
-    background: rgba(255, 255, 255, 0.08);
-    color: #8d9ca6;
-    cursor: not-allowed;
-  }
-  .tourneys :global(.t-group + .t-group) {
-    margin-top: clamp(28px, 4vw, 48px);
-  }
-  .tourneys :global(.t-group-h) {
-    font: 700 13px/1 var(--head);
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--cyan);
-    margin: 0 0 16px;
-  }
-  .tourneys :global(.t-none) {
-    margin: 0;
-    padding: 18px 20px;
-    border: 1px dashed rgba(25, 211, 255, 0.35);
-    border-radius: 14px;
-    color: var(--mute);
-    background: rgba(25, 211, 255, 0.04);
-  }
-  .tourneys :global(.t-sub) {
-    display: block;
-    font: 600 10px/1 var(--head);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #7f8f99;
-    margin-bottom: 8px;
-  }
-  .tourneys :global(.t-top ol) {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 5px;
-    font-size: 14px;
-  }
-  .tourneys :global(.t-top li) {
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-    min-width: 0;
-  }
-  .tourneys :global(.t-top b) {
-    font: 700 12px/1 var(--head);
-    color: var(--cyan);
-    flex: none;
-    width: 2.2em;
-  }
-  .tourneys :global(.t-top .tm) {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .tourneys :global(.t-top em) {
-    font-style: normal;
-    color: var(--mute);
-    font-size: 13px;
-    flex: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .empty-btn {
-      transition: none;
+  @media (max-width: 760px) {
+    .tourneys :global(.t-next) {
+      grid-template-columns: 1fr;
     }
-    .empty-btn:hover {
-      transform: none;
+    .tourneys :global(.t-next-act),
+    .tourneys :global(.t-next.none .t-cta) {
+      grid-column: 1;
+      grid-row: auto;
+      justify-content: flex-start;
+    }
+    .tourneys :global(.t-row) {
+      grid-template-columns: 56px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px 16px;
+    }
+    .tourneys :global(.t-date b) {
+      font-size: 24px;
+    }
+    .tourneys :global(.t-result),
+    .tourneys :global(.t-row .t-link) {
+      grid-column: 2;
+    }
+    .tourneys :global(.t-row .t-link) {
+      justify-self: start;
+    }
+  }
+  @media (max-width: 420px) {
+    .t-filter {
+      width: 100%;
+    }
+    .t-filter button {
+      flex: 1;
+      padding: 0 10px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .t-filter button,
+    .tourneys :global(.t-cta),
+    .tourneys :global(.t-link) {
+      transition: none;
     }
   }
 </style>

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   buildLive,
   channelList,
+  circuitOf,
   mapTournament,
   normaliseHost,
   parseDuration,
@@ -57,13 +58,13 @@ describe('channelList', () => {
 
 describe('mapTournament', () => {
   it('rejects unsafe slugs', () => {
-    expect(mapTournament({ slug: '../x' }, null, NOW)).toBeNull();
+    expect(mapTournament({ host: 'TLS', slug: '../x' }, null, NOW)).toBeNull();
     expect(mapTournament({}, null, NOW)).toBeNull();
   });
 
   it('marks future events upcoming with no top teams', () => {
     const t = mapTournament(
-      { slug: 'cup-1', title: '  Big   Cup ', startAtUtc: new Date(NOW + HOUR).toISOString(), host: 'TLS' },
+      { host: 'TLS', slug: 'cup-1', title: '  Big   Cup ', startAtUtc: new Date(NOW + HOUR).toISOString() },
       null,
       NOW,
     );
@@ -78,8 +79,12 @@ describe('mapTournament', () => {
   });
 
   it('marks a started event without a winner live inside the 6 h window, finished after it', () => {
-    const live = mapTournament({ slug: 'a', startAtUtc: new Date(NOW - HOUR).toISOString() }, null, NOW);
-    const done = mapTournament({ slug: 'b', startAtUtc: new Date(NOW - 7 * HOUR).toISOString() }, null, NOW);
+    const live = mapTournament({ host: 'TLS', slug: 'a', startAtUtc: new Date(NOW - HOUR).toISOString() }, null, NOW);
+    const done = mapTournament(
+      { host: 'TLS', slug: 'b', startAtUtc: new Date(NOW - 7 * HOUR).toISOString() },
+      null,
+      NOW,
+    );
     expect(live?.status).toBe('live');
     expect(done?.status).toBe('finished');
   });
@@ -93,7 +98,7 @@ describe('mapTournament', () => {
       { teamName: 'Zero', rounds: [{ total: 0 }] },
     ];
     const t = mapTournament(
-      { slug: 's', winner: 'B', startAtUtc: new Date(NOW - 2 * HOUR).toISOString(), data: { rows } },
+      { host: 'TLS', slug: 's', winner: 'B', startAtUtc: new Date(NOW - 2 * HOUR).toISOString(), data: { rows } },
       null,
       NOW,
     );
@@ -107,19 +112,19 @@ describe('mapTournament', () => {
 
   it('prefers the WZLabs recap when it covers the same slug', () => {
     const recap = { slug: 's', topTeams: [{ teamName: 'R', totalScore: 42.26 }] };
-    const t = mapTournament({ slug: 's', winner: 'R', startAtUtc: '2026-01-01T00:00:00Z' }, recap, NOW);
+    const t = mapTournament({ host: 'TLS', slug: 's', winner: 'R', startAtUtc: '2026-01-01T00:00:00Z' }, recap, NOW);
     expect(t?.topTeams).toEqual([{ place: 1, team: 'R', score: 42.3 }]);
   });
 
   it('only extracts real Twitch logins from streamUrl', () => {
-    const at = (streamUrl: string) => mapTournament({ slug: 'x', streamUrl }, null, NOW)?.stream;
+    const at = (streamUrl: string) => mapTournament({ host: 'TLS', slug: 'x', streamUrl }, null, NOW)?.stream;
     expect(at('https://www.twitch.tv/TheLastSafe/')).toBe('thelastsafe');
     expect(at('https://twitch.tv/..')).toBeNull();
     expect(at('https://example.com/thelastsafe')).toBeNull();
   });
 
   it('returns tournaments with no prize field', () => {
-    const t = mapTournament({ slug: 'cup', winner: 'W', startAtUtc: '2026-01-01T00:00:00Z' }, null, NOW);
+    const t = mapTournament({ host: 'TLS', slug: 'cup', winner: 'W', startAtUtc: '2026-01-01T00:00:00Z' }, null, NOW);
     expect(t).not.toBeNull();
     expect(Object.keys(t ?? {})).toEqual([
       'slug',
@@ -131,8 +136,59 @@ describe('mapTournament', () => {
       'topTeams',
       'stream',
       'url',
+      'circuit',
+      'teamSize',
+      'games',
+      'teams',
+      'matchPoint',
     ]);
     expect(t).not.toHaveProperty('prize');
+  });
+});
+
+describe('circuitOf', () => {
+  it('files Beru events, BNC days and the ITA org scrim under Beru Scrims, whoever typed the host', () => {
+    expect(circuitOf({ group: 'Beru Scrims', host: 'BERU', title: 'ITA ORG SCRIM' })).toBe('beru');
+    expect(circuitOf({ host: 'BERU', title: 'BNC DAY ONE' })).toBe('beru');
+    expect(circuitOf({ host: 'TLS', title: 'BNC DAY FOUR' })).toBe('beru');
+    expect(circuitOf({ host: 'TheLastSafe', title: 'BNC GLOBAL STANDINGS' })).toBe('beru');
+    expect(circuitOf({ host: 'The Last Safe', title: 'Beru Scrims 04/11' })).toBe('beru');
+  });
+
+  it('files The Last Safe events and their collaborations under TLS', () => {
+    expect(circuitOf({ group: 'TLS_Private dei Soldati', host: 'CWI', title: 'PRIVATA DEI SOLDATI' })).toBe('tls');
+    expect(circuitOf({ host: 'Tls', title: 'LA PRIVATA DEI SOLDATI' })).toBe('tls');
+    expect(circuitOf({ host: 'thelastsafe', title: 'SWITCH DEI SOLDATI' })).toBe('tls');
+    expect(circuitOf({ group: 'TLS_BV', host: 'TLS x BV', title: 'SWITCH BATTLE TLS vs BV' })).toBe('tls');
+    expect(circuitOf({ host: 'TLS X IG', title: 'TRIALS' })).toBe('tls');
+  });
+
+  it('drops every other circuit', () => {
+    expect(circuitOf({ group: 'EWC 2026_EU Quals', host: 'CALL OF DUTY', title: 'EU Quals' })).toBeNull();
+    expect(circuitOf({ group: 'PULLZE CHECK 2026', host: 'Repullze', title: 'FAME&FIREPOWER' })).toBeNull();
+    expect(circuitOf({ host: 'PCL', title: 'Week 3' })).toBeNull();
+    expect(circuitOf({})).toBeNull();
+  });
+});
+
+describe('mapTournament format', () => {
+  it('reads team size, games, team count and match point as plain numbers', () => {
+    const rows = Array.from({ length: 16 }, (_, i) => ({ teamName: `T${i}`, rounds: [{ total: 1 }] }));
+    const t = mapTournament(
+      { host: 'TLS', slug: 'f', teamSize: 3, totalGames: 6, matchPoint: null, data: { rows } },
+      null,
+      NOW,
+    );
+    expect(t).toMatchObject({ circuit: 'tls', teamSize: 3, games: 6, teams: 16, matchPoint: null });
+  });
+
+  it('gives null for missing or nonsense format values', () => {
+    const t = mapTournament({ host: 'BERU', slug: 'g', teamSize: 'three', totalGames: -2, matchPoint: 135 }, null, NOW);
+    expect(t).toMatchObject({ circuit: 'beru', teamSize: null, games: null, teams: null, matchPoint: 135 });
+  });
+
+  it('returns null for an event outside the two circuits', () => {
+    expect(mapTournament({ host: 'EWC', slug: 'ewc' }, null, NOW)).toBeNull();
   });
 });
 
@@ -309,14 +365,20 @@ describe('buildLive', () => {
     expect(out.channels).toEqual([{ name: 'thelastsafe', live: null, title: null, viewers: null, lastVod: null }]);
   });
 
-  it('groups, orders and limits tournaments; skips private ones', async () => {
+  it('keeps TLS and Beru Scrims only, groups, orders and limits them; skips private ones', async () => {
     const at = (h: number) => new Date(NOW + h * HOUR).toISOString();
     const list = [
-      { slug: 'private', isPrivate: true, startAtUtc: at(5) },
-      { slug: 'up-late', startAtUtc: at(48) },
-      { slug: 'up-soon', startAtUtc: at(2) },
-      { slug: 'live-now', startAtUtc: at(-1) },
-      ...Array.from({ length: 8 }, (_, i) => ({ slug: `old-${i}`, winner: 'W', startAtUtc: at(-24 * (i + 1)) })),
+      { host: 'TLS', slug: 'private', isPrivate: true, startAtUtc: at(5) },
+      { host: 'TLS', slug: 'up-late', startAtUtc: at(48) },
+      { group: 'Beru Scrims', slug: 'up-soon', startAtUtc: at(2) },
+      { host: 'TLS', slug: 'live-now', startAtUtc: at(-1) },
+      { host: 'CALL OF DUTY', group: 'EWC 2026_EU Quals', slug: 'other-circuit', startAtUtc: at(3) },
+      ...Array.from({ length: 11 }, (_, i) => ({
+        host: 'TLS',
+        slug: `old-${i}`,
+        winner: 'W',
+        startAtUtc: at(-24 * (i + 1)),
+      })),
     ];
     stubFetch({
       'https://wzlabs.it/api/tournament/virtualize': () => wzList(list),
@@ -324,7 +386,9 @@ describe('buildLive', () => {
     });
     const out = await buildLive({});
     expect(out.tournaments.upcoming.map((t) => t.slug)).toEqual(['live-now', 'up-soon', 'up-late']);
-    expect(out.tournaments.past.map((t) => t.slug)).toEqual(['old-0', 'old-1', 'old-2', 'old-3', 'old-4', 'old-5']);
+    expect(out.tournaments.past.map((t) => t.slug)).toEqual(
+      Array.from({ length: 6 }, (_, i) => `old-${i}`), // up to six per circuit
+    );
   });
 });
 

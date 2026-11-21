@@ -37,7 +37,19 @@ export interface Tournament {
   topTeams: TopTeam[];
   stream: string | null;
   url: string;
+  /** The Last Safe's two circuits; events from any other circuit never reach the page. */
+  circuit: Circuit;
+  /** Players per team (3 = trios), or null when not given. */
+  teamSize: number | null;
+  /** Games played. */
+  games: number | null;
+  /** Teams in the standings. */
+  teams: number | null;
+  /** Match-point target when the format uses one, else null. */
+  matchPoint: number | null;
 }
+
+export type Circuit = 'tls' | 'beru';
 
 export interface Tournaments {
   upcoming: Tournament[];
