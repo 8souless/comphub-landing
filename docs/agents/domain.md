@@ -18,8 +18,9 @@ If any of these files don't exist, **proceed silently**. Don't flag their absenc
 ├── GLOSSARY.md
 ├── docs/adr/
 │   └── 0001-<decision>.md
-├── assets/
-└── comp-landing-3d/
+├── assets/          # production art: brand, operator, generated stills, film segments
+├── site/            # the landing page (Astro + TypeScript, deployed on Vercel)
+└── tools/           # local generation scripts (ComfyUI, film cut)
 ```
 
 ## Use the glossary's vocabulary
