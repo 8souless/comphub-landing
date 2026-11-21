@@ -124,8 +124,9 @@ export function startFilm(hooks: FilmHooks): void {
     });
     video.src = CONFIG.film[encode];
   };
-  if (reduce) useStills();
-  else loadFilm();
+  // The film is scroll-driven (the visitor controls every frame), so it plays under reduced motion too; only the
+  // scroll smoothing is turned off there. Stills are the fallback when the video fails to load.
+  loadFilm();
 
   const vhNow = () => (scrollY / innerHeight) * 100;
   const layers = $$('.layer').map((node) => ({ node, a: +(node.dataset.in ?? 0), b: +(node.dataset.out ?? 0) }));
