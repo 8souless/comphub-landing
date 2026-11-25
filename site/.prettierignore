@@ -4,3 +4,9 @@ dist
 node_modules
 public
 package-lock.json
+
+# Captured third-party markup used as test fixtures: kept byte-for-byte as saved
+tests/fixtures/
+
+# Design-hook cache (gitignored)
+.impeccable/

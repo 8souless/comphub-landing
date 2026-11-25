@@ -37,15 +37,41 @@ export interface Tournament {
   topTeams: TopTeam[];
   stream: string | null;
   url: string;
+  /** The Last Safe's two circuits; events from any other circuit never reach the page. */
+  circuit: Circuit;
+  /** Players per team (3 = trios), or null when not given. */
+  teamSize: number | null;
+  /** Games played. */
+  games: number | null;
+  /** Teams in the standings. */
+  teams: number | null;
+  /** Match-point target when the format uses one, else null. */
+  matchPoint: number | null;
 }
+
+export type Circuit = 'tls' | 'beru';
 
 export interface Tournaments {
   upcoming: Tournament[];
   past: Tournament[];
 }
 
+export type NewsKind = 'patch' | 'news';
+
+/** One official Warzone headline: shown as text, linking to the official article. */
+export interface NewsItem {
+  title: string;
+  /** Publication day, YYYY-MM-DD. */
+  date: string;
+  kind: NewsKind;
+  /** https://www.callofduty.com/blog/… or /patchnotes/… */
+  url: string;
+}
+
 export interface LiveResponse {
   channels: ChannelStatus[];
   tournaments: Tournaments;
+  /** Newest official Warzone headlines; [] when the source cannot be read (the page then uses its own list). */
+  news: NewsItem[];
   updatedAt: string;
 }

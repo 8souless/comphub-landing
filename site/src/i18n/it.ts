@@ -1,23 +1,18 @@
 import type { Dict } from './en';
 
 export const it: Dict = {
-  // Loader and hero film
-  loading: 'Caricamento del drop',
-  scroll: 'Scorri per lanciarti',
+  // Hero
   heroTag: 'Tornei competitivi di Call of Duty: Warzone',
-  intro:
-    'CompHub organizza tornei competitivi di Warzone, ospitati nel Discord di The Last Safe e trasmessi su Twitch.',
-  mapBR: 'Mappa battle royale',
-  mapRes: 'Mappa Resurgence',
-  hajin: 'Hajin',
-  rebirth: 'Rebirth Island',
-  zodiac: 'Zodiac',
-  routeDone: 'Percorso esplorato. La partita va in diretta.',
+  heroHost: 'Ospitati da The Last Safe',
+  heroCircuits: 'Circuiti',
+  heroJoin: 'Entra nel Discord di The Last Safe',
+  heroNext: 'Vedi i tornei',
 
-  // Live layer at the end of the film
+  // Live status and the monitor section
   liveTitle: 'In diretta su Twitch',
-  chSwitch: 'Canale',
   lastTitle: 'Ultima diretta',
+  twTitle: 'Recupera l’ultima diretta',
+  wzBody: 'Patch note e novità dal blog ufficiale di Call of Duty.',
   openTwitch: 'Apri su Twitch',
 
   // Shared links and the dock
@@ -27,38 +22,52 @@ export const it: Dict = {
   lang: 'Lingua',
 
   // Last broadcast (Twitch section)
-  twTitle: 'Te la sei persa? Guarda l’ultima diretta',
+  twFollow: 'Segui su Twitch',
+  twStatusLive: 'In diretta ora',
+  twStatusOff: 'Offline',
+  twWatchLive: 'Guarda in diretta qui',
+  twClose: 'Chiudi il player',
   twWhenB:
-    'I tornei sono in diretta sul canale di The Last Safe. Segui il canale su Twitch per ricevere una notifica quando una partita va in diretta.',
-  twLiveNow: 'The Last Safe è in diretta adesso.',
-  twLiveGo: 'Guarda nel player qui sopra',
+    'The Last Safe gestisce i tornei di CompHub e trasmette ogni partita sul suo canale Twitch. Seguilo per ricevere un avviso quando parte la prossima.',
   twPlayer: 'Player di Twitch',
   twPlay: 'Riproduci qui',
   twReplay: 'Replica',
   twReplayTitle: 'Una replica dal canale di The Last Safe',
   twDateL: 'Trasmessa',
   twLengthL: 'Durata',
-  twChannelL: 'Canale',
   allVideos: 'Tutti i video su Twitch',
 
   // Tournaments
   tTitle: 'Tornei',
   tBody:
-    'I tornei vengono annunciati tramite il bot WZLabs nel Discord di The Last Safe. Compaiono qui appena pubblicati.',
-  tUpcomingH: 'In arrivo',
+    'Due circuiti, entrambi gestiti da The Last Safe. Le nuove date escono prima nel suo Discord e i risultati arrivano qui alla fine dell’ultima partita.',
   tPastH: 'Risultati recenti',
-  tNoUpcoming: 'Nessun torneo in programma al momento. Entra nel Discord per sapere per primo del prossimo.',
-  stUpcoming: 'In arrivo',
+  tCount: '{n} risultati',
+  tNoResults: 'Ancora nessun risultato in questo circuito.',
+  wzTitle: 'Le ultime da Warzone',
+  wzPatch: 'Patch note',
+  wzNews: 'Novità',
+  wzAll: 'Tutte le novità di Warzone',
+  tNoUpcoming: 'Nessuna data fissata per ora. La prossima esce prima nel Discord di The Last Safe.',
   stLive: 'Live',
-  stDone: 'Concluso',
-  tWhenL: 'Data',
-  tHostL: 'Organizzatore',
-  tWinnerL: 'Vincitore',
-  tTopL: 'Migliori squadre',
   tPts: 'pt',
-  tResults: 'Risultati',
-  tDetails: 'Dettagli su WZLabs',
-  tSource: 'Calendario e classifiche da WZLabs.',
+  tResults: 'Classifica',
+  tDetails: 'Pagina del torneo',
+  tSource: 'Calendari e classifiche dalla piattaforma tornei di The Last Safe.',
+  tFilter: 'Mostra circuito',
+  tAll: 'Tutti',
+  tNextH: 'Prossimo',
+  tWonBy: 'Vince',
+  tlsDesc: 'Gli eventi di The Last Safe: la Privata dei Soldati e le sfide con altre org italiane.',
+  beruDesc: 'Gli scrim con Beru, compresa la serie BNC e gli scrim tra org italiane.',
+  fmtSolos: 'Solo',
+  fmtDuos: 'Duo',
+  fmtTrios: 'Trio',
+  fmtQuads: 'Quad',
+  fmtGames: '{n} partite',
+  fmtTeams: '{n} squadre',
+  fmtMp: 'Match point {n}',
+  tEnter: 'Iscriviti dal Discord',
 
   // How it works
   secHowTitle: 'Dal Discord alla classifica',
@@ -67,20 +76,23 @@ export const it: Dict = {
   secStep1B: 'Entra nel server di The Last Safe. I nuovi tornei vengono annunciati prima lì.',
   secStep2T: 'Iscrivi la squadra',
   secStep2B:
-    'Il capitano iscrive la squadra con il bot WZLabs. Quando lo staff la accetta, ricevi un ticket privato per la squadra.',
+    'Il capitano iscrive la squadra nel Discord. Quando lo staff la accetta, ricevi un ticket privato per la squadra.',
   secStep3T: 'Gioca',
   secStep3B: 'I codici della lobby arrivano nel ticket della squadra prima di ogni partita. Entra e gioca.',
   secStep4T: 'Risultati e classifica',
-  secStep4B: 'I risultati si inviano tramite il bot e la classifica viene pubblicata sulla leaderboard di WZLabs.',
+  secStep4B: 'I risultati arrivano dopo ogni partita e la classifica finale esce sulla pagina del torneo.',
 
   // Partnership
   secPartnerTitle: 'CompHub × The Last Safe',
   secPartnerBody:
-    'CompHub organizza i tornei. The Last Safe li ospita nel suo server Discord e li trasmette sul suo canale Twitch.',
-  secRoomAlt: 'L’Operator di CompHub nella sala comando, con la città portuale al tramonto dietro la vetrata',
-  secRoleCompHub: 'Organizza i tornei',
-  secRoleTls: 'Li ospita su Discord e trasmette ogni partita',
-  secRoleWzl: 'Il suo bot raccoglie iscrizioni e risultati, e sul suo sito c’è la classifica',
+    'CompHub crea i tornei. The Last Safe li gestisce sulla sua piattaforma tornei e nel suo Discord, e trasmette ogni partita su Twitch.',
+  secRoleCompHub: 'Crea i tornei',
+  secRoleTls: 'Li gestisce e trasmette ogni partita',
+  metaDesc:
+    'CompHub crea tornei competitivi di Call of Duty: Warzone. The Last Safe li gestisce nel suo Discord e trasmette ogni partita su Twitch.',
+  ogDesc: 'Tornei competitivi di Warzone, gestiti da The Last Safe e trasmessi su Twitch.',
+  tShowAll: 'Mostra tutti i risultati',
+  tShowLess: 'Mostra meno',
 
   // Call to action and player hub
   secCtaTitle: 'Gioca il prossimo torneo o guardalo in diretta',
@@ -101,18 +113,10 @@ export const it: Dict = {
   skipT: 'Vai ai tornei',
   h1: 'CompHub, tornei competitivi di Call of Duty: Warzone',
   metaTitle: 'CompHub · Tornei competitivi di Warzone',
-  metaDesc:
-    'CompHub organizza tornei competitivi di Call of Duty: Warzone. The Last Safe li ospita nel suo Discord e li trasmette su Twitch.',
-  ogDesc: 'Tornei competitivi di Warzone, ospitati nel Discord di The Last Safe e trasmessi su Twitch.',
   newTab: '(si apre in una nuova scheda)',
-  tEmptyNews: 'I nuovi tornei vengono annunciati nel Discord di The Last Safe',
   twTitleNone: 'Le partite passate su Twitch',
   twNoneH: 'Tutte le dirette passate sono su Twitch',
   twNoneNote: 'The Last Safe conserva le partite trasmesse nella pagina dei video del suo canale Twitch.',
 
   // --- wave2 ---
-  liveOffTitle: 'Non in onda. Il prossimo match viene annunciato su Discord',
-  liveUnknownTitle: 'I match vanno in diretta su Twitch',
-  liveLoad: 'Carica il player di Twitch',
-  liveChecking: 'Controllo del canale…',
 };

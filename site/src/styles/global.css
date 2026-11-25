@@ -49,13 +49,7 @@ h3 {
   margin: 0;
 }
 
-/* Scroll track: gives the page its film-length height (JS sets it). */
-#track {
-  position: relative;
-  z-index: -1;
-}
-
-/* Layers ride the film; JS sets opacity from the scroll range. */
+/* Layers over a film frame (the parked live layer); JS sets their opacity. */
 .layer {
   position: fixed;
   z-index: 10;
@@ -65,7 +59,7 @@ h3 {
   will-change: opacity;
 }
 
-/* After the film: one ground, one gutter */
+/* Page sections: one ground, one gutter */
 .wrap {
   width: min(var(--maxw), 100% - 2 * var(--gutter));
   margin-inline: auto;

@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-21T01:27:30.117Z",
+        "reason": "impeccable finish review (round 2) approved the Chakra Petch + Inter pairing; Inter is the body face, Chakra Petch carries the identity"
+      }
+    ]
+  }
+}

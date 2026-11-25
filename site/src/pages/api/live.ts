@@ -1,8 +1,9 @@
-// GET /api/live: live Twitch status + last broadcast, and WZLabs tournaments, as one small JSON.
+// GET /api/live: live Twitch status + last broadcast, tournaments and the newest official Warzone headlines, as one
+// small JSON.
 // Rendered on demand (a Vercel function); the rest of the site is static. Logic lives in src/lib/live.ts.
 //
 // Response: { channels: [{ name, live, title, viewers, lastVod: { id, title, date, duration, thumbnail } | null }],
-//             tournaments: { upcoming: [...], past: [...] }, updatedAt }
+//             tournaments: { upcoming: [...], past: [...] }, news: [{ title, date, kind, url }], updatedAt }
 import type { APIRoute } from 'astro';
 import { buildLive, emptyLive } from '../../lib/live';
 import type { LiveResponse } from '../../lib/live-types';

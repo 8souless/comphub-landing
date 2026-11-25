@@ -1,21 +1,20 @@
-// CompHub landing: one pre-rendered film scrubbed by scroll, with live layers on top, then normal page sections.
-// Entry point: wires links, language, live data, tournaments and the film together, in the original start-up order.
+// CompHub landing: a self-opening hero, then the page sections.
+// Entry point: wires links, language, live data, tournaments, the hero and the island, in start-up order.
 import { isLang, type Lang } from '../i18n';
 import { CONFIG, TWITCH, VIDEOS } from './config';
 import { $, $$ } from './dom';
-import { startFilm } from './film-scrub';
+import { watchDock } from './dock';
+import { startHero } from './hero-intro';
 import { applyTexts, pickLang, rememberLang } from './i18n';
-import { fetchLive, initSwitcher, renderLive } from './live';
-import { mountPlayer, placeScreen, resetPosterKey } from './live-player';
-import { renderMaps } from './maps';
+import { fetchLive, renderLive } from './live';
 import { renderTournaments } from './tournaments';
+import { renderUpdates } from './updates';
 
 function applyLang(l: Lang): void {
   applyTexts(l);
   renderTournaments();
-  renderMaps(l);
+  renderUpdates();
   renderLive();
-  resetPosterKey(); // re-label the phone poster
 }
 
 function initLinks(): void {
@@ -38,9 +37,9 @@ $<HTMLSelectElement>('#langSel').addEventListener('change', (e) => {
   rememberLang(v);
   applyLang(v);
 });
+startHero();
+watchDock();
 initLinks();
-initSwitcher();
 fetchLive();
-startFilm({ onLiveRange: () => mountPlayer(placeScreen()) });
 applyLang(pickLang());
 $('#yr').textContent = String(new Date().getFullYear());

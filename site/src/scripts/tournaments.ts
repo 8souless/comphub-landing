@@ -1,114 +1,184 @@
-// Tournaments (WZLabs data via /api/live).
-// null = no data yet (or the API is unreachable), or no tournaments at all: one empty state pointing to the Discord.
-// { upcoming, past } with any entries = real cards. No placeholder or example cards, ever.
+// The tournament board: The Last Safe's two circuits from /api/live, as a "Next up" lead and a board of recent results.
+// null = no data yet (or the API is unreachable): the "Next up" panel points to the Discord and the board stays empty.
+// No placeholder or example events, ever. DOM is built with el() (no innerHTML: names come from an outside source).
 import type { Dict } from '../i18n';
-import type { Tournament, TournamentStatus, Tournaments } from '../lib/live-types';
-import { LOGIN, mainChannel, twitchUrl } from './config';
-import { $, el } from './dom';
+import type { Tournament, Tournaments } from '../lib/live-types';
+import { CONFIG, LOGIN, mainChannel, twitchUrl } from './config';
+import { $, $$, el } from './dom';
 import { fmtDate } from './format';
-import { T, markNewTabs } from './i18n';
+import { T, currentLang, markNewTabs } from './i18n';
+import {
+  CIRCUIT_NAME,
+  byCircuit,
+  fill,
+  formatChips,
+  isCircuitFilter,
+  runnersUp,
+  type CircuitFilter,
+} from './tournament-view';
 
-const STEPS: readonly TournamentStatus[] = ['upcoming', 'live', 'finished'];
-const statusKey: Record<TournamentStatus, keyof Dict> = { upcoming: 'stUpcoming', live: 'stLive', finished: 'stDone' };
-const WZLABS_URL = /^https:\/\/wzlabs\.it\//;
+/** Standings pages live on the tournament platform; only links to its tournament pages are followed. */
+const STANDINGS_URL = /^https:\/\/wzlabs\.it\/tournament\/[a-z0-9-]+$/i;
 
 let tournaments: Tournaments | null = null;
+let filter: CircuitFilter = 'all';
+/** Rows the board shows before "Show all results". */
+const BOARD_ROWS = 5;
+let expanded = false;
 
-function infoRows(x: Tournament, t: Dict): [string, string][] {
-  const rows: (null | [string, string | null | undefined])[] = [
-    [t.tWhenL, fmtDate(x.date, x.status !== 'finished')],
-    [t.tHostL, x.host],
-    x.status === 'finished' && x.winner ? [t.tWinnerL, x.winner] : null,
-  ];
-  return rows.filter((r): r is [string, string] => !!r && !!r[1]);
+function tag(x: Tournament): HTMLSpanElement {
+  return el('span', `t-tag ${x.circuit}`, CIRCUIT_NAME[x.circuit]);
 }
 
-function placeList(cls: string, label: string, items: HTMLLIElement[]): HTMLDivElement {
-  const box = el('div', cls);
-  box.append(el('span', 't-sub', label));
-  const ol = el('ol');
-  ol.append(...items);
-  box.append(ol);
+function chips(x: Tournament, t: Dict): HTMLUListElement {
+  const ul = el('ul', 't-chips');
+  ul.append(...formatChips(x, t).map((c) => el('li', '', c)));
+  return ul;
+}
+
+/** An external link that opens in a new tab, or null when the URL is not one we follow. */
+function outLink(href: string, cls: string, label: string): HTMLAnchorElement | null {
+  if (!href) return null;
+  const a = el('a', cls, label);
+  a.href = href;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  return a;
+}
+
+/** The event's standings page; the event name rides along for screen readers, so twelve "Standings" links differ. */
+function standings(x: Tournament, label: string, cls: string): HTMLAnchorElement | null {
+  const a = outLink(typeof x.url === 'string' && STANDINGS_URL.test(x.url) ? x.url : '', cls, label);
+  a?.append(el('span', 'sr', ` · ${x.name}`));
+  return a;
+}
+
+/** The day of the month large, the month and weekday small, in the page language. */
+function dateBlock(iso: string | null): HTMLTimeElement {
+  const time = el('time', 't-date');
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) {
+    time.append(el('b', '', '—'));
+    return time;
+  }
+  const lang = currentLang();
+  time.dateTime = d.toISOString();
+  time.append(
+    el('b', '', d.toLocaleDateString(lang, { day: 'numeric' })),
+    el('span', '', d.toLocaleDateString(lang, { month: 'short' })),
+    el('span', 't-wd', d.toLocaleDateString(lang, { weekday: 'short' })),
+  );
+  return time;
+}
+
+function discordButton(t: Dict): HTMLAnchorElement {
+  const a = el('a', 't-cta', t.tEnter);
+  a.dataset.link = 'discord';
+  if (CONFIG.discord) {
+    a.href = CONFIG.discord;
+    a.target = '_blank';
+    a.rel = 'noopener';
+  } else {
+    a.classList.add('disabled');
+    a.setAttribute('aria-disabled', 'true');
+  }
+  return a;
+}
+
+/** The next (or live) event, with the way in; or the panel that says where the next date will appear. */
+function nextUp(x: Tournament | undefined, t: Dict): HTMLElement {
+  const box = el('div', x ? 't-next' : 't-next none');
+  box.append(el('p', 't-next-k', x && x.status === 'live' ? t.stLive : t.tNextH));
+  if (!x) {
+    box.append(el('p', 't-next-none', t.tNoUpcoming), discordButton(t));
+    return box;
+  }
+  const head = el('div', 't-next-head');
+  head.append(tag(x), el('h3', '', x.name));
+  const when = el('p', 't-next-when', fmtDate(x.date, true));
+  const actions = el('div', 't-next-act');
+  if (x.status === 'live') {
+    const live = outLink(twitchUrl(x.stream && LOGIN.test(x.stream) ? x.stream : mainChannel), 't-cta', t.watch);
+    if (live) actions.append(live);
+  } else actions.append(discordButton(t));
+  const page = standings(x, t.tDetails, 't-link');
+  if (page) actions.append(page);
+  box.append(head, when, chips(x, t), actions);
   return box;
 }
 
-function actionLink(x: Tournament, t: Dict): HTMLAnchorElement {
-  const act = el('a', 't-act', x.status === 'live' ? t.watch : x.status === 'finished' ? t.tResults : t.tDetails);
-  const href =
-    x.status === 'live'
-      ? twitchUrl(x.stream && LOGIN.test(x.stream) ? x.stream : mainChannel)
-      : typeof x.url === 'string' && WZLABS_URL.test(x.url)
-        ? x.url
-        : '';
-  if (!href) {
-    act.setAttribute('aria-disabled', 'true');
-    act.classList.add('off');
-  } else {
-    act.href = href;
-    act.target = '_blank';
-    act.rel = 'noopener';
+function row(x: Tournament, t: Dict): HTMLLIElement {
+  const li = el('li', 't-row');
+  li.dataset.circuit = x.circuit;
+  const main = el('div', 't-main');
+  main.append(tag(x), el('h4', '', x.name), chips(x, t));
+  const result = el('div', 't-result');
+  const winner = x.winner || x.topTeams[0]?.team;
+  const rest = runnersUp(x.topTeams, winner);
+  if (winner) result.append(el('span', 't-lbl', t.tWonBy), el('b', 't-win', winner));
+  if (rest.length) {
+    const ol = el('ol', 't-podium');
+    ol.start = 2;
+    ol.append(
+      ...rest.map((m) => {
+        const r = el('li');
+        r.append(el('span', '', m.team), el('em', '', m.score != null ? `${m.score} ${t.tPts}` : ''));
+        return r;
+      }),
+    );
+    result.append(ol);
   }
-  return act;
-}
-
-function card(x: Tournament): HTMLLIElement {
-  const t = T(),
-    i = STEPS.indexOf(x.status);
-  const li = el('li', 't-card');
-  li.append(el('span', `t-status ${x.status}`, t[statusKey[x.status]]), el('h3', '', x.name));
-  const dl = el('dl');
-  infoRows(x, t).forEach(([k, v]) => {
-    const d = el('div');
-    d.append(el('dt', '', k), el('dd', '', v));
-    dl.append(d);
-  });
-  li.append(dl);
-  if (x.topTeams && x.topTeams.length) {
-    const rows = x.topTeams.map((m) => {
-      const r = el('li');
-      r.append(
-        el('b', '', `#${m.place}`),
-        el('span', 'tm', m.team),
-        el('em', '', m.score != null ? `${m.score} ${t.tPts}` : ''),
-      );
-      return r;
-    });
-    li.append(placeList('t-top', t.tTopL, rows));
-  }
-  const steps = el('ol', 't-steps');
-  STEPS.forEach((s, k) => {
-    const r = el('li', k < i ? 'past' : k === i ? 'now' : '');
-    r.append(el('i'), el('span', '', t[statusKey[s]]));
-    steps.append(r);
-  });
-  li.append(steps, actionLink(x, t));
+  li.append(dateBlock(x.date), main, result);
+  const link = standings(x, t.tResults, 't-link');
+  if (link) li.append(link);
   return li;
 }
 
-function group(title: string, list: Tournament[], none: string): HTMLDivElement {
-  const wrap = el('div', 't-group');
-  wrap.append(el('h3', 't-group-h', title));
-  if (list.length) {
-    const ul = el('ul', 't-grid');
-    ul.append(...list.map(card));
-    wrap.append(ul);
-  } else wrap.append(el('p', 't-none', none));
-  return wrap;
+export function renderTournaments(d: Tournaments | null = tournaments): void {
+  const t = T();
+  const up = byCircuit(d ? d.upcoming : [], filter),
+    past = byCircuit(d ? d.past : [], filter);
+  $('#tNext').replaceChildren(nextUp(up[0], t));
+  $('#tBoard').replaceChildren(...(expanded ? past : past.slice(0, BOARD_ROWS)).map((x) => row(x, t)));
+  const more = $<HTMLButtonElement>('#tMore');
+  more.hidden = past.length <= BOARD_ROWS;
+  more.setAttribute('aria-expanded', String(expanded));
+  more.textContent = expanded ? t.tShowLess : t.tShowAll;
+  // The board stays while there is any data, so a filter with nothing in it says so instead of vanishing.
+  $('#tPast').hidden = !d || d.past.length === 0;
+  $('#tCount').textContent = past.length
+    ? `${fill(t.tCount, past.length)} · ${filter === 'all' ? t.tAll : CIRCUIT_NAME[filter]}`
+    : t.tNoResults;
+  $('#tSource').hidden = !d || d.upcoming.length + d.past.length === 0;
+  markNewTabs(t, $('#tournaments'));
 }
 
-export function renderTournaments(d: Tournaments | null = tournaments): void {
-  const t = T(),
-    up = d ? d.upcoming : [],
-    past = d ? d.past : [],
-    any = up.length + past.length > 0;
-  $('#tEmpty').hidden = any;
-  $('#tSource').hidden = !any;
-  const box = $('#tLive');
-  box.replaceChildren(
-    ...(any ? [group(t.tUpcomingH, up, t.tNoUpcoming), ...(past.length ? [group(t.tPastH, past, '')] : [])] : []),
-  );
-  markNewTabs(t, box);
+/** The All · TLS · Beru Scrims control: one pressed button; arrow keys move between them. */
+function initFilter(): void {
+  const buttons = $$<HTMLButtonElement>('#tFilter button');
+  const select = (b: HTMLButtonElement) => {
+    const v = b.dataset.circuit;
+    if (!isCircuitFilter(v)) return;
+    filter = v;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    renderTournaments();
+  };
+  $('#tMore').addEventListener('click', () => {
+    expanded = !expanded;
+    renderTournaments();
+  });
+  buttons.forEach((b, i) => {
+    b.addEventListener('click', () => select(b));
+    b.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const next = buttons[(i + step + buttons.length) % buttons.length];
+      next?.focus();
+    });
+  });
 }
+initFilter();
 
 /** Takes the tournaments part of an /api/live answer if it has the right shape. */
 export function takeTournaments(tt: unknown): void {

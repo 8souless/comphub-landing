@@ -1,17 +1,19 @@
-// Server logic for GET /api/live: live Twitch status + last broadcast, and WZLabs tournaments, as one small JSON.
+// Server logic for GET /api/live: live Twitch status + last broadcast, the tournament platform's events and the
+// newest official Warzone headlines (src/lib/warzone-news.ts), as one small JSON.
 // Uses global fetch only. Every upstream call times out after ~5 s; a failing source gives partial data, never a failed response.
 //
 // Env (set in the Vercel dashboard, never in these files):
 //   TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET  optional. Missing = channels come back with live: null, no error.
 //   TWITCH_CHANNELS                         optional, comma-separated logins. Default: thelastsafe.
-import type { ChannelStatus, LiveResponse, TopTeam, Tournament, Tournaments } from './live-types';
+import type { ChannelStatus, Circuit, LiveResponse, TopTeam, Tournament, Tournaments } from './live-types';
+import { warzoneNews } from './warzone-news';
 
 export type Env = Record<string, string | undefined>;
 
 const TIMEOUT = 5000;
 const WZ = 'https://wzlabs.it';
 const LIVE_WINDOW_H = 6; // a started tournament without a winner counts as live for this many hours
-const PAST_LIMIT = 6; // most recent finished tournaments returned
+const PAST_PER_CIRCUIT = 6; // most recent finished tournaments returned per circuit, so each filter has a full board
 const UPCOMING_LIMIT = 6;
 const MAX_CHANNELS = 10;
 const TOKEN_MARGIN_MS = 60_000;
@@ -38,6 +40,10 @@ interface RawTournament {
   host?: unknown;
   streamUrl?: unknown;
   isPrivate?: unknown;
+  group?: unknown;
+  teamSize?: unknown;
+  totalGames?: unknown;
+  matchPoint?: unknown;
   data?: { rows?: unknown };
 }
 interface RawRecap {
@@ -220,9 +226,34 @@ export function normaliseHost(v: unknown): string | null {
   return TLS_ALIASES.has(host.toLowerCase().replace(/[\s_.-]+/g, '')) ? TLS_NAME : host;
 }
 
+const squash = (v: unknown): string => (str(v, 80) || '').toLowerCase().replace(/[\s_.-]+/g, '');
+
+/**
+ * Which of The Last Safe's circuits an event belongs to, or null for any other circuit. Groups, hosts and titles are
+ * typed by hand, so all three are read; Beru wins first (BNC days and Beru scrims are sometimes hosted as "TLS").
+ */
+export function circuitOf(t: Pick<RawTournament, 'group' | 'host' | 'title'>): Circuit | null {
+  const group = squash(t.group),
+    host = squash(t.host),
+    title = squash(t.title);
+  if (group.startsWith('beru') || host === 'beru' || title.includes('beru') || title.startsWith('bnc')) return 'beru';
+  if (group.startsWith('tls') || TLS_ALIASES.has(host) || /^(tls|thelastsafe)x/.test(host)) return 'tls';
+  return null;
+}
+
+/** A whole number in [min, max], or null. */
+const count = (v: unknown, min: number, max: number): number | null => {
+  const n = num(v);
+  return n != null && Number.isInteger(n) && n >= min && n <= max ? n : null;
+};
+
+/** An event of one of the two circuits, shaped for the page; null when its slug is unsafe or its circuit is another. */
 export function mapTournament(t: RawTournament, recap: RawRecap | null | undefined, now: number): Tournament | null {
   const slug = str(t.slug, 120);
   if (!slug || !/^[a-z0-9-]+$/i.test(slug)) return null;
+  const circuit = circuitOf(t);
+  if (!circuit) return null;
+  const rows = t.data && Array.isArray(t.data.rows) ? t.data.rows : null;
   const start = typeof t.startAtUtc === 'string' ? Date.parse(t.startAtUtc) : NaN;
   const winner = str(t.winner, 80);
   const status =
@@ -236,7 +267,7 @@ export function mapTournament(t: RawTournament, recap: RawRecap | null | undefin
       ? recap.topTeams
           .map((x) => ({ team: str(x.displayTeamName || x.teamName, 80), score: num(x.totalScore) }))
           .filter((x) => x.team)
-      : standings(t.data && t.data.rows);
+      : standings(rows);
   const topTeams: TopTeam[] =
     status === 'upcoming'
       ? []
@@ -255,6 +286,11 @@ export function mapTournament(t: RawTournament, recap: RawRecap | null | undefin
     topTeams,
     stream: twitchLogin(t.streamUrl),
     url: `${WZ}/tournament/${encodeURIComponent(slug)}`,
+    circuit,
+    teamSize: count(t.teamSize, 1, 4),
+    games: count(t.totalGames, 1, 50),
+    teams: rows && rows.length ? count(rows.length, 1, 300) : null,
+    matchPoint: count(t.matchPoint, 1, 1000),
   };
 }
 
@@ -276,23 +312,26 @@ async function tournaments(): Promise<Tournaments> {
         (a.status === 'live' ? -1 : 0) - (b.status === 'live' ? -1 : 0) || String(a.date).localeCompare(String(b.date)),
     )
     .slice(0, UPCOMING_LIMIT);
-  const past = items
-    .filter((x) => x.status === 'finished')
-    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
-    .slice(0, PAST_LIMIT);
+  const newestFirst = (a: Tournament, b: Tournament) => String(b.date).localeCompare(String(a.date));
+  const finished = items.filter((x) => x.status === 'finished').sort(newestFirst);
+  const past = (['tls', 'beru'] as const)
+    .flatMap((c) => finished.filter((x) => x.circuit === c).slice(0, PAST_PER_CIRCUIT))
+    .sort(newestFirst);
   return { upcoming, past };
 }
 
 export async function buildLive(env: Env = process.env): Promise<LiveResponse> {
-  const [channels, tours] = await Promise.all([
+  const [channels, tours, news] = await Promise.all([
     twitch(env).catch(() => blankChannels(env)),
     tournaments().catch(() => ({ upcoming: [], past: [] })),
+    warzoneNews().catch(() => []),
   ]);
-  return { channels, tournaments: tours, updatedAt: new Date().toISOString() };
+  return { channels, tournaments: tours, news, updatedAt: new Date().toISOString() };
 }
 
 export const emptyLive = (): LiveResponse => ({
   channels: [],
   tournaments: { upcoming: [], past: [] },
+  news: [],
   updatedAt: new Date().toISOString(),
 });

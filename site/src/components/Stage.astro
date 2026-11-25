@@ -1,47 +1,220 @@
 ---
-// The film: one pre-rendered 30 fps scroll film, scrubbed by scroll (src/scripts/film-scrub.ts). Text layers ride on top.
-// The video gets its src from script (desktop or mobile encode); the poster shows until its first frame is in.
-// Under prefers-reduced-motion the video never loads: #still shows one still per film segment instead.
+// The hero. On load the doors open by themselves (src/scripts/hero-intro.ts plays the clip once) and the clip rests on
+// its last frame. Then the CompHub lockup rises into the sky behind the Operator, whose cut-out head and shoulders sit
+// in front of it, and the metadata fades up.
+//
+// Every picture layer shares one 16:9 frame scaled to cover the viewport, and is placed in percentages of the
+// 1280×720 film frame (CONFIG.intro), so the lockup and the cut-out line up with the video at every size.
+// States on #hero (data-state): "intro" while the doors open, "open" once they are apart (lockup and metadata come up),
+// "rest" once the clip has stopped and the cut-out fades in (or straight away under Data Saver, on a page opened
+// scrolled down, or when playback fails).
+import { CONFIG } from '../scripts/config';
+import HeroLayers from './HeroLayers.astro';
+import Split from './Split.astro';
+
+const FRAME_W = 1280,
+  FRAME_H = 720;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const { intro } = CONFIG;
+const m = intro.matteBox;
+const matteStyle = `left:${pct(m.x, FRAME_W)};top:${pct(m.y, FRAME_H)};width:${pct(m.w, FRAME_W)}`;
+const lockupStyle = `left:${pct(intro.lockup.x, FRAME_W)};top:${pct(intro.lockup.y, FRAME_H)};width:${pct(intro.lockup.w, FRAME_W)}`;
 ---
 
-<div id="stage" aria-hidden="true">
-  <video id="film" muted playsinline preload="auto" poster="/media/poster.jpg" disablepictureinpicture></video>
-  <img
-    id="still"
-    src="/media/stills/seg-doors.webp"
-    alt=""
-    width="1280"
-    height="720"
-    loading="lazy"
-    decoding="async"
-    hidden
-  />
-  <div class="shade"></div>
-</div>
+<!-- Ships at rest, so the hero is complete without JS; this runs before first paint and arms the intro. -->
+<section id="hero" class="hero" data-state="rest" aria-labelledby="heroT">
+  <script is:inline>
+    document.getElementById('hero').dataset.state = 'intro';
+  </script>
+  <div class="frame" aria-hidden="true">
+    <img class="hold" src={intro.hold} alt="" width="1280" height="720" decoding="async" />
+    <video
+      id="intro"
+      class="clip"
+      muted
+      playsinline
+      preload="auto"
+      poster="/media/hero/poster.webp"
+      disablepictureinpicture
+      disableRemotePlayback
+    ></video>
+    <picture class="lockup" style={lockupStyle}>
+      <!-- Hidden on near-square and portrait screens: a 1 px stand-in there, so the real file is never fetched. -->
+      <source
+        media="(max-aspect-ratio: 11/10)"
+        srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+      />
+      <source
+        srcset="/media/brand/lockup.webp 720w, /media/brand/lockup@2x.webp 1440w, /media/brand/lockup@3x.webp 1853w"
+        sizes="calc(max(100vw, 100svh * 1.7778) * 0.578)"
+        type="image/webp"
+      />
+      <img src="/media/brand/lockup.png" alt="" width="720" height="174" decoding="async" />
+    </picture>
+    <picture>
+      <source
+        media="(max-aspect-ratio: 11/10)"
+        srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+      />
+      <img class="matte" style={matteStyle} src={intro.matte} alt="" width={m.w} height={m.h} decoding="async" />
+    </picture>
+  </div>
+  <div class="shade" aria-hidden="true"></div>
+  <Split />
+
+  <!-- Near-square and portrait screens crop the frame's sides away, so the lockup sits on its own above the head. -->
+  <picture class="lockup-solo" aria-hidden="true">
+    <source
+      media="(min-aspect-ratio: 1101/1000)"
+      srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+    />
+    <source
+      srcset="/media/brand/lockup.webp 720w, /media/brand/lockup@2x.webp 1440w, /media/brand/lockup@3x.webp 1853w"
+      sizes="min(76vw, 420px)"
+      type="image/webp"
+    />
+    <img src="/media/brand/lockup.png" alt="" width="720" height="174" decoding="async" />
+  </picture>
+
+  <HeroLayers />
+</section>
 
 <style>
-  #stage {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background: var(--bg) url('/media/poster.jpg') center / cover no-repeat;
+  .hero {
+    --frame-h: max(100svh, 560px, 100vw * 0.5625);
+    --frame-w: calc(var(--frame-h) * 16 / 9);
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    background: var(--bg);
+    isolation: isolate;
   }
-  #film,
-  #still {
+
+  /* One 16:9 box, scaled to cover; biased upward so very wide screens crop the floor, not the sky with the lockup. */
+  .frame {
+    position: absolute;
+    left: 50%;
+    top: calc((100% - var(--frame-h)) * 0.25);
+    width: var(--frame-w);
+    height: var(--frame-h);
+    transform: translateX(-50%);
+  }
+  .hold,
+  .clip {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+    max-width: none;
     object-fit: cover;
+  }
+  .clip {
+    display: block;
+    background: var(--bg) url('/media/hero/poster.webp') center / cover no-repeat;
+  }
+  .hero[data-state='rest'] .clip {
+    visibility: hidden;
+  }
+
+  .lockup,
+  .matte {
+    position: absolute;
     display: block;
   }
-  #still {
-    max-width: none;
+  .lockup img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 6px 28px rgba(0, 0, 0, 0.45));
   }
+  /* The Operator's cut-out fades in front of the lockup once the camera has settled on the frame it was cut from. */
+  .matte {
+    max-width: none;
+    height: auto;
+    opacity: 0;
+    transition: opacity 0.45s ease-out;
+  }
+  .hero[data-state='rest'] .matte {
+    opacity: 1;
+  }
+
+  /* The lockup rises out of a soft blur into the sky once the doors are apart (data-state open, then rest). */
+  .lockup,
+  .lockup-solo {
+    opacity: 0;
+    filter: blur(10px);
+    transition:
+      opacity 0.9s var(--ease-out),
+      transform 1.1s var(--ease-out),
+      filter 0.9s var(--ease-out);
+  }
+  .lockup {
+    transform: translateY(6%);
+  }
+  .hero:is([data-state='open'], [data-state='rest']) :is(.lockup, .lockup-solo) {
+    opacity: 1;
+    filter: none;
+  }
+  .hero:is([data-state='open'], [data-state='rest']) .lockup {
+    transform: none;
+  }
+
+  /* Vignette, a light top shade, and a floor-to-text scrim where the metadata sits. */
   .shade {
     position: absolute;
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent 18%, transparent 70%, rgba(0, 0, 0, 0.55));
+      radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(0, 0, 0, 0.45) 100%),
+      linear-gradient(to bottom, rgba(5, 8, 11, 0.3), transparent 16%, transparent 45%, rgba(5, 8, 11, 0.94) 100%);
+  }
+
+  .lockup-solo {
+    display: none;
+  }
+
+  /* Near-square and portrait screens: the frame's sides are cropped, so the in-frame lockup would be cut off. */
+  @media (max-aspect-ratio: 11/10) {
+    .lockup,
+    .matte {
+      display: none;
+    }
+    /* The metadata stacks higher here and crosses the Operator, so the floor scrim starts higher and goes deeper. */
+    .shade {
+      background:
+        linear-gradient(to bottom, rgba(5, 8, 11, 0.45), transparent 22%),
+        linear-gradient(to bottom, transparent 38%, rgba(5, 8, 11, 0.78) 58%, rgba(5, 8, 11, 0.95) 100%);
+    }
+    .lockup-solo {
+      display: block;
+      position: absolute;
+      left: 50%;
+      top: max(env(safe-area-inset-top), 6svh);
+      width: min(76vw, 420px);
+      transform: translate(-50%, 8px);
+    }
+    .lockup-solo img {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.5));
+    }
+    .hero:is([data-state='open'], [data-state='rest']) .lockup-solo {
+      transform: translate(-50%, 0);
+    }
+  }
+
+  /* Reduced motion: the lockup only fades in; nothing moves or blurs. */
+  @media (prefers-reduced-motion: reduce) {
+    .lockup,
+    .lockup-solo {
+      transition: opacity 0.3s linear;
+      filter: none;
+    }
+    .lockup {
+      transform: none;
+    }
+    .lockup-solo {
+      transform: translate(-50%, 0);
+    }
   }
 </style>
