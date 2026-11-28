@@ -1,0 +1,433 @@
+/* The desk (TLS partner, lime allowed). The scene IS the section, not a framed picture:
+   z0 the stage: the desk plate across the whole section, feathered at the top and bottom so it dissolves into the
+      teal ground (shared .act[data-tone] concrete), with The Last Safe mark as a decal on the window glass;
+   z1 the backdrop: a teal scrim from the left that carries the copy, and our topo contours;
+   z2 the copy. Geometry vars (--dm-*, --chibi-*, --decal-*) come from /desk-monitor.css; no inline styles (CSP). */
+
+.desk {
+  --chibi-eye: #22d3ee; /* the character's own cyan, as in the art */
+  /* Scene size and placement in the section (fractions of the section width / free height): the plate's left
+     edge slides under the scrim, the chibi, monitor and PC sit in the right two thirds. The camera
+     (effects/desk-parallax.ts) pushes in around --desk-focus while the section scrolls by. */
+  --desk-zoom: 1.1;
+  --desk-left: 0.12;
+  --desk-oy: 0.55;
+  --desk-focus: 46% 62%;
+  display: flex;
+  flex-direction: column;
+  min-height: max(100svh, 820px);
+}
+/* The shared tile veil (.act::before, a ground-colour wash over the whole tile) would dull the scene; here the
+   scrim below does that job only where the copy sits. */
+.desk::before { content: none; }
+.desk > .act-inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* ---------- Stage: the scene across the whole section ---------- */
+.desk-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  overflow: hidden;
+  container-type: size;
+  /* Top fade runs past the meta row, so its labels sit on the ground, not on the bright sky. */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 8%, #000 30%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, transparent 8%, #000 30%, #000 84%, transparent 100%);
+}
+.desk-scene {
+  --scene-w: calc(100cqw * var(--desk-zoom));
+  position: absolute;
+  width: var(--scene-w);
+  aspect-ratio: var(--dm-ar, 2400 / 1350);
+  left: calc(100cqw * var(--desk-left));
+  top: calc((100cqh - var(--scene-w) * var(--dm-ki, 0.5625)) * var(--desk-oy));
+  transform-origin: var(--desk-focus);
+}
+.desk-plate {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+/* The Last Safe mark as a vinyl decal on the window glass: multiplied into the sky, so it reads as printed on the
+   pane (lime where the sky is bright, gone behind the dark cranes), not pasted on top. */
+.desk-decal {
+  position: absolute;
+  left: var(--decal-cx, 71%);
+  top: var(--decal-cy, 25%);
+  height: var(--decal-h, 34%);
+  width: auto;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Backdrop: scrim and topo contours (left side only, fading into the scene) ---------- */
+.desk-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 34%, transparent 50%);
+  mask-image: linear-gradient(90deg, #000 0, #000 34%, transparent 50%);
+}
+/* A neutral scrim of the ground colour (functional, for the copy), not a gradient fill. */
+.desk-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(11, 42, 51, 0.95) 0, rgba(11, 42, 51, 0.88) 27%, rgba(11, 42, 51, 0) 48%);
+}
+.desk-topo {
+  position: absolute;
+  inset: 0;
+  background-color: var(--bone);
+  -webkit-mask: var(--tex-topo, none) 0 0 / 440px repeat;
+  mask: var(--tex-topo, none) 0 0 / 440px repeat;
+  opacity: 0.07;
+}
+
+/* ---------- Copy (over the scrim) ---------- */
+.desk-copy {
+  position: relative;
+  z-index: 2;
+  max-width: min(520px, 34vw);
+  margin-block: auto;
+}
+.desk-title { max-width: 11ch; }
+.desk-accent { color: var(--accent); }
+.desk-lead { margin-top: var(--s-5); max-width: 36ch; }
+.desk-actions { margin-top: var(--s-6); }
+.desk-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin-top: var(--s-7);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--hairline);
+  max-width: 36ch;
+}
+.desk-credit-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--label);
+}
+.desk-credit-name { font-weight: 500; color: var(--text-0); }
+
+/* ---------- Monitor overlay (CSS box + polygon without JS; exact matrix3d once mapped) ---------- */
+.desk-screen {
+  position: absolute;
+  left: var(--dm-x, 36.12%);
+  top: var(--dm-y, 47.68%);
+  width: var(--dm-w, 24.69%);
+  height: var(--dm-h, 23.47%);
+  clip-path: var(--dm-quad, none);
+  transform-origin: 0 0;
+  background-color: #061b21;
+}
+.desk-screen[data-mapped] { clip-path: none; }
+.desk-screen-corner { position: absolute; width: 0; height: 0; pointer-events: none; }
+.desk-screen-corner[data-screen-corner='tl'] { left: 0; top: 0; }
+.desk-screen-corner[data-screen-corner='tr'] { right: 0; top: 0; }
+.desk-screen-corner[data-screen-corner='br'] { right: 0; bottom: 0; }
+.desk-screen-corner[data-screen-corner='bl'] { left: 0; bottom: 0; }
+
+.desk-screen-link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  container-type: size;
+  color: var(--bone);
+}
+.act[data-tone] .desk-screen-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.desk-screen-body { position: absolute; inset: 0; display: block; }
+
+/* Replay: while the section is on screen the monitor plays the broadcast from Twitch's storyboard strip (one image,
+   frames stacked top to bottom). The strip is as tall as N screens and steps up one screen at a time, a cut every
+   --strip-step; --strip-frames is measured from the image on load (desk-vod.ts). Over the card's thumbnail, under the
+   info bar, no pointer or focus (the screen link opens the VOD on Twitch). */
+.desk-player {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.desk-replay {
+  --strip-frames: 10;
+  --strip-step: 1.4s;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #061b21;
+  animation: desk-replay-in 600ms var(--ease-out) both;
+}
+.desk-replay-strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: calc(100% * var(--strip-frames));
+  max-width: none;
+  animation: desk-replay calc(var(--strip-step) * var(--strip-frames)) steps(var(--strip-frames), end) infinite;
+}
+/* Fine scanlines over the replay so it reads as a monitor, not a photo. */
+.desk-replay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='3'%3E%3Crect width='4' height='1' fill='%23000' fill-opacity='.16'/%3E%3C/svg%3E");
+  background-size: 4px 3px;
+}
+@keyframes desk-replay {
+  to { transform: translateY(-100%); }
+}
+@keyframes desk-replay-in {
+  from { opacity: 0; }
+}
+/* While the replay runs, the link (transparent but for its info bar) sits over it, so the bar shows and a click
+   anywhere on the screen still opens the VOD. The link is a stacking context (container-type), hence its own z-index. */
+.desk-screen[data-state='play'] .desk-screen-link { z-index: 2; }
+.desk-screen[data-state='play'] :is(.desk-vod-play, .desk-vod-thumb) { opacity: 0; }
+.desk-screen[data-state='play'] .desk-vod-bar { background-color: rgba(6, 27, 33, 0.72); }
+
+/* VOD card */
+.desk-vod-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-normal) var(--ease-out);
+}
+.desk-vod-thumb--mark { object-fit: contain; padding: 14% 30% 24%; }
+.desk-vod-play {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: clamp(22px, 17cqw, 56px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(236, 234, 228, 0.55);
+  border-radius: var(--r-pill);
+  background-color: rgba(11, 42, 51, 0.72);
+  translate: -50% -50%;
+  transition-property: background-color, border-color, scale;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+.desk-vod-play::before {
+  content: '';
+  position: absolute;
+  inset: 31% 27% 31% 38%;
+  background-color: var(--bone);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.desk-screen-link:hover .desk-vod-play,
+.desk-screen-link:focus-visible .desk-vod-play {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  scale: 1.06;
+}
+.desk-screen-link:hover .desk-vod-play::before,
+.desk-screen-link:focus-visible .desk-vod-play::before { background-color: var(--accent-ink); }
+.desk-screen-link:hover .desk-vod-thumb { transform: scale(1.03); }
+.desk-screen-link:active .desk-vod-play { scale: 0.96; transition-duration: var(--dur-instant); }
+
+.desk-vod-bar {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 0.55em 0.8em;
+  background-color: rgba(6, 27, 33, 0.86);
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 3.5cqw, 12px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+}
+.desk-vod-label { display: inline-flex; align-items: center; gap: 0.5em; }
+.desk-vod-label::before {
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+.desk-vod-meta { display: inline-flex; gap: 0.8em; color: var(--bone-2); font-variant-numeric: tabular-nums; }
+@container (max-width: 300px) {
+  .desk-vod-date { display: none; }
+}
+
+/* Fallback: the partner mark + past broadcasts */
+.desk-screen[data-state='fallback'] .desk-screen-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqh;
+  padding: 6cqh 6cqw;
+  text-align: center;
+}
+.desk-fallback-mark { height: 52cqh; width: auto; aspect-ratio: 1; }
+.desk-fallback-text {
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 4.6cqw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.3em;
+}
+
+/* Loading: screen static from the grain texture under fine scanlines (no gradient fills) */
+.desk-static {
+  position: absolute;
+  inset: 0;
+  background-color: #0d2f38;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='3'%3E%3Crect width='4' height='1' fill='%23ECEAE4' fill-opacity='.10'/%3E%3C/svg%3E"),
+    var(--tex-grain, none);
+  background-size: 4px 3px, 160px;
+  animation: desk-static 0.6s steps(6) infinite;
+}
+@keyframes desk-static {
+  to { background-position: 0 0, 96px 64px; }
+}
+
+/* ---------- Chibi on the desk: turned to the monitor, pointing at it, happy ^ ^ eyes on the screen ---------- */
+.desk-chibi {
+  position: absolute;
+  left: var(--chibi-x, 24.5%);
+  bottom: var(--chibi-bottom, 13.8%);
+  width: var(--chibi-w, 10.9%);
+  height: var(--chibi-h, 35%);
+  pointer-events: none;
+}
+.desk-chibi-shadow {
+  position: absolute;
+  left: 6%;
+  right: 22%;
+  bottom: -2.4%;
+  height: 6%;
+  border-radius: 50%;
+  background-color: rgba(4, 12, 15, 0.6);
+  filter: blur(4px);
+}
+.desk-chibi-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 40% 100%;
+}
+.desk-chibi-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 5px rgba(4, 12, 15, 0.35));
+}
+.desk-eyes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.desk-eye path {
+  fill: none;
+  stroke: var(--chibi-eye);
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.desk-eye-happy { stroke-width: 8; }
+.desk-eye-glow { stroke-width: 12; opacity: 0.55; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Idle: a small excited bounce towards the screen, and the happy eyes squeeze now and then. */
+  .desk-chibi-body { animation: desk-bob 2.6s ease-in-out infinite; }
+  .desk-eye path { animation: desk-eyes-smile 4.2s ease-in-out infinite; }
+}
+@keyframes desk-bob {
+  0%,
+  100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-1.5%) rotate(1.2deg); }
+}
+@keyframes desk-eyes-smile {
+  0%,
+  84%,
+  100% { transform: none; }
+  90% { transform: scale(1.12, 0.7); }
+}
+
+/* ---------- Entrance (section-flow.ts adds .is-in once the section is on screen; html.fx-flow arms the hidden
+   start, so nothing waits on script). With reduced motion the same beats are plain fades. ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* The monitor powers on: a bright line opens to the full picture. */
+  html.fx-flow .desk:not(.is-in) :is(.desk-screen-link, .desk-player) { transform: scale(0.6, 0.012); opacity: 0; }
+  html.fx-flow .desk.is-in :is(.desk-screen-link, .desk-player) { animation: desk-power-on 900ms var(--ease-out) 350ms both; }
+  /* The chibi hops up onto the desk. */
+  html.fx-flow .desk:not(.is-in) .desk-chibi { opacity: 0; transform: translateY(18%) scale(0.9); }
+  html.fx-flow .desk.is-in .desk-chibi { animation: desk-chibi-in 800ms cubic-bezier(0.34, 1.4, 0.64, 1) 700ms both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.fx-flow .desk:not(.is-in) :is(.desk-screen-link, .desk-player, .desk-chibi) { opacity: 0; }
+  html.fx-flow .desk.is-in :is(.desk-screen-link, .desk-player, .desk-chibi) { animation: desk-fade-in 700ms ease-out 300ms both; }
+}
+@keyframes desk-power-on {
+  0% { transform: scale(0.6, 0.012); opacity: 0; filter: brightness(3); }
+  30% { transform: scale(1, 0.012); opacity: 1; filter: brightness(3); }
+  100% { transform: none; opacity: 1; filter: none; }
+}
+@keyframes desk-chibi-in {
+  from { opacity: 0; transform: translateY(18%) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes desk-fade-in {
+  from { opacity: 0; }
+}
+
+/* ---------- Responsive: copy first, then the scene as a full-bleed band that dissolves into the ground ---------- */
+@media (max-width: 899px) {
+  .desk { --desk-zoom: 1.9; --desk-left: -0.42; --desk-oy: 0.85; min-height: 0; }
+  .desk-stage {
+    position: relative;
+    inset: auto;
+    order: 2;
+    aspect-ratio: 1;
+    margin: var(--s-6) calc(-1 * var(--pad-x)) calc(-1 * var(--act-pad-y));
+  }
+  .desk-copy { max-width: none; margin-block: 0; }
+  .desk-scrim { display: none; }
+  .desk-backdrop { -webkit-mask-image: none; mask-image: none; }
+  .desk-credit { margin-top: var(--s-6); }
+}
+@media (max-width: 599px) {
+  .desk-stage { aspect-ratio: 0.95; }
+}
+
+/* Reduced motion: the replay still plays (it is the broadcast, not decoration), with calmer cuts. */
+@media (prefers-reduced-motion: reduce) {
+  .desk-replay { --strip-step: 3s; }
+  .desk-static { animation: none; }
+  .desk-vod-thumb,
+  .desk-vod-play { transition: none; }
+}

@@ -1,0 +1,68 @@
+---
+// /order: the CompHub order flow (Kokonut UI: AI checkout, order status, receipt printer) as one React island.
+// The store is not open, so this is a preview: placeholder products and prices, nothing is ever charged
+// (src/components/OrderShowcase.tsx). noindex and not linked from the nav until the store exists.
+// Tailwind loads on this page only: src/styles/order.css brings Tailwind and the site's CSS in one cascade (see there).
+import '../styles/order.css';
+import OrderShowcase from '../components/OrderShowcase';
+import { MARK_PNG, readMarkSvg } from '../lib/brand-art';
+
+const markSvg = readMarkSvg('order-mark-art');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Order | CompHub</title>
+    <meta
+      name="description"
+      content="Preview of the CompHub order flow: checkout, order status and receipt."
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0B2A33" />
+    <link rel="icon" type="image/png" href="/brand/mark.png" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <header class="order-top">
+      <a class="order-home" href="/">
+        <span class="order-mark" aria-hidden="true">
+          {markSvg ? (
+            <Fragment set:html={markSvg} />
+          ) : (
+            <img src={MARK_PNG.src} width={MARK_PNG.width} height={MARK_PNG.height} alt="" />
+          )}
+        </span>
+        <span>Back to CompHub</span>
+      </a>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="act order" data-tone="ink" aria-labelledby="order-title">
+        <div class="act-inner">
+          <div class="sect-meta" aria-hidden="true">
+            <span class="sect-meta-index">
+              <span class="sect-meta-num">Order</span> / Preview
+            </span>
+            <span class="sect-meta-aside">Store not open yet</span>
+          </div>
+          <div class="order-layout">
+            <div class="order-head">
+              <h1 class="sect-title order-title" id="order-title">
+                Order CompHub gear
+              </h1>
+              <p class="lead order-lead">
+                Check out, follow the delivery and keep the receipt. This is a preview: the products
+                and prices are examples, and nothing is charged.
+              </p>
+            </div>
+            <OrderShowcase client:only="react" />
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,88 @@
+{
+  "data": {
+    "user": {
+      "id": "1322003751",
+      "videos": {
+        "edges": [
+          {
+            "cursor": "2896243888|1866|2026-10-09T18:54:47Z|8680",
+            "node": {
+              "id": "2940592228",
+              "title": "BERU NATION LEAGUE - DAY TWO - NUOVI ALERT - !INSTAGRAM !DISCORD",
+              "publishedAt": "2026-11-25T19:15:14Z",
+              "lengthSeconds": 11772,
+              "previewThumbnailURL": "https://static-cdn.jtvnw.net/cf_vods/d3fi1amfgojobc/b9d77d014393725927f2_thelastsafe_319558023910_1795634108//thumb/thumb0-320x180.jpg",
+              "game": {
+                "name": "Call of Duty: Warzone",
+                "__typename": "Game"
+              },
+              "owner": {
+                "id": "1322003751",
+                "login": "thelastsafe",
+                "displayName": "thelastsafe",
+                "__typename": "User"
+              },
+              "__typename": "Video",
+              "animatedPreviewURL": "https://d3fi1amfgojobc.cloudfront.net/b9d77d014393725927f2_thelastsafe_319558023910_1795634108/storyboards/2940592228-strip-0.jpg"
+            },
+            "__typename": "VideoEdge"
+          },
+          {
+            "cursor": "2896243888|1866|2026-10-09T18:54:47Z|8680",
+            "node": {
+              "id": "2939628585",
+              "title": "BERU NATION LEAGUE - DAY TWO - NUOVI ALERT - !INSTAGRAM !DISCORD",
+              "publishedAt": "2026-11-24T19:49:22Z",
+              "lengthSeconds": 11971,
+              "previewThumbnailURL": "https://static-cdn.jtvnw.net/cf_vods/d3fi1amfgojobc/23d5d20ecde66ea1fca3_thelastsafe_319546369382_1795549756//thumb/thumb0-320x180.jpg",
+              "game": {
+                "name": "Call of Duty: Warzone",
+                "__typename": "Game"
+              },
+              "owner": {
+                "id": "1322003751",
+                "login": "thelastsafe",
+                "displayName": "thelastsafe",
+                "__typename": "User"
+              },
+              "__typename": "Video",
+              "animatedPreviewURL": "https://evil.example.com/storyboards/1-strip-0.jpg"
+            },
+            "__typename": "VideoEdge"
+          },
+          {
+            "cursor": "2896243888|1866|2026-10-09T18:54:47Z|8680",
+            "node": {
+              "id": "2938590277",
+              "title": "BERU NATION LEAGUE- DAY ONE - NUOVI ALERT - !INSTAGRAM !DISCORD",
+              "publishedAt": "2026-11-23T18:55:33Z",
+              "lengthSeconds": 14594,
+              "previewThumbnailURL": "https://static-cdn.jtvnw.net/cf_vods/d3fi1amfgojobc/efde4e097554bc18a795_thelastsafe_319532527974_1795460128//thumb/thumb0-320x180.jpg",
+              "game": {
+                "name": "Call of Duty: Warzone",
+                "__typename": "Game"
+              },
+              "owner": {
+                "id": "1322003751",
+                "login": "thelastsafe",
+                "displayName": "thelastsafe",
+                "__typename": "User"
+              },
+              "__typename": "Video"
+            },
+            "__typename": "VideoEdge"
+          }
+        ],
+        "pageInfo": {
+          "hasNextPage": true,
+          "__typename": "PageInfo"
+        },
+        "__typename": "VideoConnection"
+      },
+      "__typename": "User"
+    }
+  },
+  "extensions": {
+    "operationName": "FilterableVideoTower_Videos"
+  }
+}

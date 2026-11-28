@@ -1,0 +1,163 @@
+/* Maps (ink). The selected map's hero image is the section ground: full-bleed across the top of the act, behind the
+   shared .act::before veil, feathered into the concrete at the bottom (mask only, no painted gradient), cross-fading
+   when the tab changes. Copy sits on it; the facts and the horizontal POI strip follow on the plain ground. */
+.map-grounds {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: min(100svh, 980px);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 52%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 52%, transparent 100%);
+}
+.map-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-smooth);
+}
+.map-ground.is-on { opacity: 0.5; }
+/* Tactical (top-down) views read as a plan, not a photo: quieter and desaturated so they stay a ground. */
+.map-ground--tactical { object-position: 50% 40%; filter: saturate(0.55); }
+.map-ground--tactical.is-on { opacity: 0.4; }
+
+.map-head { display: grid; gap: var(--s-4); max-width: 60rem; }
+.map-title { max-width: 18ch; }
+.map-lead { max-width: 52ch; color: var(--text-1); }
+
+.map-tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-2); }
+.map-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--hairline-hi);
+  border-radius: var(--r-pill);
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  color: var(--text-1);
+  font-family: var(--font-text);
+  cursor: pointer;
+  transition-property: background-color, border-color, color, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-smooth);
+}
+.map-tab:hover { border-color: var(--text-0); color: var(--text-0); }
+.map-tab:active { transform: scale(0.96); transition-duration: var(--dur-instant); }
+.map-tab[aria-selected='true'] { background: var(--text-0); border-color: var(--text-0); color: var(--ground); }
+.map-tab-name { font-weight: 600; font-size: var(--fs-body); }
+.map-tab-mode { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: 0.02em; color: var(--label); }
+.map-tab[aria-selected='true'] .map-tab-mode { color: var(--teal-muted); }
+
+.map-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); margin-top: clamp(96px, 16vw, 240px); }
+.map-panel[hidden] { display: none; }
+
+.map-intro { display: grid; gap: var(--s-4); max-width: 46rem; }
+.map-name { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-title-l); line-height: 1; letter-spacing: -0.03em; }
+.map-origin { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.map-origin-text { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--label); }
+.map-text { max-width: 58ch; font-size: var(--fs-lead); line-height: 1.5; color: var(--text-1); }
+
+.map-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+@media (min-width: 1024px) {
+  .map-facts { grid-template-columns: 4fr 8fr; gap: var(--s-6) clamp(32px, 5vw, 96px); }
+}
+.map-facts .label,
+.poi-head .label { margin-bottom: var(--s-3); }
+.map-tags { list-style: none; display: grid; }
+.map-tags li {
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-card);
+  color: var(--text-0);
+}
+
+.voice-list { list-style: none; display: grid; }
+@media (min-width: 768px) {
+  .voice-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+}
+.voice { display: grid; align-content: start; gap: var(--s-3); padding: var(--s-3) 0 var(--s-4); border-top: 1px solid var(--hairline); }
+.voice-text { font-size: var(--fs-body); line-height: 1.45; color: var(--text-0); }
+.voice-text q { quotes: '\201C' '\201D'; font-family: var(--font-display); font-size: var(--fs-card); font-weight: 500; line-height: 1.25; }
+.voice-who { font-size: var(--fs-small); color: var(--label); }
+.voice-name { color: var(--text-1); font-weight: 600; }
+.voice-who a { color: var(--text-1); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hairline-hi); }
+.voice-who a:hover { color: var(--text-0); text-decoration-color: currentColor; }
+.map-note { margin-top: var(--s-3); font-size: var(--fs-small); color: var(--label); }
+
+.poi-head { display: flex; align-items: end; justify-content: space-between; gap: var(--s-4); }
+.poi-nav { display: flex; gap: var(--s-2); }
+.poi-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--hairline-hi);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-0);
+  font-size: var(--fs-body);
+  cursor: pointer;
+  transition: border-color 160ms var(--ease-smooth), transform 160ms var(--ease-smooth);
+}
+.poi-step:hover { border-color: var(--text-0); }
+.poi-step:active { transform: scale(0.94); }
+
+/* The strip runs to the right viewport edge (out of the container), snapping card by card. */
+.poi-strip {
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(260px, 30vw, 460px);
+  gap: var(--s-4);
+  margin-right: calc(-1 * var(--pad-x));
+  padding: var(--s-1) var(--pad-x) var(--s-4) 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.poi-strip::-webkit-scrollbar { display: none; }
+.poi-strip:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+.poi-strip--tactical { grid-auto-columns: clamp(220px, 24vw, 360px); }
+.poi { scroll-snap-align: start; }
+.poi figure { margin: 0; display: grid; gap: var(--s-3); }
+.poi-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--r-media);
+  background: var(--ground-2);
+  transition: transform 500ms var(--ease-smooth);
+}
+.poi-strip--tactical .poi-img { aspect-ratio: 1; }
+@media (hover: hover) {
+  .poi:hover .poi-img { transform: scale(1.02); }
+}
+.poi figcaption { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--s-3); }
+.poi-index { grid-row: span 2; font-size: var(--fs-label); color: var(--label); padding-top: 4px; }
+.poi-name { font-weight: 600; color: var(--text-0); }
+.poi-note { font-size: var(--fs-small); color: var(--label); }
+
+@media (max-width: 767px) {
+  .map-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .map-tab { flex-direction: column; justify-content: center; gap: 2px; padding: 8px 6px; border-radius: 14px; text-align: center; }
+  .map-tab-name { font-size: var(--fs-small); line-height: 1.15; }
+  .map-grounds { height: 78svh; }
+  .map-panel { margin-top: clamp(72px, 30vw, 160px); gap: var(--s-6); }
+  .poi-strip { grid-auto-columns: 78vw; }
+  .poi-strip--tactical { grid-auto-columns: 64vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-ground,
+  .poi-img { transition: none; }
+}

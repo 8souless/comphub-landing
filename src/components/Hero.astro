@@ -1,0 +1,112 @@
+---
+import { CONTENT } from '../content/content';
+import { getHeroArt } from '../lib/brand-art';
+
+// The opening hero (v3 composition): the intro film (blast doors part like a portal) ends on the plate; then the
+// edge-to-edge COMPHUB word sits behind a huge Operator cropped by the top edge, mono labels hold the bottom corners and
+// the headline + two CTAs sit bottom-left. Layer order: plate/film < scrim < word < Operator < labels and copy.
+// States live on .hero as classes (is-copy, is-done); src/scripts/intro.ts owns them. Art paths: src/lib/brand-art.ts.
+const { heroTitle, heroBody, heroMeta, ctas, live } = CONTENT;
+const art = getHeroArt();
+const FILM = '/media/hero';
+// Word geometry in SVG units: COMP and HUB justified edge to edge (hero-scrub tightens textLength and splits them).
+const WORD = { width: 1000, height: 176, baseline: 166, gap: 18, comp: 566 };
+const hubLength = WORD.width - WORD.comp - WORD.gap;
+---
+
+<section class="hero" id="top" data-hero data-tone="ink" aria-label="Introduction">
+  <div class="hero-pin">
+    <div class="hero-frame">
+      <div class="hero-back" data-hero-back>
+        <img
+          class="hero-plate"
+          src={art.plate.src}
+          srcset={art.plate.srcset}
+          sizes={art.plate.sizes}
+          width={art.plate.width}
+          height={art.plate.height}
+          alt=""
+          decoding="async"
+          fetchpriority="high"
+        />
+        <video
+          class="hero-film"
+          data-hero-film
+          data-src-desktop={`${FILM}/intro.mp4`}
+          data-src-mobile={`${FILM}/intro-mobile.mp4`}
+          poster={`${FILM}/poster.webp`}
+          muted
+          playsinline
+          preload="none"
+          disablepictureinpicture
+          aria-hidden="true"
+          tabindex="-1"></video>
+      </div>
+    </div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="hero-word" data-hero-word aria-hidden="true">
+      <svg viewBox={`0 0 ${WORD.width} ${WORD.height}`} focusable="false">
+        <text
+          class="hero-word-comp"
+          data-word-comp
+          x="0"
+          y={WORD.baseline}
+          textLength={WORD.comp}
+          lengthAdjust="spacingAndGlyphs">COMP</text
+        >
+        <text
+          class="hero-word-hub"
+          data-word-hub
+          x={WORD.width}
+          y={WORD.baseline}
+          text-anchor="end"
+          textLength={hubLength}
+          lengthAdjust="spacingAndGlyphs">HUB</text
+        >
+      </svg>
+    </div>
+    <div class="hero-subject" data-hero-subject>
+      <img
+        class="hero-operator"
+        src={art.operator.src}
+        srcset={art.operator.srcset}
+        sizes={art.operator.sizes}
+        width={art.operator.width}
+        height={art.operator.height}
+        alt=""
+        decoding="async"
+      />
+    </div>
+    <span class="hero-mark-anchor" data-mark-anchor aria-hidden="true"></span>
+    <!-- The live status is a polite announcement for screen readers; on screen the Watch live pill shows the live dot. -->
+    <p class="sr-only"><span id="live-status" data-live role="status" aria-live="polite">{live.empty}</span></p>
+    <p class="hero-meta hero-meta--bl" data-hero-meta>{heroMeta.host}</p>
+    <p class="hero-meta hero-meta--br" data-hero-meta aria-hidden="true">
+      {heroMeta.scroll}<span class="hero-meta-rule"></span>
+    </p>
+    <!-- Skip comes before the copy in the DOM (it is the first thing a keyboard user can reach during the film); its
+         position is absolute, so the visual layout is unchanged. The copy is inert while it is hidden (intro.ts). -->
+    <button class="hero-skip" type="button" data-hero-skip>Skip intro</button>
+    <div class="hero-copy" data-hero-copy>
+      <h1 class="hero-title"><span>{heroTitle}</span></h1>
+      <p class="hero-lead"><span>{heroBody}</span></p>
+      <div class="hero-actions">
+        <a class="hero-pill hero-pill--primary" href={ctas.primary.href} target="_blank" rel="noopener noreferrer">
+          {ctas.primary.label}<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a
+          class="hero-pill hero-pill--ghost"
+          href={ctas.secondary.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-live-open
+          aria-describedby="live-status"
+        >
+          <span class="hero-live-dot" aria-hidden="true"></span>{ctas.secondary.label}<span class="sr-only">
+            (opens in a new tab)</span
+          >
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

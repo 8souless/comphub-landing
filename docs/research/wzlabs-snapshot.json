@@ -1,0 +1,347 @@
+{
+  "_note": "Real snapshot of GET /api/tournament/virtualize?Start=0&Count=100, trimmed. editors/excelUrl/player names dropped. Leaderboard top rows are a research sample only; product shows leaderboard only when status=live.",
+  "capturedAt": "2026-11-25T23:22:45.227Z",
+  "totalItems": 132,
+  "beru": [
+    {
+      "slug": "beru-scrims-0411-04-11-26",
+      "title": "Beru Scrims 04/11",
+      "host": "The Last Safe",
+      "group": null,
+      "startAtUtc": "2026-11-04T20:00:00+00:00",
+      "totalGames": 6,
+      "teamSize": 3,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 16,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": [
+          {
+            "placement": 1,
+            "multiplier": 1.6
+          },
+          {
+            "placement": 5,
+            "multiplier": 1.4
+          },
+          {
+            "placement": 10,
+            "multiplier": 1.2
+          }
+        ]
+      },
+      "topRows": [
+        {
+          "position": 1,
+          "team": "NOIR MSH",
+          "total": 208.8,
+          "games": 6
+        },
+        {
+          "position": 2,
+          "team": "Noxus Aura",
+          "total": 185,
+          "games": 6
+        },
+        {
+          "position": 3,
+          "team": "ToroLollo x",
+          "total": 111.4,
+          "games": 6
+        },
+        {
+          "position": 4,
+          "team": "Pasko agitato",
+          "total": 105,
+          "games": 6
+        },
+        {
+          "position": 5,
+          "team": "NOIR",
+          "total": 96.8,
+          "games": 6
+        }
+      ]
+    },
+    {
+      "slug": "bnc-day-five-21-10-26",
+      "title": "BNC DAY FIVE",
+      "host": "TLS",
+      "group": null,
+      "startAtUtc": "2026-10-21T19:00:00+00:00",
+      "totalGames": 6,
+      "teamSize": 3,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "..",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 16,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": []
+      }
+    },
+    {
+      "slug": "bnc-day-four-16-10-26",
+      "title": "BNC DAY FOUR",
+      "host": "TLS",
+      "group": null,
+      "startAtUtc": "2026-10-16T19:00:00+00:00",
+      "totalGames": 6,
+      "teamSize": 3,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "..",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 16,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": []
+      }
+    },
+    {
+      "slug": "bnc-day-three-14-10-26",
+      "title": "BNC DAY THREE",
+      "host": "TheLastSafe",
+      "group": null,
+      "startAtUtc": "2026-10-14T19:00:00+00:00",
+      "totalGames": 6,
+      "teamSize": 3,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "https://www.twitch.tv/thelastsafe",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 16,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": []
+      }
+    },
+    {
+      "slug": "bnc-day-two-09-10-26",
+      "title": "BNC DAY TWO",
+      "host": "BERU",
+      "group": null,
+      "startAtUtc": "2026-10-09T19:00:00+00:00",
+      "totalGames": 6,
+      "teamSize": 3,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "..",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 16,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": []
+      }
+    },
+    {
+      "slug": "bnc-day-one-08-10-26",
+      "title": "BNC DAY ONE",
+      "host": "BERU",
+      "group": null,
+      "startAtUtc": "2026-10-08T19:00:00+00:00",
+      "totalGames": 6,
+      "teamSize": 3,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "..",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 16,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": []
+      }
+    }
+  ],
+  "tls": [
+    {
+      "slug": "famefirepower-12-11-26",
+      "title": "FAME&FIREPOWER",
+      "host": "Repullze",
+      "group": "PULLZE CHECK 2026",
+      "startAtUtc": "2026-11-12T17:00:00+00:00",
+      "totalGames": 8,
+      "teamSize": 2,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "https://www.twitch.tv/thelastsafe",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 22,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": []
+      },
+      "topRows": [
+        {
+          "position": 1,
+          "team": "METAPHOR & SHIFTY",
+          "total": 96.4,
+          "games": 8
+        },
+        {
+          "position": 2,
+          "team": "CHOWH1 & NIASEN",
+          "total": 93.8,
+          "games": 8
+        },
+        {
+          "position": 3,
+          "team": "PUNKILL & ENKEO",
+          "total": 90.6,
+          "games": 8
+        },
+        {
+          "position": 4,
+          "team": "MEDZN & GABEKUUN",
+          "total": 89,
+          "games": 8
+        },
+        {
+          "position": 5,
+          "team": "LUCKYCHAMU & DONGY",
+          "total": 76.4,
+          "games": 8
+        }
+      ]
+    },
+    {
+      "slug": "beru-scrims-0411-04-11-26",
+      "title": "Beru Scrims 04/11",
+      "host": "The Last Safe",
+      "group": null,
+      "startAtUtc": "2026-11-04T20:00:00+00:00",
+      "totalGames": 6,
+      "teamSize": 3,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 16,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": [
+          {
+            "placement": 1,
+            "multiplier": 1.6
+          },
+          {
+            "placement": 5,
+            "multiplier": 1.4
+          },
+          {
+            "placement": 10,
+            "multiplier": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "slug": "bnc-day-five-21-10-26",
+      "title": "BNC DAY FIVE",
+      "host": "TLS",
+      "group": null,
+      "startAtUtc": "2026-10-21T19:00:00+00:00",
+      "totalGames": 6,
+      "teamSize": 3,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "..",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 16,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": []
+      }
+    },
+    {
+      "slug": "privata-dei-soldati-1910-19-10-26",
+      "title": "PRIVATA DEI SOLDATI 19/10",
+      "host": "TLS",
+      "group": null,
+      "startAtUtc": "2026-10-19T19:00:00+00:00",
+      "totalGames": 6,
+      "teamSize": 3,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "..",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 16,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": []
+      }
+    },
+    {
+      "slug": "bnc-day-four-16-10-26",
+      "title": "BNC DAY FOUR",
+      "host": "TLS",
+      "group": null,
+      "startAtUtc": "2026-10-16T19:00:00+00:00",
+      "totalGames": 6,
+      "teamSize": 3,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "..",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 16,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": []
+      }
+    },
+    {
+      "slug": "bnc-day-three-14-10-26",
+      "title": "BNC DAY THREE",
+      "host": "TheLastSafe",
+      "group": null,
+      "startAtUtc": "2026-10-14T19:00:00+00:00",
+      "totalGames": 6,
+      "teamSize": 3,
+      "tournamentMode": 0,
+      "targetScore": null,
+      "streamUrl": "https://www.twitch.tv/thelastsafe",
+      "isPrivate": false,
+      "hasWinner": true,
+      "teamCount": 16,
+      "multipliers": {
+        "defaultMultiplier": 1,
+        "multipliersByPlacement": []
+      }
+    }
+  ],
+  "recapLatest": {
+    "slug": "famefirepower-12-11-26",
+    "upcoming": null
+  },
+  "groups": [
+    "PULLZE CHECK 2026",
+    "Beru Scrims",
+    "EWC 2026_Championship",
+    "TLS_Private dei Soldati",
+    "TLS_BV",
+    "TLS_IG",
+    "EWC 2026_NA Quals",
+    "EWC 2026_EU Quals",
+    "Atlanta 2026_Global Final",
+    "Atlanta 2026_Qualifier Finals",
+    "Atlanta 2026_Groups",
+    "Pullze Check 2026_Final",
+    "Pullze Check 2026_Groups",
+    "Altri"
+  ]
+}

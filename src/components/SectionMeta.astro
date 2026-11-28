@@ -1,0 +1,15 @@
+---
+// Corner meta row of a v3 section (mono, uppercase): "02 / What" anchored top-left, the aside top-right, on a hairline.
+// Copy comes from CONTENT.sectionMeta. Decorative: the heading below already names the section.
+import { CONTENT, type SectionKey } from '../content/content';
+
+interface Props {
+  section: SectionKey;
+}
+const meta = CONTENT.sectionMeta[Astro.props.section];
+---
+
+<div class="sect-meta" aria-hidden="true">
+  <span class="sect-meta-index"><span class="sect-meta-num">{meta.index}</span> / {meta.label}</span>
+  <span class="sect-meta-aside">{meta.aside}</span>
+</div>

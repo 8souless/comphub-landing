@@ -1,0 +1,48 @@
+---
+import { CONTENT } from '../content/content';
+import Plate from './Plate.astro';
+import SectionMeta from './SectionMeta.astro';
+
+// v3 "What" (bone, paper): heading 8 / lead 4, then a bright full-bleed plate band with the three facts on a frosted
+// spec sheet overlapping its bottom edge. No lime here.
+const { whatIs } = CONTENT;
+---
+
+<section class="act what" id="what" data-tone="bone" aria-labelledby="what-title">
+  <div class="act-inner">
+    <SectionMeta section="what" />
+    <div class="what-head">
+      <h2 class="sect-title" id="what-title" data-fx="split-lines">{whatIs.title}</h2>
+      <div class="what-intro">
+        <p class="lead">{whatIs.paragraph}</p>
+        <a class="btn btn--secondary" href={whatIs.cta.href}>
+          {whatIs.cta.label}
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M4 10h11M11 5l5 5-5 5"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="what-band">
+    <Plate name="what" variant="fill" sizes="100vw" />
+  </div>
+
+  <div class="act-inner">
+    <ol class="what-facts glass-card glass-card--photo" data-fx="artifact">
+      {
+        whatIs.items.map((item) => (
+          <li class="what-fact">
+            <p class="what-fact-meta mono-label">
+              <span class="num">{item.index}</span>
+              <span>{item.label}</span>
+            </p>
+            <h3 class="what-fact-title">{item.title}</h3>
+            <p class="what-text">{item.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

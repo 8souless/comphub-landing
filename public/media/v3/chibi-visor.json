@@ -1,0 +1,17 @@
+{
+ "left": {
+  "cx": 66,
+  "cy": 213,
+  "rx": 21,
+  "ry": 22
+ },
+ "right": {
+  "cx": 172,
+  "cy": 213,
+  "rx": 44,
+  "ry": 26
+ },
+ "w": 356,
+ "h": 800,
+ "note": "image-left / image-right lens areas of chibi-800.webp in image pixels; lenses are empty dark glass"
+}

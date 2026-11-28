@@ -1,0 +1,39 @@
+---
+import { CONTENT } from '../content/content';
+import SectionMeta from './SectionMeta.astro';
+
+// v3 Partners (ink, concrete): The Last Safe and WZLabs only, as bone-glass cards in a 7 / 5 split. The TLS card is a
+// TLS partner scope (data-partner="tls"), so its dot and link hover may use lime; WZLabs stays bone + teal.
+const { partners } = CONTENT;
+const isTls = (href: string): boolean => href.includes('twitch.tv/thelastsafe');
+---
+
+<section class="act partners" id="partners" data-tone="ink" aria-labelledby="partners-title">
+  <div class="act-inner">
+    <SectionMeta section="partners" />
+    <h2 class="sect-title partners-title" id="partners-title" data-fx="split-lines">{partners.title}</h2>
+    <ul class="partner-row" data-fx="artifact">
+      {
+        partners.items.map((p) => (
+          <li class="partner glass-card" data-partner={isTls(p.href) ? 'tls' : undefined}>
+            <p class="partner-label mono-label">
+              <span class="partner-dot" aria-hidden="true" />
+              {p.label}
+            </p>
+            <div class="partner-id">
+              {p.logo ? (
+                <img class="partner-logo" src={p.logo.src} width={p.logo.width} height={p.logo.height} alt="" loading="lazy" decoding="async" />
+              ) : null}
+              <h3 class="partner-name">{p.name}</h3>
+            </div>
+            <p class="partner-text">{p.text}</p>
+            <a class="btn btn--secondary partner-cta" href={p.href} target="_blank" rel="noopener noreferrer">
+              {p.cta}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

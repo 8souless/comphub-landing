@@ -1,0 +1,37 @@
+/* /order only: Tailwind for the Kokonut UI islands (src/components/kokonutui). Imported by src/pages/order.astro
+   alone, so no other page gets Tailwind's preflight or utilities. Sources are limited to the islands, and the
+   palette the components use (zinc) is remapped to CompHub's teal-to-bone ramp, so they sit inside the site's
+   three colours instead of a stock grey. Dark mode follows a .dark ancestor (the page is ink-toned).
+   Cascade: the site's own CSS is unlayered everywhere else, and unlayered rules beat every layer, so here it goes
+   into a "site" layer between Tailwind's base (preflight) and its utilities: site styles still beat the reset,
+   and the islands' utilities beat the site's element rules. */
+@layer theme, base, site, components, utilities;
+@import 'tailwindcss' source(none);
+@import './fonts.css' layer(site);
+@import './tokens.css' layer(site);
+@import './shared.css' layer(site);
+@import './order-page.css' layer(site);
+@source '../components/kokonutui';
+@source '../components/OrderShowcase.tsx';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Geist Variable', 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  --color-zinc-50: #f6f5f1;
+  --color-zinc-100: #eceae4;
+  --color-zinc-200: #dcd8cf;
+  --color-zinc-300: #b8c2c0;
+  --color-zinc-400: #8fa0a2;
+  --color-zinc-500: #6b8187;
+  --color-zinc-600: #4f6b73;
+  --color-zinc-700: #2d5561;
+  --color-zinc-800: #1c4e5c;
+  --color-zinc-900: #123b47;
+  --color-zinc-950: #0b2a33;
+  /* The components' blue (courier, route, live dot) becomes the Operator's suit teal (--operator-teal). */
+  --color-blue-400: #4fd0da;
+  --color-blue-500: #21bac7;
+  --color-blue-600: #1a96a1;
+}

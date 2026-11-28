@@ -1,0 +1,30 @@
+---
+import { CONTENT } from '../content/content';
+import Plate from './Plate.astro';
+import SectionMeta from './SectionMeta.astro';
+
+// v3 close (ink over the sunset plate): the plate covers the section edge to edge; the headline and the two actions
+// sit bottom-left on teal glass, so contrast never depends on the sky. No lime here.
+const { finalCta } = CONTENT;
+---
+
+<section class="act final-cta" id="join" data-tone="ink" aria-labelledby="join-title">
+  <Plate name="cta" variant="bg" />
+  <div class="act-inner final-cta-inner">
+    <SectionMeta section="join" />
+    <div class="final-cta-card glass-card glass-card--photo" data-fx="artifact">
+      <h2 class="sect-title" id="join-title" data-fx="split-lines">{finalCta.title}</h2>
+      <p class="lead">{finalCta.body}</p>
+      <div class="btn-row final-cta-actions">
+        <a class="btn btn--primary" href={finalCta.primary.href} target="_blank" rel="noopener noreferrer">
+          {finalCta.primary.label}
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a class="btn btn--secondary" href={finalCta.secondary.href} target="_blank" rel="noopener noreferrer">
+          {finalCta.secondary.label}
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

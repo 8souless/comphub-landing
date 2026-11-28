@@ -1,0 +1,40 @@
+/* /order page chrome (CompHub tokens; Tailwind only styles the islands inside .order-stage). */
+.order-top {
+  position: absolute;
+  z-index: 5;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: var(--pad-x);
+}
+.order-home {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--bone);
+  text-decoration: none;
+}
+.order-home:hover { color: var(--bone-2); }
+.order-home:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; border-radius: var(--r-control); }
+.order-mark { display: block; width: 32px; height: 32px; color: var(--bone); }
+.order-mark :is(svg, img) { display: block; width: 100%; height: 100%; }
+.order-mark .mark-h { fill: var(--operator-teal); }
+.order { min-height: 100svh; padding-top: calc(var(--act-pad-y) + 24px); }
+/* One 12-column grid for the headline and the island's panels (the island root is display: contents):
+   row 1 the headline (5 cols) beside the checkout (7), row 2 order status (7) and the receipt (5). The components
+   keep their own widths: left column starts at the page edge, right column ends at it (justify-self). */
+.order-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-8);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .order-layout { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-6); row-gap: var(--s-9); }
+  .order-head { grid-column: 1 / span 5; grid-row: 1; align-self: center; }
+}
+.order-head { display: grid; gap: var(--s-5); }
+/* Sized like the desk headline, so it holds two lines in its five columns. */
+.order-title { max-width: 12ch; font-size: clamp(2.5rem, 1rem + 4vw, 4.75rem); }
+.order-lead { max-width: 44ch; }

@@ -1,0 +1,122 @@
+/* v3 What (bone, paper + bright plate band), final CTA (ink over the sunset plate) and footer (ink, concrete, giant
+   COMPHUB cropped by the page bottom). Surfaces, meta row, title and glass live in shared.css. No lime here. */
+
+/* ---------- What ---------- */
+.what { padding-bottom: clamp(72px, 7vw, 128px); }
+.what-head { display: grid; gap: var(--s-6); }
+.what-intro { display: grid; justify-items: start; gap: var(--s-6); }
+.what-intro .lead { max-width: 40ch; }
+@media (min-width: 1024px) {
+  .what-head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: end; }
+  .what-head .sect-title { grid-column: 1 / span 8; max-width: 13ch; }
+  .what-intro { grid-column: 9 / span 4; padding-bottom: var(--s-2); }
+}
+.what-band {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  height: clamp(280px, 42vw, 680px);
+  margin: var(--sect-gap) calc(-1 * var(--pad-x)) 0;
+}
+.what-band .plate { object-position: 50% 62%; }
+.what-facts {
+  z-index: 3;
+  display: grid;
+  list-style: none;
+  margin: calc(-1 * clamp(56px, 8vw, 150px)) 0 0;
+  padding: 0;
+}
+@media (min-width: 1024px) {
+  .what-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 75%; margin-left: auto; }
+  .what-fact + .what-fact { border-left: 1px solid var(--hairline); }
+}
+.what-fact { display: grid; align-content: start; gap: var(--s-3); padding: clamp(24px, 2.6vw, 40px); }
+@media (max-width: 1023px) {
+  .what-fact + .what-fact { border-top: 1px solid var(--hairline); }
+}
+.what-fact-meta { display: flex; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-5); }
+.what-fact-meta .num { color: var(--text-0); }
+.what-fact-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-card);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--text-0);
+}
+.what-text { max-width: 34ch; }
+
+/* ---------- Final CTA: sunset plate, copy bottom-left on teal glass ---------- */
+.final-cta { display: grid; min-height: min(96vh, 980px); }
+.final-cta > .plate { z-index: 0; transform: none; object-position: 50% 55%; }
+.final-cta[data-tone]::before { opacity: 0; }
+.final-cta-inner { display: grid; grid-template-rows: auto 1fr; width: 100%; }
+/* Over the sky the meta labels sit on small frosted pills instead of a hairline. */
+.final-cta .sect-meta { border: 0; color: var(--text-0); }
+.final-cta .sect-meta > span {
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.final-cta-card {
+  align-self: end;
+  display: grid;
+  justify-items: start;
+  gap: var(--s-5);
+  width: min(100%, 760px);
+  padding: clamp(28px, 3.4vw, 56px);
+}
+.final-cta-card .sect-title { max-width: 12ch; }
+.final-cta-card .lead { max-width: 40ch; color: var(--text-1); }
+
+/* ---------- Footer: concrete, legal, giant word cropped by the page bottom ---------- */
+.site-footer[data-tone] { padding-bottom: 0; }
+.footer-inner { display: grid; gap: var(--s-7); padding-bottom: clamp(40px, 5vw, 80px); border-bottom: 1px solid var(--hairline); }
+@media (min-width: 1024px) {
+  .footer-inner { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: end; }
+  .footer-lead { grid-column: 1 / span 7; }
+  .footer-legal { grid-column: 9 / span 4; }
+}
+.footer-tag {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-title-m);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text-0);
+  text-wrap: balance;
+}
+.footer-links { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-6); list-style: none; margin-top: var(--s-4); }
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--text-1);
+  text-underline-offset: 4px;
+  transition: color 160ms var(--ease-smooth);
+}
+.footer-links a:hover { color: var(--text-0); text-decoration: underline; }
+.footer-legal { font-size: var(--fs-small); line-height: 1.6; color: var(--label); max-width: 60ch; }
+
+/* The word spans the viewport (negative inline margin cancels the section padding); the frame keeps the top ~74%. */
+.footer-word {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  margin: clamp(8px, 1.5vw, 24px) calc(-1 * var(--pad-x)) 0;
+  aspect-ratio: 1000 / 130;
+}
+.footer-word svg { display: block; width: 100%; height: auto; }
+.footer-word text {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: 125%;
+  font-size: 168px;
+  letter-spacing: -0.03em;
+  fill: var(--bone);
+}
+.footer-word .footer-word-hub { fill: none; stroke: var(--operator-teal); stroke-width: 1.5; }

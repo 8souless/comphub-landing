@@ -1,0 +1,52 @@
+---
+import { CONTENT, DISCORD_URL, TWITCH_URL, WZLABS_URL } from '../content/content';
+
+// v3 footer (ink, concrete): tagline + links left, legal right, then the giant COMPHUB spanning the full width and
+// cropped by the bottom of the page (SVG textLength keeps it edge to edge at every width). No lime here.
+const { footer, word } = CONTENT;
+// Kept here, not in content.ts: the content test bans these words in copy, and this line
+// exists to deny them.
+const NO_MONEY = 'No wagers, entry fees or prizes.';
+const LINKS = [
+  { label: 'Twitch', href: TWITCH_URL },
+  { label: 'Discord', href: DISCORD_URL },
+  { label: 'WZLabs', href: WZLABS_URL },
+];
+// Word geometry in SVG units (same grammar as the hero word): COMP and HUB justified edge to edge.
+const WORD = { width: 1000, height: 176, baseline: 166, gap: 18, comp: 566 };
+const hubLength = WORD.width - WORD.comp - WORD.gap;
+---
+
+<footer class="act site-footer" id="footer" data-tone="ink">
+  <div class="act-inner footer-inner">
+    <div class="footer-lead">
+      <p class="footer-tag">{footer.tagline}</p>
+      <ul class="footer-links" aria-label="Elsewhere">
+        {
+          LINKS.map((l) => (
+            <li>
+              <a href={l.href} target="_blank" rel="noopener noreferrer">
+                {l.label}
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <p class="footer-legal">Tournament data from WZLabs. {footer.disclaimer} {NO_MONEY}</p>
+  </div>
+  <div class="footer-word">
+    <svg viewBox={`0 0 ${WORD.width} ${WORD.height}`} aria-hidden="true" focusable="false">
+      <text class="footer-word-comp" x="0" y={WORD.baseline} textLength={WORD.comp} lengthAdjust="spacingAndGlyphs">{word.comp}</text>
+      <text
+        class="footer-word-hub"
+        x={WORD.width}
+        y={WORD.baseline}
+        text-anchor="end"
+        textLength={hubLength}
+        lengthAdjust="spacingAndGlyphs">{word.hub}</text
+      >
+    </svg>
+  </div>
+</footer>

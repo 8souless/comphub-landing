@@ -1,0 +1,438 @@
+{
+  "hajin": [
+    {
+      "slug": "prison",
+      "source": "DMZ_Hajin_POI_Prison.webp",
+      "hero": true,
+      "files": [
+        {
+          "file": "prison-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "kb": 357
+        },
+        {
+          "file": "prison-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 150
+        },
+        {
+          "file": "prison-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 39
+        }
+      ]
+    },
+    {
+      "slug": "citadel",
+      "source": "DMZ_Hajin_POI_Citadel.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "citadel-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 123
+        },
+        {
+          "file": "citadel-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 34
+        }
+      ]
+    },
+    {
+      "slug": "songdo-wharf",
+      "source": "DMZ_Hajin_POI_Songdo_Wharf.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "songdo-wharf-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 196
+        },
+        {
+          "file": "songdo-wharf-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 52
+        }
+      ]
+    },
+    {
+      "slug": "imjin-farmland",
+      "source": "DMZ_Hajin_POI_Imjin_Farmland.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "imjin-farmland-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 190
+        },
+        {
+          "file": "imjin-farmland-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 49
+        }
+      ]
+    },
+    {
+      "slug": "river-heights",
+      "source": "DMZ_Hajin_POI_Hajin_River_Heights.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "river-heights-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 98
+        },
+        {
+          "file": "river-heights-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 31
+        }
+      ]
+    },
+    {
+      "slug": "wolves-stadium",
+      "source": "DMZ_Hajin_POI_Wolves_Stadium.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "wolves-stadium-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 135
+        },
+        {
+          "file": "wolves-stadium-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 39
+        }
+      ]
+    },
+    {
+      "slug": "cheonwang-peak",
+      "source": "DMZ_Hajin_POI_Cheonwang_Peak_Array.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "cheonwang-peak-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 143
+        },
+        {
+          "file": "cheonwang-peak-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 37
+        }
+      ]
+    }
+  ],
+  "zodiac": [
+    {
+      "slug": "admin",
+      "source": "COD-WZ-ZODIAC-ADMIN.webp",
+      "hero": true,
+      "files": [
+        {
+          "file": "admin-1920.webp",
+          "width": 1920,
+          "height": 1080,
+          "kb": 305
+        },
+        {
+          "file": "admin-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 131
+        },
+        {
+          "file": "admin-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 37
+        }
+      ]
+    },
+    {
+      "slug": "trackline",
+      "source": "COD-WZ-ZODIAC-TRACKLINE.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "trackline-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 90
+        },
+        {
+          "file": "trackline-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 26
+        }
+      ]
+    },
+    {
+      "slug": "furnace",
+      "source": "COD-WZ-ZODIAC-FURNACE.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "furnace-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 83
+        },
+        {
+          "file": "furnace-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 26
+        }
+      ]
+    },
+    {
+      "slug": "old-mines",
+      "source": "COD-WZ-ZODIAC-OLD-MINES.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "old-mines-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 146
+        },
+        {
+          "file": "old-mines-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 38
+        }
+      ]
+    },
+    {
+      "slug": "solar",
+      "source": "COD-WZ-ZODIAC-SOLAR.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "solar-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 198
+        },
+        {
+          "file": "solar-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 47
+        }
+      ]
+    },
+    {
+      "slug": "depot",
+      "source": "COD-WZ-ZODIAC-DEPOT.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "depot-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 106
+        },
+        {
+          "file": "depot-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 30
+        }
+      ]
+    },
+    {
+      "slug": "r-and-d",
+      "source": "COD-WZ-ZODIAC-R-D.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "r-and-d-1280.webp",
+          "width": 1280,
+          "height": 720,
+          "kb": 153
+        },
+        {
+          "file": "r-and-d-640.webp",
+          "width": 640,
+          "height": 360,
+          "kb": 40
+        }
+      ]
+    }
+  ],
+  "rebirth": [
+    {
+      "slug": "full",
+      "source": "WZM_RI_Full_BG.webp",
+      "hero": true,
+      "files": [
+        {
+          "file": "full-1080.webp",
+          "width": 1080,
+          "height": 1080,
+          "kb": 143
+        },
+        {
+          "file": "full-640.webp",
+          "width": 640,
+          "height": 640,
+          "kb": 59
+        }
+      ]
+    },
+    {
+      "slug": "prison-block",
+      "source": "WZM_RI_PrisonBlock_BG.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "prison-block-1080.webp",
+          "width": 1080,
+          "height": 1080,
+          "kb": 98
+        },
+        {
+          "file": "prison-block-640.webp",
+          "width": 640,
+          "height": 640,
+          "kb": 54
+        }
+      ]
+    },
+    {
+      "slug": "control-center",
+      "source": "WZM_RI_ControlCenter_BG.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "control-center-1080.webp",
+          "width": 1080,
+          "height": 1080,
+          "kb": 91
+        },
+        {
+          "file": "control-center-640.webp",
+          "width": 640,
+          "height": 640,
+          "kb": 50
+        }
+      ]
+    },
+    {
+      "slug": "headquarters",
+      "source": "WZM_RI_HQ_BG.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "headquarters-1080.webp",
+          "width": 1080,
+          "height": 1080,
+          "kb": 92
+        },
+        {
+          "file": "headquarters-640.webp",
+          "width": 640,
+          "height": 640,
+          "kb": 51
+        }
+      ]
+    },
+    {
+      "slug": "harbor",
+      "source": "WZM_RI_Harbor_BG.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "harbor-1080.webp",
+          "width": 1080,
+          "height": 1080,
+          "kb": 84
+        },
+        {
+          "file": "harbor-640.webp",
+          "width": 640,
+          "height": 640,
+          "kb": 46
+        }
+      ]
+    },
+    {
+      "slug": "chemical-engineering",
+      "source": "WZM_RI_ChemEng_BG.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "chemical-engineering-1080.webp",
+          "width": 1080,
+          "height": 1080,
+          "kb": 58
+        },
+        {
+          "file": "chemical-engineering-640.webp",
+          "width": 640,
+          "height": 640,
+          "kb": 31
+        }
+      ]
+    },
+    {
+      "slug": "bioweapons",
+      "source": "WZM_RI_BioLab_BG.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "bioweapons-1080.webp",
+          "width": 1080,
+          "height": 1080,
+          "kb": 49
+        },
+        {
+          "file": "bioweapons-640.webp",
+          "width": 640,
+          "height": 640,
+          "kb": 26
+        }
+      ]
+    },
+    {
+      "slug": "living-quarters",
+      "source": "WZM_RI_Living_BG.webp",
+      "hero": false,
+      "files": [
+        {
+          "file": "living-quarters-1080.webp",
+          "width": 1080,
+          "height": 1080,
+          "kb": 83
+        },
+        {
+          "file": "living-quarters-640.webp",
+          "width": 640,
+          "height": 640,
+          "kb": 45
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+---
+// The desk (TLS partner section, lime allowed via data-partner="tls"). The scene is the section itself, not a framed
+// picture: the desk plate fills the section behind everything and dissolves into the teal ground at its edges; a teal
+// scrim carries the copy on the left over our topo contours; The Last Safe mark is a decal on the window glass (one
+// mark only: a second faint copy behind the headline was noise). Inside the scene: the monitor overlay mapped onto the glass
+// (src/motion/desk-screen.ts) replaying the latest broadcast (src/scripts/desk-vod.ts), and the chibi on the desk,
+// turned to the monitor and pointing at it, with happy eyes looking at the screen (static SVG, no script needed).
+// SSR shows the fallback screen (past broadcasts link), so the section works without JavaScript.
+import { CHIBI, DESK_COPY, DESK_MONITOR, PAST_BROADCASTS_URL, eyeGazeOffset } from '../content/desk-monitor';
+import { TWITCH_URL } from '../content/content';
+
+const copy = DESK_COPY;
+const { lenses, eyes, gaze } = CHIBI;
+// Each happy ^ arc sits at its lens centre plus the gaze offset towards the screen (always inside the lens).
+const sides = (['left', 'right'] as const).map((side) => {
+  const lens = lenses[side];
+  const eye = eyes[side];
+  const o = eyeGazeOffset(lens, eye, gaze);
+  const d = `M ${-eye.w / 2} ${eye.h * 0.3} Q 0 ${-eye.h * 0.75} ${eye.w / 2} ${eye.h * 0.3}`;
+  return { side, d, x: +(lens.cx + o.x).toFixed(2), y: +(lens.cy + o.y).toFixed(2) };
+});
+const corners = ['tl', 'tr', 'br', 'bl'] as const;
+---
+
+<section class="act desk" id="desk" data-tone="ink" data-partner="tls" data-desk aria-labelledby="desk-title">
+  <link rel="stylesheet" href="/desk-monitor.css" />
+
+  <figure class="desk-stage" data-fx="artifact">
+    <div class="desk-scene" data-fx="parallax" data-desk-scene>
+      <img
+        class="desk-plate"
+        src={DESK_MONITOR.src}
+        srcset={DESK_MONITOR.srcset}
+        sizes="(min-width: 900px) 120vw, 200vw"
+        width={DESK_MONITOR.width}
+        height={DESK_MONITOR.height}
+        alt={copy.plateAlt}
+        loading="lazy"
+        decoding="async"
+      />
+      <img
+        class="desk-decal"
+        src="/media/brand/tls-mark.svg"
+        width="256"
+        height="256"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+
+      <div class="desk-screen" data-desk-screen data-state="fallback">
+        <a
+          class="desk-screen-link"
+          data-desk-screen-link
+          href={PAST_BROADCASTS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={copy.screen.pastLabel}
+        >
+          <span class="desk-screen-body" data-desk-screen-body>
+            <img class="desk-fallback-mark" src="/media/brand/tls-mark.svg" alt="" decoding="async" />
+            <span class="desk-fallback-text">{copy.screen.past}</span>
+          </span>
+        </a>
+        <!-- The broadcast replay (desk-vod.ts adds it while the section is on screen). Inert: no focus, no pointer;
+             the screen link stays the one control and opens the VOD on Twitch. -->
+        <div class="desk-player" data-desk-player inert></div>
+        {corners.map((c) => <span class="desk-screen-corner" data-screen-corner={c} aria-hidden="true" />)}
+      </div>
+
+      <div class="desk-chibi" data-chibi aria-hidden="true">
+        <span class="desk-chibi-shadow"></span>
+        <div class="desk-chibi-body">
+          <img
+            class="desk-chibi-img"
+            src={CHIBI.src}
+            width={CHIBI.width}
+            height={CHIBI.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <svg class="desk-eyes" viewBox={`0 0 ${CHIBI.width} ${CHIBI.height}`} aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="desk-eye-glow" x="-100%" y="-100%" width="300%" height="300%">
+                <feGaussianBlur stdDeviation="4"></feGaussianBlur>
+              </filter>
+            </defs>
+            {
+              sides.map(({ side, d, x, y }) => (
+                <g class={`desk-eye desk-eye--${side}`} transform={`translate(${x} ${y})`}>
+                  <path class="desk-eye-glow" d={d} filter="url(#desk-eye-glow)" />
+                  <path class="desk-eye-happy" d={d} />
+                </g>
+              ))
+            }
+          </svg>
+        </div>
+      </div>
+    </div>
+  </figure>
+
+  <div class="desk-backdrop" aria-hidden="true">
+    <span class="desk-scrim"></span>
+    <span class="desk-topo"></span>
+  </div>
+
+  <div class="act-inner desk-inner">
+    <div class="sect-meta" aria-hidden="true">
+      <span class="sect-meta-index"><span class="sect-meta-num">{copy.metaIndex}</span> / {copy.metaLabel}</span>
+      <span class="sect-meta-aside">{copy.metaAside}</span>
+    </div>
+
+    <div class="desk-copy" data-desk-copy>
+      <h2 class="sect-title desk-title" id="desk-title" data-fx="split-lines">
+        {copy.titleStart} <span class="desk-accent">{copy.titleAccent}</span>
+      </h2>
+      <p class="lead desk-lead">{copy.lead}</p>
+      <div class="btn-row desk-actions">
+        <a class="btn btn--primary" href={TWITCH_URL} target="_blank" rel="noopener noreferrer">
+          {copy.watch}<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+      <p class="desk-credit">
+        <span class="desk-credit-label">{copy.creditLabel}</span>
+        <span class="desk-credit-name">{copy.creditName}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/desk-vod';
+</script>

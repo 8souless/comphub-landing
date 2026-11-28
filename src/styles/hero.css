@@ -1,0 +1,498 @@
+/* Opening hero, v3 composition ("bright broadcast in glass"): full canvas, not centred.
+   Plate (and the intro film over it) < scrim < edge-to-edge COMPHUB < huge Operator cropped by the top edge <
+   corner mono labels + headline bottom-left. Document scroll everywhere: the pin is CSS sticky inside a taller section,
+   scrubbed by GSAP (effects/hero-scrub.ts; the CH mark handoff in effects/logo-handoff.ts uses the same range).
+   States (src/scripts/intro.ts): html.intro-play = a film will play; .hero.is-copy = copy risen; .hero.is-done = end.
+   Default (no JS, skipped, reduced motion) = the end state, so nothing waits on script. */
+
+html {
+  scrollbar-gutter: stable;
+  color-scheme: dark;
+}
+html,
+body {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  overflow-x: clip;
+}
+
+.hero {
+  --hero-run: 100vh;
+  --hero-run: 100svh;
+  --hero-pad: clamp(16px, 3.2vw, 48px);
+  /* Top labels share the nav pill's centre line; bottom labels mirror the side padding. */
+  --meta-top: calc(12px + env(safe-area-inset-top, 0px) + 19px);
+  --meta-bottom: max(20px, calc(var(--hero-pad) - 8px));
+  --word-top: 24svh;
+  --op-h: 146svh;
+  --op-top: -9svh;
+  --op-x: 64%;
+  --mark-anchor: clamp(80px, 8vw, 120px); /* never above the nav's --mark-size, so the mark only scales down */
+  position: relative;
+  height: calc(100vh + var(--hero-run));
+  height: calc(100svh + var(--hero-run));
+  background: var(--ground);
+}
+.hero-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* One 16:9 cover frame holds plate and film so the film's last frame registers with the plate. */
+.hero-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc(100svh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+}
+.hero-back {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 40%;
+  will-change: transform;
+}
+.hero-plate,
+.hero-film {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* COMPHUB, edge to edge: SVG text fitted by textLength, so it needs no measuring script. */
+.hero-word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--word-top);
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+.hero-word svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 50%;
+}
+.hero-word text {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: 125%;
+  font-size: 168px;
+  letter-spacing: -0.03em;
+  fill: var(--bone);
+}
+/* HUB in the Operator's teal, like the H of the CH mark on his chest. */
+.hero-word-hub {
+  fill: var(--operator-teal);
+}
+
+/* The Operator: scaled past the frame (helmet cropped by the top edge), centred-right. The wrapper takes the scrub
+   transform so the image keeps its static centring. */
+.hero-subject {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--op-x) 30%;
+  will-change: transform;
+  pointer-events: none;
+}
+.hero-operator {
+  position: absolute;
+  left: var(--op-x);
+  top: var(--op-top);
+  display: block;
+  width: auto;
+  height: var(--op-h);
+  max-width: none;
+  transform: translateX(-50%);
+}
+
+/* Legibility scrim (functional): a teal band under the nav and top labels, and a teal pool under the copy. */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(11, 42, 51, 0.6) 0, rgba(11, 42, 51, 0) 120px),
+    linear-gradient(0deg, rgba(11, 42, 51, 0.82) 0, rgba(11, 42, 51, 0.5) 30%, rgba(11, 42, 51, 0) 58%),
+    linear-gradient(90deg, rgba(11, 42, 51, 0.5) 0, rgba(11, 42, 51, 0) 52%);
+}
+
+/* Where the CH mark sits large before it travels into the nav (logo-handoff.ts measures this box). */
+.hero-mark-anchor {
+  position: absolute;
+  left: var(--hero-pad);
+  top: calc(var(--meta-top) - 12px);
+  width: var(--mark-anchor);
+  height: var(--mark-anchor);
+  pointer-events: none;
+}
+
+/* Bottom corner labels: Geist Mono, sentence case. */
+.hero-meta {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: min(40vw, 360px);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--text-0);
+}
+.hero-meta--bl {
+  bottom: var(--meta-bottom);
+  left: var(--hero-pad);
+}
+.hero-meta--br {
+  bottom: var(--meta-bottom);
+  right: var(--hero-pad);
+}
+.hero-meta-rule {
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+
+.hero-copy {
+  position: absolute;
+  left: var(--hero-pad);
+  bottom: calc(var(--meta-bottom) + 44px);
+  width: min(600px, 46vw);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-4);
+  will-change: transform, opacity;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.125rem, 0.5rem + 3.6vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--text-0);
+}
+.hero-lead {
+  max-width: 44ch;
+  font-size: var(--fs-body);
+  line-height: 1.47;
+  letter-spacing: 0;
+  text-wrap: pretty;
+  color: var(--text-1);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    transform 80ms ease-out;
+}
+.hero-pill:active {
+  transform: scale(0.96);
+}
+.hero-pill:focus-visible,
+.hero-skip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.hero-pill--primary {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.hero-pill--primary:hover {
+  background: var(--accent-hi);
+}
+.hero-pill--ghost,
+.hero-skip {
+  color: var(--text-0);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+.hero-pill--ghost:hover,
+.hero-skip:hover {
+  border-color: var(--text-0);
+}
+.hero-live-dot {
+  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+.hero-pill--ghost[data-mode='live'] .hero-live-dot {
+  display: inline-block;
+}
+
+.hero-skip {
+  position: absolute;
+  right: var(--hero-pad);
+  bottom: calc(var(--meta-bottom) + 32px);
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 160ms ease-out;
+}
+
+/* Intro states: while a film will play and has not finished, only the film (and Skip) shows. */
+.hero-film {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 800ms var(--ease-out) 150ms,
+    visibility 0s linear 950ms;
+}
+html.intro-play .hero:not(.is-done) .hero-film {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+.hero-word svg {
+  clip-path: inset(-20% -10%);
+  transition:
+    opacity 900ms var(--ease-out),
+    transform 1300ms var(--ease-out),
+    clip-path 1300ms var(--ease-out);
+}
+.hero-operator {
+  transition:
+    opacity 900ms var(--ease-out),
+    translate 1100ms var(--ease-out);
+}
+.hero-scrim,
+.hero-meta {
+  transition: opacity 800ms var(--ease-out);
+}
+html.intro-play .hero:not(.is-done) .hero-word svg {
+  opacity: 0;
+  transform: scale(1.06);
+  clip-path: inset(-20% 50%);
+}
+html.intro-play .hero:not(.is-done) .hero-operator {
+  opacity: 0;
+  translate: 0 4%;
+}
+html.intro-play .hero:not(.is-done) .hero-meta {
+  opacity: 0;
+}
+.hero-copy > * {
+  transition:
+    opacity 900ms var(--ease-out),
+    transform 900ms var(--ease-out);
+}
+.hero-copy > :nth-child(2) {
+  transition-delay: 90ms;
+}
+.hero-copy > :nth-child(3) {
+  transition-delay: 180ms;
+}
+html.intro-play .hero:not(.is-copy):not(.is-done) .hero-copy > * {
+  opacity: 0;
+  transform: translateY(28px);
+}
+html.intro-play .hero:not(.is-copy):not(.is-done) .hero-scrim {
+  opacity: 0;
+}
+/* During the film the copy is not interactive yet. */
+html.intro-play .hero:not(.is-copy):not(.is-done) .hero-copy {
+  pointer-events: none;
+}
+
+/* Portrait and phones: same full-bleed canvas; labels drop under the nav pill, the Operator fills the width. */
+@media (max-aspect-ratio: 1/1), (max-width: 820px) {
+  .hero {
+    --hero-run: 70vh;
+    --hero-run: 70svh;
+    --meta-top: calc(12px + env(safe-area-inset-top, 0px) + 56px + 14px);
+    --word-top: 27svh;
+    --op-h: 110svh;
+    --op-top: -4svh;
+    --op-x: 68%;
+    --mark-anchor: 72px;
+  }
+  .hero-scrim {
+    background:
+      linear-gradient(180deg, rgba(11, 42, 51, 0.62) 0, rgba(11, 42, 51, 0) 180px),
+      linear-gradient(0deg, rgba(11, 42, 51, 0.9) 0, rgba(11, 42, 51, 0.72) 34%, rgba(11, 42, 51, 0) 62%);
+  }
+  /* 11px labels over bright sky: each sits on its own dense teal bar so bone text keeps >= 4.5:1 (about 6:1 over
+     white) whatever the plate behind it. */
+  .hero-meta {
+    max-width: calc(100vw - 2 * var(--hero-pad));
+    font-size: var(--fs-label);
+    letter-spacing: 0.02em;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(11, 42, 51, 0.78);
+  }
+  .hero-mark-anchor {
+    top: calc(16px + env(safe-area-inset-top, 0px));
+  }
+  .hero-copy {
+    right: var(--hero-pad);
+    width: auto;
+    gap: var(--s-3);
+  }
+  .hero-title {
+    font-size: clamp(2rem, 1rem + 4.6vw, 3.5rem);
+  }
+  .hero-skip {
+    top: calc(var(--meta-top) + 48px);
+    bottom: auto;
+  }
+}
+/* Small phones: one row of pills and a tighter headline. */
+@media (max-width: 380px) {
+  .hero-title {
+    font-size: 1.875rem;
+  }
+  .hero-actions {
+    flex-wrap: nowrap;
+    gap: var(--s-2);
+  }
+  .hero-pill {
+    padding: 0 16px;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 600px) {
+  .hero-lead {
+    display: none;
+  }
+  .hero-pill {
+    padding: 0 20px;
+  }
+}
+
+
+/* Page entry (repeat visits and reloads, no film): the plate settles with the lights coming up, COMPHUB opens from
+   its centre, the Operator rises into frame, then the copy and the bottom labels follow. First visits get the same
+   beats at the end of the film (the intro-play transitions above). Each beat is a one-shot CSS animation on an
+   element GSAP never writes to, so the scroll scrub takes over cleanly. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.intro-play) .hero-plate {
+    animation: hero-in-plate 1600ms var(--ease-out) both;
+  }
+  html.js:not(.intro-play) .hero-word svg {
+    animation: hero-in-word 1300ms var(--ease-out) 150ms both;
+  }
+  html.js:not(.intro-play) .hero-operator {
+    animation: hero-in-operator 1200ms var(--ease-out) 300ms both;
+  }
+  html.js:not(.intro-play) .hero-copy > * {
+    animation: hero-in-rise 900ms var(--ease-out) 560ms both;
+  }
+  html.js:not(.intro-play) .hero-copy > :nth-child(2) {
+    animation-delay: 650ms;
+  }
+  html.js:not(.intro-play) .hero-copy > :nth-child(3) {
+    animation-delay: 740ms;
+  }
+  html.js:not(.intro-play) .hero-meta {
+    animation: hero-in-fade 700ms var(--ease-out) 900ms both;
+  }
+  /* Scroll cue: the rule draws out and back while the visitor has not scrolled (the scrub fades it away). */
+  .hero-meta-rule {
+    transform-origin: 0 50%;
+    animation: hero-cue 2400ms ease-in-out 1600ms infinite;
+  }
+  html.is-scrolled .hero-meta-rule {
+    animation-play-state: paused;
+  }
+}
+@keyframes hero-in-plate {
+  from {
+    transform: scale(1.08);
+    filter: brightness(0.55);
+  }
+}
+@keyframes hero-in-word {
+  from {
+    clip-path: inset(-20% 50%);
+    transform: scale(1.05);
+  }
+  to {
+    clip-path: inset(-20% -10%);
+  }
+}
+@keyframes hero-in-operator {
+  from {
+    opacity: 0;
+    translate: 0 7%;
+  }
+}
+@keyframes hero-in-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes hero-in-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hero-cue {
+  0%,
+  100% {
+    transform: scaleX(0.25);
+  }
+  50% {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    --hero-run: 0px;
+  }
+  .hero-skip {
+    display: none;
+  }
+  .hero *,
+  .hero *::before {
+    transition: none !important;
+  }
+}
+
+/* Without JS the Skip / Replay control does nothing: do not offer it. */
+html:not(.js) .hero-skip {
+  display: none;
+}

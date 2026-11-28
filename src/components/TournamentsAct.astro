@@ -1,0 +1,164 @@
+---
+import '../styles/tournaments.css';
+import SectionMeta from './SectionMeta.astro';
+import { CONTENT, WZLABS_URL } from '../content/content';
+import { PARTNER_CHANNELS, TOURNAMENTS_COPY } from '../content/tournaments-copy';
+import { ERROR_TEXT, PARTIAL_TEXT } from '../lib/tournaments-view';
+
+// v4 TLS/BERU section (lime allowed via data-partner="tls", one primary action per state). A wide horizontal head
+// (title 8 cols, lead 4), then the upcoming state as the hero: the featured event + series index, or an open
+// typographic "nothing scheduled" statement with two different ways forward. Below, every past partner event in an arc
+// carousel. The scripts fill the [data-t-*] / [data-d-*] slots with textContent only; SSR shows the loading state.
+const ALL_EVENTS_URL = `${WZLABS_URL}/tournaments`;
+const copy = CONTENT.tournaments;
+const t = TOURNAMENTS_COPY;
+const twitch = PARTNER_CHANNELS[0];
+const partnerNames = PARTNER_CHANNELS.map((p) => p.name).join(' · ');
+---
+
+<section
+  class="act tournaments"
+  id="tournaments"
+  data-tone="ink"
+  data-partner="tls"
+  aria-labelledby="tournaments-title"
+>
+  <div class="act-inner">
+    <SectionMeta section="tournaments" />
+
+    <header class="tour-head">
+      <h2 class="sect-title tour-title" id="tournaments-title" data-fx="split-lines">{t.title}</h2>
+      <p class="lead tour-lead">{t.lead}</p>
+    </header>
+
+    <div class="tour-body" data-tournaments data-state="loading" aria-busy="true">
+      <p class="sr-only" role="status" aria-live="polite" data-t-status></p>
+
+      <div class="tour-grid">
+        <div class="tour-main">
+          <div data-t-featured data-fx="artifact"></div>
+
+          <div class="tour-loading" data-t-loading aria-hidden="true">
+            <span class="skel skel--chip"></span>
+            <span class="skel skel--title"></span>
+            <span class="skel skel--line"></span>
+            <span class="skel skel--line skel--short"></span>
+          </div>
+
+          <div class="tour-empty" data-t-empty>
+            <div class="tour-state-copy">
+              <h3 class="tour-state-title" tabindex="-1">{t.empty.title}</h3>
+              <p class="body tour-state-body">{t.empty.body}</p>
+            </div>
+            <ul class="tour-ways" role="list">
+              <li class="tour-way-item">
+                <a class="tour-way tour-way--primary" href={t.empty.discord.href} target="_blank" rel="noopener noreferrer">
+                  <span class="tour-way-label">{t.empty.discord.label}</span>
+                  <span class="tour-way-title">{t.empty.discord.title}</span>
+                  <span class="tour-way-note">{t.empty.discord.note}</span>
+                  <span class="tour-way-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 14 14 6M7 6h7v7"></path></svg>
+                  </span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+              {twitch && (
+                <li class="tour-way-item">
+                  <a class="tour-way" href={twitch.href} target="_blank" rel="noopener noreferrer">
+                    <span class="tour-way-label">{t.empty.twitch.label}</span>
+                    <span class="tour-way-title">{t.empty.twitch.title}</span>
+                    <span class="tour-way-note">{partnerNames} · {t.empty.twitch.note}</span>
+                    <span class="tour-way-arrow" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 14 14 6M7 6h7v7"></path></svg>
+                    </span>
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+
+          <!-- No role="alert": the polite status region above already announces the error. -->
+          <div class="tour-error" data-t-error>
+            <div class="tour-state-copy">
+              <span class="chip">Offline</span>
+              <h3 class="tour-state-title" tabindex="-1">{t.error.title}</h3>
+              <p class="body tour-state-body">{ERROR_TEXT}</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn--primary" data-t-retry>{t.error.retry}</button>
+              <a class="btn btn--secondary" href={ALL_EVENTS_URL} target="_blank" rel="noopener noreferrer">{t.error.open}<span class="sr-only"> (opens in a new tab)</span></a>
+            </div>
+          </div>
+
+          <p class="meta tour-partial" data-t-partial>{PARTIAL_TEXT} Standings may be missing</p>
+        </div>
+
+        <div class="tour-side" role="group" aria-labelledby="tour-series-title">
+          <h3 class="tour-label" id="tour-series-title">{copy.seriesTitle}</h3>
+          <div data-t-series></div>
+        </div>
+      </div>
+
+      <section
+        class="tour-past"
+        data-t-past-wrap
+        data-t-carousel
+        aria-roledescription="carousel"
+        aria-labelledby="tour-past-title"
+        hidden
+      >
+        <div class="tour-past-head">
+          <div class="tour-past-copy">
+            <h3 class="tour-past-title" id="tour-past-title">{t.past.title}</h3>
+            <p class="meta">{t.past.lead}</p>
+          </div>
+          <div class="pc-ctl">
+            <button type="button" class="pc-btn" data-pc-prev aria-controls="tour-past-track" aria-label={t.past.prev} aria-disabled="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5"></path></svg>
+            </button>
+            <button type="button" class="pc-btn" data-pc-next aria-controls="tour-past-track" aria-label={t.past.next} aria-disabled="false">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="pc-stage">
+          <div class="pc-track" id="tour-past-track" data-pc-track data-t-past role="group" aria-label="Slides, use the arrow keys to browse" tabindex="0"></div>
+        </div>
+
+        <div class="pc-detail" data-pc-detail>
+          <div class="pc-detail-copy">
+            <div class="pc-live" aria-live="polite" aria-atomic="true">
+              <p class="sr-only" data-d-pos></p>
+              <p class="tour-label pc-series" data-d-series></p>
+              <h4 class="pc-name" data-d-name></h4>
+            </div>
+            <ul class="pc-facts meta" data-d-facts role="list"></ul>
+            <div class="pc-actions" data-d-actions></div>
+          </div>
+          <p class="pc-index" aria-hidden="true">
+            <span class="pc-index-num" data-d-index>01</span>
+            <span class="pc-index-total num" data-d-total></span>
+          </p>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="body">
+          Times are shown in UTC without JavaScript. See every event on
+          <a href={ALL_EVENTS_URL} target="_blank" rel="noopener noreferrer">WZLabs</a>
+        </p>
+      </noscript>
+
+      <footer class="tour-foot">
+        <a class="tour-credit" href={WZLABS_URL} target="_blank" rel="noopener noreferrer">{copy.credit}<span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="btn btn--secondary" href={ALL_EVENTS_URL} target="_blank" rel="noopener noreferrer">{copy.allEvents}<span class="sr-only"> (opens in a new tab)</span></a>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/tournaments-client';
+</script>

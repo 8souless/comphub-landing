@@ -1,0 +1,97 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/shared.css';
+import '../styles/hero.css';
+import '../styles/nav.css';
+import '../styles/live-dialog.css';
+import '../styles/desk.css';
+import '../styles/maps.css';
+import '../styles/info.css';
+import '../styles/faq.css';
+import '../styles/sections.css';
+import { CONTENT } from '../content/content';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import LiveDialog from '../components/LiveDialog.astro';
+import DeskAct from '../components/DeskAct.astro';
+import MapsAct from '../components/MapsAct.astro';
+import WhatIs from '../components/WhatIs.astro';
+import TournamentsAct from '../components/TournamentsAct.astro';
+import FinalCta from '../components/FinalCta.astro';
+import FaqAct from '../components/FaqAct.astro';
+import PartnersAct from '../components/PartnersAct.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+const { tab, description } = CONTENT;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tab}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0B2A33" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={tab} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="/media/og/og-1200x630.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/brand/mark.png" />
+    <link rel="stylesheet" href="/card-art.css" />
+    <link rel="stylesheet" href="/section-art.css" />
+    <!-- Decides the first paint before any module runs: `intro-play` = the film will play (closed doors, poster);
+         otherwise the static end state shows at once (repeat visit this session, reduced motion, no JS). -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        try {
+          var seen = sessionStorage.getItem('comphub:intro-seen') === '1';
+          var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!seen && !reduced) root.classList.add('intro-play');
+        } catch (e) {
+          root.classList.add('intro-play');
+        }
+      })();
+    </script>
+    <link rel="preload" href="/media/hero/poster.webp" as="image" fetchpriority="high" />
+    <link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main" tabindex="-1">
+      <Hero />
+      <div class="acts" id="acts">
+        <WhatIs />
+        <TournamentsAct />
+        <DeskAct />
+        <MapsAct />
+        <FaqAct />
+        <PartnersAct />
+        <FinalCta />
+      </div>
+    </main>
+    <SiteFooter />
+    <LiveDialog />
+    <script>
+      import '../scripts/intro';
+    </script>
+    <script>
+      import '../motion/page';
+    </script>
+    <script>
+      import '../motion/reveal';
+    </script>
+    <script>
+      import '../motion/motion-fx';
+    </script>
+    <script>
+      import '../scripts/live-client';
+    </script>
+  </body>
+</html>

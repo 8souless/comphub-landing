@@ -1,0 +1,4 @@
+{
+  "errors": [{ "message": "failed integrity check", "path": ["user", "videos"] }],
+  "extensions": { "operationName": "FilterableVideoTower_Videos" }
+}

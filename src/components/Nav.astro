@@ -1,0 +1,81 @@
+---
+import { CONTENT, DISCORD_URL } from '../content/content';
+import { MARK_PNG, readMarkSvg } from '../lib/brand-art';
+const { aria } = CONTENT;
+
+// Floating glass pill (no header bar). Anchors glide through Lenis via src/motion/anchors.ts; [data-spy] marks the
+// links that get aria-current. The CH mark is ONE element ([data-mark]) living in the slot: without JS or with
+// reduced motion it simply rests here; src/motion/effects/logo-handoff.ts draws it large over the hero and scrubs
+// it back into this slot while the hero scrolls, so it is never shown twice.
+const LINKS = [
+  { label: 'What', href: '#what' },
+  { label: 'Tournaments', href: '#tournaments' },
+  { label: 'Desk', href: '#desk' },
+  { label: 'Maps', href: '#maps' },
+  { label: 'FAQ', href: '#faq' },
+];
+const markSvg = readMarkSvg('nav-mark-art');
+---
+
+<header class="nav" data-nav data-tone="ink">
+  <div class="nav-pill">
+    <!-- The island's edge, drawn in teal the first time it opens; and the CompHub wordmark it writes before the links
+         appear (logo-handoff.ts sets .is-intro once). Both decorative. -->
+    <svg class="nav-outline" aria-hidden="true" focusable="false">
+      <rect x="0" y="0" width="100%" height="100%" pathLength="1"></rect>
+    </svg>
+    <span class="nav-word" aria-hidden="true">Comp<span class="nav-word-hub">Hub</span></span>
+    <a class="nav-logo" href="#top" aria-label={aria.home}>
+      <span class="nav-mark-slot" data-mark-slot>
+        <span class="nav-mark" data-mark>
+          {
+            markSvg ? (
+              <Fragment set:html={markSvg} />
+            ) : (
+              <img
+                class="nav-mark-art"
+                src={MARK_PNG.src}
+                width={MARK_PNG.width}
+                height={MARK_PNG.height}
+                alt=""
+                decoding="async"
+              />
+            )
+          }
+        </span>
+      </span>
+    </a>
+    <nav class="nav-primary" id="nav-primary" aria-label="Primary">
+      <span class="nav-glide" data-nav-glide aria-hidden="true"></span>
+      <ul class="nav-links" data-spy>
+        {
+          LINKS.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-cta" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+        Join CompHub<span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </div>
+    <button
+      class="nav-menu"
+      type="button"
+      aria-label={aria.menu}
+      aria-expanded="false"
+      aria-controls="nav-primary"
+    >
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<script>
+  import { initNav } from '../motion/nav';
+  initNav({ doc: document, win: window });
+</script>

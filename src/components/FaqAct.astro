@@ -1,0 +1,137 @@
+---
+import { CONTENT, TWITCH_URL, DISCORD_URL } from '../content/content';
+import { FAQ_DIALOG } from '../content/faq-dialog';
+import { buildJsonLd, jsonLdScript } from '../lib/seo';
+import Plate from './Plate.astro';
+import SectionMeta from './SectionMeta.astro';
+
+// FAQ as a dialogue scene (ink): the questions sit in a row at the top (a tablist); on the stage the Mini Operator
+// (chibi, left, on the floor line) asks the picked question in a glass bubble and the Operator (right, large, cropped
+// by the section's bottom edge) answers in another. The faq plate is a dimmed, blurred backdrop. No lime here.
+// Progressive enhancement: the server renders every Q/A as a readable list; src/scripts/faq-dialog.ts reads that list,
+// reveals the tablist and the bubbles, and hides the list (via [data-faq-ready]).
+const { faq } = CONTENT;
+const copy = FAQ_DIALOG;
+const first = faq.items[0];
+const siteUrl = Astro.site?.origin ?? Astro.url.origin;
+const ld = jsonLdScript(buildJsonLd(CONTENT, { siteUrl, sameAs: [TWITCH_URL, DISCORD_URL] }));
+const num = (i: number): string => String(i + 1).padStart(2, '0');
+---
+
+<section class="act faq" id="faq" data-tone="ink" aria-labelledby="faq-title">
+  <Plate name="faq" class="faq-backdrop" sizes="100vw" />
+  <div class="act-inner">
+    <SectionMeta section="faq" />
+    <div class="faq-scene" data-faq>
+      <div class="faq-head">
+        <div class="faq-head-copy">
+          <h2 class="sect-title" id="faq-title" data-fx="split-lines">{faq.title}</h2>
+          <p class="faq-lead">{copy.lead}</p>
+        </div>
+        <a class="btn btn--secondary faq-cta" href={faq.cta.href} target="_blank" rel="noopener noreferrer">
+          {faq.cta.label}
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+
+      <div class="faq-tabs" role="tablist" aria-label={copy.tablistLabel} data-faq-tabs hidden>
+        {
+          faq.items.map((item, i) => (
+            <button
+              type="button"
+              role="tab"
+              class="faq-tab"
+              id={`faq-tab-${i}`}
+              aria-controls="faq-talk"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-faq-tab
+            >
+              <span class="faq-tab-num" aria-hidden="true">
+                {num(i)}
+              </span>
+              <span class="faq-tab-text">{item.q}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <ol class="faq-list" data-faq-list>
+        {
+          faq.items.map((item, i) => (
+            <li class="faq-list-item" data-faq-item>
+              <span class="faq-tab-num" aria-hidden="true">
+                {num(i)}
+              </span>
+              <h3 class="faq-list-q" data-faq-item-q>
+                {item.q}
+              </h3>
+              <p class="faq-list-a" data-faq-item-a>
+                {item.a}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="faq-stage" data-faq-stage>
+        <span class="faq-floor" aria-hidden="true"></span>
+        <div class="faq-op" aria-hidden="true">
+          <img
+            class="faq-op-img"
+            src="/media/v3/operator-hero.webp"
+            srcset="/media/v3/operator-hero-mobile.webp 475w, /media/v3/operator-hero.webp 951w"
+            sizes="(min-width: 1024px) 34vw, 60vw"
+            width="951"
+            height="2400"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="faq-chibi" aria-hidden="true">
+          <span class="faq-chibi-shadow"></span>
+          <img
+            class="faq-chibi-img"
+            data-faq-chibi
+            src="/media/v3/chibi-point-800.webp"
+            width="443"
+            height="800"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div
+          class="faq-talk"
+          id="faq-talk"
+          role="tabpanel"
+          aria-labelledby="faq-tab-0"
+          aria-live="polite"
+          tabindex="0"
+          data-faq-talk
+          hidden
+        >
+          <div class="faq-bubble faq-bubble--q" data-faq-bubble="q">
+            <span class="faq-speaker" aria-hidden="true">{copy.asker}</span>
+            <p class="faq-bubble-q">
+              <span class="sr-only">{copy.srQuestion}</span><span data-faq-q-text>{first?.q}</span>
+            </p>
+          </div>
+          <div class="faq-bubble faq-bubble--a" data-faq-bubble="a">
+            <span class="faq-speaker" aria-hidden="true">{copy.answerer}</span>
+            <p class="faq-bubble-a">
+              <span class="sr-only">{copy.srAnswer}</span><span data-faq-a-text>{first?.a}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/ld+json" is:inline set:html={ld} />
+</section>
+
+<script>
+  import { initFaqDialogs } from '../scripts/faq-dialog';
+  initFaqDialogs();
+</script>

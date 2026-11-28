@@ -1,0 +1,160 @@
+---
+import { CONTENT } from '../content/content';
+import { MAP_WIDTHS, mapImage, mapSrcset } from '../content/maps';
+import SectionMeta from './SectionMeta.astro';
+
+// Maps (ink): the selected map's hero image is the section's own ground (full-bleed, feathered into the concrete, no
+// frame), with the heading, tabs and the map's intro laid over it. Below: how it plays, what players say (sourced,
+// docs/research/maps.md) and a horizontal strip of points of interest. Tabs and the strip: src/scripts/maps.ts.
+const { maps } = CONTENT;
+const rowIndex = (i: number): string => String(i + 1).padStart(2, '0');
+---
+
+<section class="act maps" id="maps" data-tone="ink" aria-labelledby="maps-title" data-maps>
+  <div class="map-grounds" aria-hidden="true">
+    {
+      maps.items.map((m, i) => {
+        const w = MAP_WIDTHS[m.view];
+        return (
+          <img
+            class:list={['map-ground', `map-ground--${m.view}`, { 'is-on': i === 0 }]}
+            src={mapImage(m.media, m.hero.slug, w.hero[1] ?? w.hero[0]!)}
+            srcset={mapSrcset(m.media, m.hero.slug, w.hero)}
+            sizes="100vw"
+            alt=""
+            width={w.ratio[0] * 120}
+            height={w.ratio[1] * 120}
+            loading="lazy"
+            decoding="async"
+            data-map-ground={m.id}
+          />
+        );
+      })
+    }
+  </div>
+  <div class="act-inner">
+    <SectionMeta section="maps" />
+    <div class="map-head">
+      <h2 class="sect-title map-title" id="maps-title" data-fx="split-lines">{maps.title}</h2>
+      <p class="lead map-lead">{maps.lead}</p>
+      <div class="map-tabs" role="tablist" aria-label={maps.labels.tabs}>
+        {
+          maps.items.map((m, i) => (
+            <button
+              type="button"
+              role="tab"
+              class="map-tab"
+              id={`map-tab-${m.id}`}
+              aria-controls={`map-panel-${m.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-map-tab={m.id}
+            >
+              <span class="map-tab-name">{m.name}</span>
+              <span class="map-tab-mode">{m.mode}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    {
+      maps.items.map((m, i) => {
+        const w = MAP_WIDTHS[m.view];
+        return (
+          <div
+            class="map-panel"
+            role="tabpanel"
+            id={`map-panel-${m.id}`}
+            aria-labelledby={`map-tab-${m.id}`}
+            hidden={i !== 0}
+            data-map-panel
+          >
+            <div class="map-intro">
+              <h3 class="map-name">{m.name}</h3>
+              <p class="map-origin">
+                <span class="chip">{m.mode}</span>
+                {m.status && <span class="chip chip--idle">{m.status}</span>}
+                <span class="map-origin-text">{m.origin}</span>
+              </p>
+              <p class="map-text">{m.intro}</p>
+            </div>
+            <div class="map-facts">
+              <div class="map-plays">
+                <h4 class="label">{maps.labels.plays}</h4>
+                <ul class="map-tags">
+                  {m.tags.map((t) => <li>{t}</li>)}
+                </ul>
+              </div>
+              <div class="map-voices">
+                <h4 class="label">{maps.labels.voices}</h4>
+                <ul class="voice-list">
+                  {m.voices.map((v) => (
+                    <li class="voice">
+                      <p class="voice-text">{v.quote ? <q>{v.text}</q> : v.text}</p>
+                      <p class="voice-who">
+                        <span class="voice-name">{v.who}</span> · {v.role} ·{' '}
+                        <a href={v.source.href} target="_blank" rel="noopener noreferrer">
+                          {v.source.label}
+                          <span class="sr-only"> {maps.labels.newTab}</span>
+                        </a>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+                {m.voicesNote && <p class="map-note">{m.voicesNote}</p>}
+              </div>
+            </div>
+            <div class="poi-block">
+              <div class="poi-head">
+                <h4 class="label">{maps.labels.pois}</h4>
+                <div class="poi-nav">
+                  <button type="button" class="poi-step" aria-label={maps.labels.prev} data-poi-step="-1">
+                    <span aria-hidden="true">←</span>
+                  </button>
+                  <button type="button" class="poi-step" aria-label={maps.labels.next} data-poi-step="1">
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </div>
+              <ol
+                class:list={['poi-strip', `poi-strip--${m.view}`]}
+                aria-label={`${m.name}: ${maps.labels.pois}`}
+                data-poi-strip
+                tabindex="0"
+              >
+                {m.pois.map((p, j) => (
+                  <li class="poi">
+                    <figure>
+                      <img
+                        class="poi-img"
+                        src={mapImage(m.media, p.slug, w.poi[0]!)}
+                        srcset={mapSrcset(m.media, p.slug, w.poi)}
+                        sizes="(min-width: 1024px) 30vw, 78vw"
+                        alt={p.alt}
+                        width={w.ratio[0] * 40}
+                        height={w.ratio[1] * 40}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <figcaption>
+                        <span class="num poi-index">{rowIndex(j)}</span>
+                        <span class="poi-name">{p.name}</span>
+                        {p.note && <span class="poi-note">{p.note}</span>}
+                      </figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ol>
+              <p class="map-note">{m.poisNote}</p>
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script>
+  import { initMaps } from '../scripts/maps';
+  initMaps(document);
+</script>

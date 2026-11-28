@@ -1,0 +1,12 @@
+{
+  "heroPlate": { "path": "hero/poster.webp", "status": "real", "width": 1280, "height": 720 },
+  "section2Plate": { "path": "hero/hold.webp", "status": "real", "width": 1280, "height": 720 },
+  "mounds": { "path": "hero/fog.png", "status": "real", "width": 672, "height": 376, "alpha": true },
+  "cards": { "path": "cards/tournaments.webp", "status": "real", "width": 720, "height": 640 },
+  "cardWatch": { "path": "cards/watch.webp", "status": "real", "width": 720, "height": 820 },
+  "cardMaps": { "path": "cards/maps.webp", "status": "real", "width": 720, "height": 820 },
+  "cardTeams": { "path": "cards/teams.webp", "status": "real", "width": 720, "height": 820 },
+  "operator": { "path": "hero/operator-cutout.webp", "status": "real", "width": 700, "height": 1874, "alpha": true },
+  "operatorMobile": { "path": "hero/operator-cutout-mobile.webp", "status": "real", "width": 420, "height": 1124, "alpha": true },
+  "camera": { "path": "camera/camera.mp4", "status": "real", "width": 1280, "height": 720 }
+}

@@ -1,0 +1,398 @@
+/* Floating glass pill nav (v3): centred, 12px from the top (plus the safe area), no full-width bar.
+   [CH mark slot] What · Tournaments · Desk · Maps · FAQ [Join CompHub]. Hides on scroll down past the hero, returns on
+   scroll up (src/motion/nav.ts toggles .is-hidden). A single highlight pill slides behind the hovered/focused link.
+   At the top of the page it is a closed island: it opens out of the mark slot as the CH mark lands (data-island). */
+header.nav {
+  --nav-h: 52px;
+  --mark-size: 120px; /* the mark's own drawn size: large in the hero, scaled down into the slot */
+  --mark-slot: 32px;
+  --mark-rest: 0.26667; /* mark-slot / mark-size */
+  position: fixed;
+  z-index: 5;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+.nav-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--nav-h);
+  padding: 0 6px 0 12px;
+  border-radius: var(--r-pill);
+  z-index: 0; /* stacking context: the glass (::before) sits under the mark and the links */
+  pointer-events: auto;
+  transition: transform 420ms var(--ease-out);
+}
+/* The glass lives on ::before so it can open and close like an island without clipping the mark, which travels
+   outside the pill while it is large over the hero. Edge: the Operator's suit teal. */
+.nav-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--nav-glass);
+  border: 1px solid var(--nav-edge);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  clip-path: inset(0 0 0 0 round var(--r-pill));
+  transition:
+    clip-path 720ms var(--ease-smooth),
+    opacity 320ms var(--ease-out);
+}
+.nav-primary,
+.nav-actions,
+.nav-menu {
+  transition:
+    opacity 360ms var(--ease-out) 180ms,
+    translate 560ms var(--ease-smooth) 140ms;
+}
+.nav-actions,
+.nav-menu {
+  transition-delay: 260ms, 220ms;
+}
+/* Dynamic island: closed while the CH mark is still large over the hero (logo-handoff.ts sets data-island). The
+   glass shrinks to a circle on the mark slot and fades, the links step back. It opens as the mark lands, and any
+   time focus enters the nav or the mobile sheet is open, so keyboard users always reach the links. Without the
+   attribute (no JS, reduced motion, effect never ran) the island is simply open. */
+.nav[data-island='closed']:not(:focus-within):not(.nav-open) .nav-pill::before {
+  clip-path: inset(0 calc(100% - var(--nav-h)) 0 0 round var(--r-pill));
+  opacity: 0;
+}
+.nav[data-island='closed']:not(:focus-within):not(.nav-open) :is(.nav-primary, .nav-actions, .nav-menu) {
+  opacity: 0;
+  translate: -16px 0;
+  pointer-events: none;
+  transition-delay: 0ms;
+}
+.nav.is-hidden .nav-pill {
+  transform: translateY(-140%);
+}
+
+/* Logo slot: a fixed 32px box. The mark inside is drawn at --mark-size and scaled to the slot from its top-left. */
+.nav-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+}
+.nav-mark-slot {
+  position: relative;
+  display: block;
+  width: var(--mark-slot);
+  height: var(--mark-slot);
+}
+.nav-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: var(--mark-size);
+  height: var(--mark-size);
+  color: var(--text-0);
+  transform-origin: 0 0;
+  transform: scale(var(--mark-rest));
+  transition: opacity 600ms var(--ease-out);
+}
+/* Two-tone mark: the C in the text colour, the H in the Operator's teal (path.mark-h in public/brand/mark.svg). */
+.nav-mark .mark-h {
+  fill: var(--operator-teal);
+}
+.nav-mark-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* With motion and JS, the handoff effect places the mark; hide it until then (self-heals after 3s if it never runs). */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .nav-mark:not([data-ready]) {
+    opacity: 0;
+    animation: nav-mark-fallback 0s linear 3s forwards;
+  }
+  html.js.intro-play:has(.hero:not(.is-copy):not(.is-done)) .nav-mark {
+    opacity: 0;
+  }
+}
+@keyframes nav-mark-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Links: one highlight pill (.nav-glide) moved with transform by nav.ts; links sit above it. */
+.nav-primary {
+  position: relative;
+}
+.nav-glide {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: var(--r-pill);
+  background: rgba(236, 234, 228, 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 320ms var(--ease-out),
+    width 320ms var(--ease-out),
+    opacity 200ms ease-out;
+}
+.nav-glide.is-on {
+  opacity: 1;
+}
+.nav-links {
+  position: relative;
+  display: flex;
+  gap: 0;
+  list-style: none;
+}
+.nav-links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-1);
+  transition: color 160ms ease-out;
+}
+.nav-links a:hover,
+.nav-links a[aria-current='true'] {
+  color: var(--text-0);
+}
+.nav a:focus-visible,
+.nav-menu:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nav-links a:focus-visible {
+  outline-offset: -2px;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+}
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent-ink);
+  background: var(--accent);
+  transition:
+    background-color 160ms ease-out,
+    box-shadow 160ms ease-out,
+    transform 80ms ease-out;
+}
+.nav-cta:hover {
+  background: var(--accent-hi);
+}
+.nav-cta:active {
+  transform: scale(0.96);
+}
+
+/* One primary per viewport: the hero and the closing CTA own theirs, so the pill CTA is ghost there. */
+html:not(.is-scrolled) .nav-cta,
+html.is-final .nav-cta {
+  color: var(--text-0);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline-hi);
+}
+html:not(.is-scrolled) .nav-cta:hover,
+html.is-final .nav-cta:hover {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--text-0);
+}
+
+.nav-menu {
+  display: none;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  border-radius: var(--r-pill);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.nav-menu span {
+  display: block;
+  width: 20px;
+  height: 1.5px;
+  background: var(--text-0);
+  transition: transform 180ms var(--ease-smooth);
+}
+.nav-open .nav-menu span:first-child {
+  transform: translateY(4.25px) rotate(45deg);
+}
+.nav-open .nav-menu span:last-child {
+  transform: translateY(-4.25px) rotate(-45deg);
+}
+
+/* Phone and portrait: the pill keeps mark, Join and the menu button; links drop into a glass sheet with 48px rows.
+   The sheet is centred on the (centred) pill, so it stays centred on screen whatever the pill width. */
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  header.nav {
+    --nav-h: 56px;
+  }
+  .nav-pill {
+    gap: var(--s-1);
+    padding: 0 6px 0 8px;
+  }
+  /* The menu button and the hidden sheet need the script (nav.ts); without JS the links simply show. */
+  html.js .nav-menu {
+    display: flex;
+  }
+  .nav-glide {
+    display: none;
+  }
+  .nav-primary {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    width: min(calc(100vw - 24px), 420px);
+    transform: translateX(-50%);
+    padding: var(--s-2) var(--s-5);
+    border-radius: var(--r-card);
+    border: 1px solid var(--nav-edge);
+    /* Nested inside the pill's backdrop root, so a backdrop blur would see nothing: dense teal glass instead. */
+    background: rgba(11, 42, 51, 0.96);
+  }
+  html.js .nav:not(.nav-open) .nav-primary {
+    display: none;
+  }
+  /* Touch has no focus to open a closed island: the menu button stays, on its own small glass disc. */
+  .nav[data-island='closed']:not(:focus-within):not(.nav-open) .nav-menu {
+    opacity: 1;
+    translate: none;
+    pointer-events: auto;
+    background: var(--nav-glass);
+    box-shadow: inset 0 0 0 1px var(--nav-edge);
+  }
+  .nav-links {
+    flex-direction: column;
+  }
+  .nav-links a {
+    width: 100%;
+    min-height: 48px;
+    padding: 0;
+    font-size: var(--fs-body);
+    border-radius: 0;
+  }
+  .nav-links li + li a {
+    box-shadow: inset 0 1px 0 var(--hairline);
+  }
+  /* No JS: the sheet stays open as one wrapped row of links under the pill (still 44px+ targets). */
+  html:not(.js) .nav-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  html:not(.js) .nav-links a {
+    width: auto;
+    min-height: 44px;
+    padding: 0 var(--s-3);
+    font-size: 1rem;
+  }
+  html:not(.js) .nav-links li + li a {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill,
+  .nav-pill::before,
+  .nav-primary,
+  .nav-actions,
+  .nav-glide,
+  .nav-mark,
+  .nav-menu span,
+  .nav-cta,
+  .nav-links a {
+    transition: none;
+  }
+}
+
+/* ---------- Island intro (first opening per visit; logo-handoff.ts adds .is-intro for ISLAND_INTRO_MS) ----------
+   The edge draws itself in the Operator's teal, "CompHub" writes in from the left (Hub in teal), holds, then gives
+   way to the links. The outline also stands in for the glass border afterwards. */
+.nav-outline {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.nav-outline rect {
+  /* Pill corners: half the island height (CSS geometry properties, so it follows --nav-h). */
+  rx: calc(var(--nav-h) / 2);
+  ry: calc(var(--nav-h) / 2);
+  fill: none;
+  stroke: transparent;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.nav-word {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--bone);
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-word-hub { color: var(--operator-teal); }
+@media (prefers-reduced-motion: no-preference) {
+  .nav.is-intro .nav-outline rect {
+    stroke: var(--operator-teal);
+    animation: nav-draw 1100ms var(--ease-smooth) both;
+  }
+  .nav.is-intro .nav-pill::before { border-color: transparent; }
+  .nav.is-intro .nav-word { animation: nav-word 1600ms var(--ease-out) both; }
+  .nav.is-intro :is(.nav-primary, .nav-actions, .nav-menu) {
+    opacity: 0;
+    transition-delay: 0ms;
+  }
+}
+@keyframes nav-draw {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes nav-word {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); }
+  35% { opacity: 1; clip-path: inset(0 0 0 0); }
+  78% { opacity: 1; clip-path: inset(0 0 0 0); }
+  100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}

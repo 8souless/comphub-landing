@@ -1,0 +1,315 @@
+/* v3 FAQ as a dialogue scene (ink): a row of question pills on top, then the stage, where the Mini Operator (left, on
+   the floor line) asks in a glass bubble and the Operator (right, large, cropped by the section's bottom edge)
+   answers in another. The faq plate sits behind as a dimmed, blurred room. No lime here; --operator-teal only marks
+   the speakers' nameplates. Without JS the readable Q/A list shows instead of the bubbles. */
+
+.faq.act[data-tone] { padding-bottom: 0; }
+/* The room plate as depth of field: soft, and veiled by the ink ground (a flat scrim, not a gradient). */
+.faq .faq-backdrop { filter: blur(6px) saturate(0.8); }
+.faq.act[data-tone]::before { opacity: 0.82; }
+
+.faq-scene {
+  /* Stage geometry (desktop). The art keeps its aspect: chibi 443x800, Operator 951x2400. */
+  --stage-h: clamp(560px, 44vw, 740px);
+  --floor: var(--s-8);
+  --chibi-h: calc(var(--stage-h) * 0.56);
+  --chibi-w: calc(var(--chibi-h) * 0.554);
+  --chibi-x: 2%;
+  --op-h: calc(var(--stage-h) * 1.7);
+  --op-w: calc(var(--op-h) * 0.396);
+  --op-x: 1%;
+  --op-top: var(--s-6);
+  display: grid;
+  gap: var(--s-6);
+}
+
+/* ---------- Head: title + lead left, the Discord link right ---------- */
+.faq-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-5) var(--s-7);
+}
+.faq-head .sect-title { max-width: 12ch; }
+.faq-lead {
+  max-width: 36ch;
+  margin-top: var(--s-4);
+  color: var(--text-1);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+/* ---------- Question row: pills, wraps on wide screens, scrolls sideways on narrow ones ---------- */
+.faq-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.faq-tabs[hidden] { display: none; }
+.faq-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 10px 20px 10px 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-pill);
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  color: var(--text-1);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition-property: background-color, border-color, color, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-smooth);
+}
+.faq-tab:hover { border-color: var(--hairline-hi); color: var(--text-0); }
+.faq-tab:active { transform: scale(0.96); transition-duration: var(--dur-instant); }
+.faq-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.faq-tab[aria-selected='true'] { border-color: var(--bone); background-color: var(--bone); color: var(--teal); }
+.faq-tab-num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
+}
+.faq-tab[aria-selected='true'] .faq-tab-num { color: var(--teal-muted); }
+
+/* ---------- No-JS list (hidden once the script has upgraded the scene) ---------- */
+.faq-list {
+  list-style: none;
+  display: grid;
+  gap: var(--s-4);
+  padding: 0;
+}
+[data-faq-ready] .faq-list { display: none; }
+.faq-list-item {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-5);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-card);
+  background-color: var(--glass);
+}
+.faq-list-q {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-card);
+  line-height: 1.2;
+}
+.faq-list-a { max-width: 60ch; color: var(--text-1); font-size: var(--fs-body); line-height: var(--lh-body); }
+@media (min-width: 768px) {
+  .faq-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- Stage ---------- */
+.faq-stage {
+  position: relative;
+  height: var(--stage-h);
+  margin-top: var(--s-2);
+}
+.faq-floor {
+  position: absolute;
+  left: calc(-1 * var(--pad-x));
+  right: calc(-1 * var(--pad-x));
+  bottom: var(--floor);
+  height: 1px;
+  background-color: var(--hairline-hi);
+}
+.faq-op {
+  position: absolute;
+  top: var(--op-top);
+  right: var(--op-x);
+  width: var(--op-w);
+  height: var(--op-h);
+  pointer-events: none;
+}
+.faq-op-img { display: block; width: 100%; height: 100%; }
+.faq-chibi {
+  position: absolute;
+  left: var(--chibi-x);
+  bottom: var(--floor);
+  width: var(--chibi-w);
+  height: var(--chibi-h);
+  pointer-events: none;
+}
+.faq-chibi-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 40% 100%;
+}
+.faq-chibi-shadow {
+  position: absolute;
+  left: 8%;
+  right: 24%;
+  bottom: -3%;
+  height: 6%;
+  border-radius: 50%;
+  background-color: rgba(4, 12, 15, 0.6);
+  filter: blur(4px);
+}
+
+/* The talk box spans the gap between the two speakers: the answer hangs at the top by the Operator's head, the
+   question sits at the bottom by the chibi's pointing hand. */
+.faq-talk {
+  position: absolute;
+  top: 0;
+  left: calc(var(--chibi-x) + var(--chibi-w) * 0.9);
+  right: calc(var(--op-x) + var(--op-w) * 0.7);
+  bottom: calc(var(--floor) + var(--chibi-h) * 0.86);
+  display: grid;
+  grid-template-rows: auto minmax(var(--s-4), 1fr) auto;
+  z-index: 2;
+}
+.faq-talk[hidden] { display: none; }
+.faq-talk:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-card); }
+
+.faq-bubble {
+  position: relative;
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-card);
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.1);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.1);
+}
+/* Tail: a glass triangle pointing at the speaker. */
+.faq-bubble::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 16px;
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+.faq-bubble--q {
+  grid-row: 3;
+  justify-self: start;
+  max-width: 24rem;
+  transform-origin: 0% 100%;
+}
+.faq-bubble--q::after {
+  left: var(--s-6);
+  top: 100%;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.faq-bubble--a {
+  grid-row: 1;
+  justify-self: end;
+  max-width: 31rem;
+  transform-origin: 100% 0%;
+}
+.faq-bubble--a::after {
+  left: 100%;
+  top: calc(50% - 10px);
+  width: 16px;
+  height: 20px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.faq-speaker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+.faq-speaker::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--operator-teal);
+}
+.faq-bubble-q {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-card);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.faq-bubble-a {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  text-wrap: pretty;
+}
+
+/* ---------- Tablet: one question row that scrolls sideways, bleeding to the section edges ---------- */
+@media (max-width: 1199px) {
+  .faq-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--pad-x));
+    padding: var(--s-1) var(--pad-x);
+    scroll-padding-inline: var(--pad-x);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .faq-tabs::-webkit-scrollbar { display: none; }
+  .faq-tab { scroll-snap-align: start; }
+  .faq-scene {
+    --stage-h: clamp(520px, 56vw, 600px);
+    --op-h: calc(var(--stage-h) * 1.5);
+    --op-x: -4%;
+  }
+}
+
+/* ---------- Phone: the row scrolls sideways; the chibi asks beside its bubble, the answer hangs over the Operator,
+   who stands below it, cropped by the section's bottom edge ---------- */
+@media (max-width: 767px) {
+  .faq-scene {
+    --chibi-h: 184px;
+    --op-h: 600px;
+    --op-x: -12%;
+    --op-top: var(--s-5);
+    --cast-h: 248px;
+  }
+  .faq-stage { height: auto; padding-bottom: var(--cast-h); }
+  .faq-floor { display: none; }
+  .faq-chibi { top: 0; bottom: auto; left: calc(-1 * var(--s-2)); }
+  .faq-op { top: auto; bottom: calc(var(--cast-h) - var(--op-top) - var(--op-h)); }
+  .faq-talk {
+    position: relative;
+    inset: auto;
+    grid-template-rows: minmax(var(--chibi-h), auto) auto;
+    row-gap: var(--s-5);
+  }
+  .faq-bubble--q {
+    grid-row: 1;
+    align-self: start;
+    margin: var(--s-2) 0 0 calc(var(--chibi-w) * 0.9);
+    transform-origin: 0% 0%;
+  }
+  .faq-bubble--q::after {
+    left: auto;
+    right: 100%;
+    top: var(--s-4);
+    width: 16px;
+    height: 20px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+  .faq-bubble--a { grid-row: 2; justify-self: stretch; max-width: none; transform-origin: 75% 100%; }
+  .faq-bubble--a::after {
+    left: auto;
+    right: 22%;
+    top: 100%;
+    width: 20px;
+    height: 16px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+}

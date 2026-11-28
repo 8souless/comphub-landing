@@ -1,0 +1,29 @@
+---
+// Decorative plate <img>: lazy, 1200/2400 srcset. The v3 file wins when it exists (src/lib/brand-art.ts), else the
+// current plate of the same name. `variant` picks the layout: `bg` covers the whole section (legacy tiles), `band`
+// is a full-bleed strip in the flow, `fill` covers its positioned parent. data-fx="parallax" is the drift hook.
+import { getPlate, type PlateName } from '../lib/brand-art';
+
+interface Props {
+  name: PlateName;
+  variant?: 'bg' | 'band' | 'fill';
+  class?: string;
+  sizes?: string;
+}
+const { name, variant = 'bg', class: extra = '', sizes = '100vw' } = Astro.props;
+const art = getPlate(name);
+const cls = ['plate', `plate--${variant}`, extra].filter(Boolean).join(' ');
+---
+
+<img
+  class={cls}
+  data-fx="parallax"
+  src={art.src}
+  srcset={art.srcset}
+  sizes={sizes}
+  width={art.width}
+  height={art.height}
+  alt=""
+  loading="lazy"
+  decoding="async"
+/>

@@ -1,0 +1,489 @@
+/* Shared design contract for every tile below the opening stage (docs/DIRECTION.md, DESIGN.md).
+   Tile = full-bleed section with its own plate <img>, a local scrim + vignette (::before) and 4% grain (::after).
+   Chrome is flat: 1px hairlines, 18px glass over the plate, pill actions. No glow, no gradient chrome. */
+
+:root {
+  --container: 1200px;
+  --measure: 980px;
+  --pad-x: clamp(20px, 4vw, 48px);
+  --act-pad-y: clamp(80px, 8vw + 24px, 140px);
+  --radius-card: var(--r-card);
+  --radius-pill: var(--r-pill);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* In-page anchors land below the floating nav pill. smooth.ts reads this same value for Lenis. */
+  scroll-padding-top: 88px;
+}
+
+/* Skip link: first focusable element on the page, off screen until focused. Its own teal pill and bone ring keep it
+   legible over both tones (ink and bone grounds) and over the hero art. */
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  background: var(--teal);
+  color: var(--bone);
+  font-family: var(--font-text, inherit);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 24px));
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+  outline: 2px solid var(--bone);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--teal);
+}
+main:focus {
+  outline: none;
+}
+
+/* Browser surfaces carry the palette: bone on ink, ink on bone, lime only inside TLS sections. */
+::selection { background: var(--text-0); color: var(--ground); }
+[data-partner='tls'] ::selection { background: var(--accent); color: var(--accent-ink); }
+html { scrollbar-color: var(--teal-3) var(--teal); }
+
+/* ---------- Tile ---------- */
+.act {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--act-pad-y) var(--pad-x);
+  background: var(--tone-a);
+  color: var(--text-0);
+  scroll-margin-top: 0;
+}
+.act--alt { background: var(--tone-b); }
+.act-inner {
+  position: relative;
+  z-index: 2;
+  max-width: var(--container);
+  margin-inline: auto;
+}
+.plate {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06); /* headroom for the 4% parallax */
+  transform-origin: 50% 50%;
+  user-select: none;
+  pointer-events: none;
+}
+/* Local readable scrim + vignette */
+.act::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 45%, rgba(5, 8, 11, 0.6) 100%),
+    linear-gradient(180deg, rgba(5, 8, 11, 0.78) 0%, rgba(5, 8, 11, 0.5) 38%, rgba(5, 8, 11, 0.5) 62%, rgba(5, 8, 11, 0.82) 100%);
+}
+.act--left::before {
+  background:
+    linear-gradient(90deg, rgba(5, 8, 11, 0.82) 0%, rgba(5, 8, 11, 0.5) 55%, rgba(5, 8, 11, 0.2) 100%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 45%, rgba(5, 8, 11, 0.6) 100%),
+    linear-gradient(180deg, rgba(5, 8, 11, 0.7) 0%, transparent 30%, transparent 70%, rgba(5, 8, 11, 0.8) 100%);
+}
+/* Global 4% grain */
+.act::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: url('/media/overlay/grain.png') repeat 0 0 / 256px;
+  opacity: 0.04;
+}
+
+/* 12-column grid helpers: collapse to one column under 768px */
+.split {
+  display: grid;
+  gap: var(--s-7) var(--s-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .split--4-8 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .split--4-8 > :first-child { grid-column: 1 / span 5; }
+  .split--4-8 > :last-child { grid-column: 6 / span 7; }
+  .split--7-5 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .split--7-5 > :first-child { grid-column: 1 / span 7; }
+  .split--7-5 > :last-child { grid-column: 8 / span 5; }
+}
+
+/* ---------- Type ---------- */
+/* Label: mono caps 12px, for card metadata only (never above a section heading) */
+.label,
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--label);
+  margin: 0;
+}
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-h2);
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+  color: var(--text-0);
+  text-wrap: balance;
+  margin: 0 0 var(--s-5);
+  max-width: 20ch;
+}
+.h2--xl { font-size: var(--fs-h2-xl); line-height: 1.04; letter-spacing: -0.03em; max-width: 14ch; }
+.h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-h3);
+  line-height: 1.19;
+  letter-spacing: 0;
+  color: var(--text-0);
+  margin: 0;
+  text-wrap: balance;
+}
+.lead {
+  font-family: var(--font-text);
+  font-size: var(--fs-lead);
+  line-height: 1.38;
+  letter-spacing: 0;
+  color: var(--text-1);
+  max-width: 44ch;
+  text-wrap: pretty;
+  margin: 0;
+}
+.body,
+.what-text,
+.desk-note-text,
+.map-blurb,
+.partner-text {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-1);
+  text-wrap: pretty;
+}
+.meta {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: var(--label);
+}
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* ---------- Actions: flat pills, 44px+, press .95 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 11px 22px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: var(--fs-body);
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition-property: background-color, border-color, color, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-smooth);
+}
+.btn:active { transform: scale(0.95); transition-duration: var(--dur-instant); }
+.btn[aria-disabled='true'],
+.btn:disabled { opacity: 0.4; pointer-events: none; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn--primary { color: var(--accent-ink); background: var(--accent); }
+.btn--primary:hover { background: var(--accent-hi); }
+.btn--primary:active { background: var(--accent-dim); color: var(--text-0); }
+.btn--secondary,
+.btn--glass {
+  color: var(--text-0);
+  background: transparent;
+  border-color: var(--hairline-hi);
+}
+.btn--secondary:hover,
+.btn--glass:hover { border-color: var(--accent); color: var(--accent); }
+.btn--secondary:active,
+.btn--glass:active { border-color: var(--accent-dim); }
+.btn--tertiary {
+  padding: 0;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-underline-offset: 4px;
+}
+.btn--tertiary:hover { text-decoration: underline; }
+.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); }
+@media (hover: none) {
+  .btn--primary:hover { background: var(--accent); }
+  .btn--secondary:hover,
+  .btn--glass:hover { border-color: var(--hairline-hi); color: var(--text-0); }
+}
+
+/* ---------- Materials ---------- */
+/* Glass: the one translucent surface per tile, blurred plate behind it */
+.glass,
+.card-glass {
+  background: var(--glass);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-card);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+}
+/* Hairline card: no fill */
+.card {
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-card);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass, .card-glass { background: rgba(8, 12, 16, 0.86); }
+}
+
+/* Status chip: text carries the meaning, colour only supports it */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 24px;
+  padding: 3px 10px;
+  border: 1px solid var(--hairline-hi);
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--text-1);
+}
+.chip--live { border-color: var(--accent); color: var(--accent); }
+.chip--live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.chip--finished { color: var(--label); border-color: var(--hairline); }
+.chip--idle { color: var(--label); }
+@media (prefers-reduced-motion: no-preference) {
+  .chip--live::before { animation: chip-pulse 1.6s ease-out infinite; }
+}
+@keyframes chip-pulse { 50% { opacity: 0.35; } }
+
+/* Section artifact images: neutral inset outline */
+.artifact img,
+.artifact video {
+  outline: 1px solid rgba(255, 255, 255, 0.08);
+  outline-offset: -1px;
+  border-radius: var(--r-media);
+}
+
+/* Reveal (section artifacts only, never body text). reveal.ts adds .is-in; no-JS and reduced motion show content. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(var(--s-4));
+  transition-property: opacity, transform;
+  transition-duration: var(--dur-normal);
+  transition-timing-function: var(--ease-smooth);
+  transition-delay: calc(var(--reveal-i, 0) * 70ms);
+}
+.js .reveal.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* Masked line reveal: GSAP SplitText wraps each line in an overflow mask; before it runs the heading is plain text. */
+[data-fx~='split-lines'] { overflow-wrap: break-word; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ==========================================================================
+   v3 sections ([data-tone] on .act): textured grounds, full canvas, no scrims.
+   Textures come from /section-art.css (brand-art.ts) as --tex-*; `none` when a file is missing.
+   Legacy tiles without data-tone (the desk) keep the plate + scrim grammar above.
+   ========================================================================== */
+.act[data-tone] {
+  --pad-x: clamp(20px, 3.4vw, 56px);
+  --r-card: 20px;
+  --r-media: 20px;
+  --sect-gap: clamp(48px, 6vw, 96px);
+  padding: clamp(72px, 7vw, 128px) var(--pad-x);
+  background-color: var(--ground);
+  background-image: var(--tex);
+  background-size: 768px;
+}
+.act[data-tone='ink'] { --tex: var(--tex-concrete, none); }
+.act[data-tone='bone'] { --tex: var(--tex-paper, none); }
+/* A flat veil of the ground over the texture keeps it a material, not a pattern (no gradient). */
+.act[data-tone]::before { background: var(--ground); opacity: 0.42; }
+.act[data-tone='ink']::before { opacity: 0.5; }
+.act[data-tone]::after { background: var(--tex-grain, none) repeat 0 0 / 512px; opacity: 0.035; }
+.act[data-tone] > .act-inner { max-width: 1680px; }
+
+/* Corner meta: index + name top-left, aside top-right, on a hairline. */
+.sect-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-5);
+  padding-bottom: var(--s-3);
+  margin-bottom: var(--sect-gap);
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--label);
+}
+.sect-meta-num { color: var(--text-0); font-variant-numeric: tabular-nums; }
+[data-partner='tls'] .sect-meta-num { color: var(--accent); }
+
+/* Section heading: one size for every section (--fs-section, below the hero headline), tight, sentence case. */
+.sect-title {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-section);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text-0);
+  text-wrap: balance;
+}
+.sect-title + .lead,
+.sect-lead { margin-top: var(--s-5); }
+
+/* Glass card: bone glass on ink, teal glass on bone (tokens flip with the tone), 4% grain, 1px hairline. */
+.glass-card {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-card);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.1);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.1);
+}
+.glass-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--tex-grain, none) repeat 0 0 / 256px;
+  opacity: 0.04;
+  pointer-events: none;
+}
+/* Frosted glass over a photograph: dense enough that text keeps its contrast whatever the plate shows. */
+.glass-card--photo { background-color: var(--scrim); }
+
+/* Plates as layout pieces (v3): a full-bleed band in the flow, or covering a positioned frame. */
+.plate--band,
+.plate--fill { transform: none; z-index: auto; }
+.plate--band { position: relative; inset: auto; display: block; }
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--label);
+}
+.act[data-tone] .btn:focus-visible,
+.act[data-tone] a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-card { background-color: var(--ground-2); }
+}
+
+/* ---------- Section flow (effects/section-flow.ts) ----------
+   html.fx-flow arms these start states only when the effect runs (JS + motion); each section plays its entrance once
+   it turns .is-in: the meta row and its hairline draw across from the index, then the lead and the actions rise. */
+@media (prefers-reduced-motion: no-preference) {
+  html.fx-flow .act .sect-meta {
+    clip-path: inset(0 100% -2px 0);
+    transition: clip-path 1100ms var(--ease-smooth);
+  }
+  html.fx-flow .act.is-in .sect-meta { clip-path: inset(0 0 -2px 0); }
+  html.fx-flow .act :is(.lead, .btn-row, .desk-credit) {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 700ms var(--ease-out),
+      transform 900ms var(--ease-smooth);
+  }
+  html.fx-flow .act.is-in :is(.lead, .btn-row, .desk-credit) {
+    opacity: 1;
+    transform: none;
+    transition-delay: 220ms;
+  }
+  html.fx-flow .act.is-in .btn-row { transition-delay: 340ms; }
+  html.fx-flow .act.is-in .desk-credit { transition-delay: 460ms; }
+}
+
+/* Reduced motion: the same entrance beats as plain fades (no draw, no rise). */
+@media (prefers-reduced-motion: reduce) {
+  html.fx-flow .act :is(.sect-meta, .lead, .btn-row, .desk-credit) {
+    opacity: 0;
+    transition: opacity 700ms ease-out;
+  }
+  html.fx-flow .act.is-in :is(.sect-meta, .lead, .btn-row, .desk-credit) {
+    opacity: 1;
+    transition-delay: 150ms;
+  }
+}
+
+/* ---------- Blinds (motion-fx.ts, Motion scroll): section photos open through vertical stripes as they arrive ----
+   --blind runs 0 -> 1 with the scroll; each 48px band shows its left --blind share. Registered so it interpolates.
+   Without the script (no JS, reduced motion) there is no class and no mask. */
+@property --blind {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-blinds {
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--blind) * 48px), transparent calc(var(--blind) * 48px) 48px);
+    mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--blind) * 48px), transparent calc(var(--blind) * 48px) 48px);
+  }
+  /* The desk stage keeps its top and bottom fade into the ground: both masks, intersected. */
+  .desk-stage.fx-blinds {
+    -webkit-mask-image:
+      repeating-linear-gradient(90deg, #000 0 calc(var(--blind) * 48px), transparent calc(var(--blind) * 48px) 48px),
+      linear-gradient(180deg, transparent 0, transparent 8%, #000 30%, #000 84%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      repeating-linear-gradient(90deg, #000 0 calc(var(--blind) * 48px), transparent calc(var(--blind) * 48px) 48px),
+      linear-gradient(180deg, transparent 0, transparent 8%, #000 30%, #000 84%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+/* Word reveal: words keep their spacing and wrap like the original paragraph. */
+.fx-word { transition: opacity 120ms linear; }
